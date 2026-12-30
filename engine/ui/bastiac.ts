@@ -2,7 +2,7 @@
 import type { Verdict } from '../rules/verdict'
 
 /** Judith Bastiac parle peu, et ne donne jamais d'indice : rien ici ne dépend de la solution avant le verdict. */
-export const HELLO = '« Tu prends le tableau. Moi, je garde la porte. »'
+export const HELLO = '« Personne ne sort d\'ici. À toi de trouver qui a tué. »'
 
 export const WRONG_LINES = [
   '« Et alors ? Les deux peuvent être vrais. »',
