@@ -415,9 +415,11 @@ Noms, décor et intrigue du manoir. Style visuel, à montrer avant de dessiner t
 
 ## Mini-affaire (essai)
 
-Une scène, trois suspects, une dizaine de cartes, une seule solution, environ trois minutes. Elle sert d'accueil : les premières cartes apprennent les gestes, à la place de l'essai du facteur.
+Une scène, trois suspects, une dizaine de cartes, une seule solution, environ cinq minutes. Elle sert d'accueil : les premières cartes apprennent les gestes, à la place de l'essai du facteur.
 
 - Les mini-affaires sont dans `minis/`, avec le même format qu'une enquête et un champ `mini`. Elles ne sont ni sur l'étagère, ni au catalogue, ni au vote tant que l'essai n'est pas concluant.
 - Les cartes arrivent dans l'ordre écrit. Deux questions seulement : qui, et pourquoi.
+- Deux suspects doivent rester possibles jusqu'aux deux dernières cartes. Une carte ne donne jamais à la fois la personne et la raison avant la dernière.
+- L'écran d'accusation dit quelle réponse a sa preuve. Une grande enquête ne le dit pas : ce serait désigner la personne qu'on vient de confondre.
 - `tools/case-linter` ne les contrôle pas encore : ses règles supposent plusieurs coupables. `tests/galette.test.ts` vérifie la première.
 - À valider avec cinq vraies personnes, sans rien leur expliquer, avant d'ouvrir le format aux contributeurs.

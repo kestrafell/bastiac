@@ -17,7 +17,7 @@ import { h } from './dom'
 import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
-import { lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
+import { markSeen, newCases, lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
 import { backup, restore as useCode, shareShelf } from './backup'
 import { SERVICE } from './ballot'
 import { share, type Share } from './share'
@@ -99,6 +99,8 @@ function shelf(): void {
   trying = undefined
   picking = undefined
   const mine = onShelf(CASES)
+  const fresh = newCases(CASES).length
+  const news = fresh > 0 ? `${fresh} nouvelle${fresh > 1 ? 's' : ''}` : ''
   const rail = h('div', { class: 'shelf' }, ...mine.map(cover))
   const glow = h('div', { class: 'glow', 'aria-hidden': 'true' }, ...mine.map((x) => h('img', { src: image('couverture', x), alt: '' })))
   const place = h('p', { class: 'small' })
@@ -131,12 +133,12 @@ function shelf(): void {
     mine.length > 0 ? h('div', { class: 'stage' }, glow, rail)
       // Une place vide sur la planche mène au catalogue.
       : h('div', { class: 'stage' }, h('button', { type: 'button', class: 'vacant', 'data-key': 'catalogue', click: () => catalogue() },
-        h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), h('b', {}, 'Choisir une enquête'), h('span', { class: 'small' }, `${CASES.length} t'attendent dans le catalogue`))),
+        h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), h('b', {}, 'Choisir une enquête'), h('span', { class: 'small' }, `${CASES.length} t'attendent dans le catalogue${news && `, dont ${news}`}`))),
     mine.length === 0 && miniButton(),
     mine.length > 1 && h('div', { class: 'turn' },
       button('←', turn(-1), { 'aria-label': 'Enquête précédente', 'data-key': 'avant' }), place,
       button('→', turn(1), { 'aria-label': 'Enquête suivante', 'data-key': 'apres' })),
-    mine.length > 0 && button(`Catalogue (${CASES.length} enquêtes)`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
+    mine.length > 0 && button(`Catalogue (${CASES.length} enquêtes${news && `, ${news}`})`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
     mine.length > 0 && miniButton(),
     button(`Voter pour la prochaine enquête (${ideaCount()} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
     h('p', { class: 'small free' }, `Gratuit et sans pub. Tu joues dans ton navigateur, sans rien installer.${SERVICE === '' ? '' : ' Seules les étoiles et les idées que tu envoies sont partagées.'}`),
@@ -182,6 +184,8 @@ function transfer(): void {
 const offer = (what: Share): void => share({ dialog, button, close, copyButton }, what)
 
 function openCase(x: Case): void {
+  // Ouverte depuis un lien reçu ou le catalogue, elle n'est plus nouvelle.
+  if (!x.mini) { newCases(CASES); markSeen([x]) }
   c = x
   casePage()
   enter()
@@ -558,6 +562,8 @@ function accuse(): void {
     const n = s.pile.length
     return void dialog('C\'est trop tôt', [h('p', {}, `Trie encore ${n} carte${n > 1 ? 's' : ''}, et tu pourras accuser. Une nouvelle déclaration peut s'y ajouter.`)], button('Continuer', close, { class: 'main' }))
   }
+  const left = s.pile.length + s.second.length
+  const proven = s.found.flatMap((key) => { const [a, b] = key.split('|'); return contradictionOf(c, a, b)?.proves ?? [] })
   const form = h('form', { method: 'dialog', submit: (e) => {
     e.preventDefault()
     const data = new FormData(form)
@@ -566,9 +572,13 @@ function accuse(): void {
     end(answer)
   } },
   ...axesOf(c).map((axis) => h('fieldset', {}, h('legend', {}, QUESTIONS[axis]),
+    // Dans une grande enquête, le dire désignerait la personne qu'on vient de confondre.
+    c.mini && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
     ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name, axis === 'qui' && h('span', { class: 'small job' }, c.suspects.find((x) => x.id === id)!.who)))))),
   h('button', { type: 'submit', class: 'main' }, 'J\'accuse'))
-  dialog('Ton accusation', [form], button('Pas encore', close))
+  dialog('Ton accusation', [
+    h('p', { class: 'small' }, `Pour que l'affaire soit résolue, il faut une preuve à chaque réponse : une contradiction notée dans ton carnet.${left > 0 ? ` Il te reste ${left} carte${left > 1 ? 's' : ''} à trier.` : ''}`),
+    form], button('Pas encore', close))
 }
 
 function end(answer: Answer): void {
@@ -598,6 +608,7 @@ function end(answer: Answer): void {
     heading('h2', 'Ce qui s\'est passé'),
     h('p', {}, c.intrigues.find((i) => i.id === party.intrigue)!.story),
     ...liarsEnd(party.liars),
+    c.mini?.epilogue !== undefined && h('p', {}, c.mini.epilogue),
     // Tout de suite après l'histoire : plus bas, peu de gens iraient.
     !c.mini && rating(),
     h('div', { class: 'stack' },

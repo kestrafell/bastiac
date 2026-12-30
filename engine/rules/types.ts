@@ -73,6 +73,8 @@ export interface Mini {
   ending: { erreur: string; intuition: string; resolue: string }
   /** Le titre au-dessus du secret de l'innocent qui mentait. */
   liar: string
+  /** Un mot de la fin, sur ceux qui disaient vrai. */
+  epilogue?: string
 }
 
 export interface Case {

@@ -6,7 +6,7 @@ import { byScore, MOST_REASONS, reasonsFor, scoreOf, scoreText } from '../rules/
 import { newToken, onlineIdeas, opinion, propose, send, sentNote, sentWhy, SERVICE, sync, votes, type Shared } from './ballot'
 import { h } from './dom'
 import type { Share } from './share'
-import { load, onShelf, putOnShelf, readIdeas, readStars, readWhy, writeIdeas, writeStars, writeWhy, type MyIdea } from './save'
+import { load, markSeen, newCases, onShelf, putOnShelf, readIdeas, readStars, readWhy, writeIdeas, writeStars, writeWhy, type MyIdea } from './save'
 
 /** Ce que l'écran principal prête au catalogue. */
 export interface Tools {
@@ -144,6 +144,9 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
   }
 
   function catalogue(): void {
+    // Les nouvelles viennent en tête, pour cette visite seulement.
+    const fresh = newCases(t.cases)
+    markSeen(t.cases)
     const count = h('p', { class: 'small', role: 'status' })
     const said = h('p', { class: 'small', role: 'status' })
     const list = h('div', { class: 'books' })
@@ -154,7 +157,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
 
     function draw(): void {
       const some = searchCases(t.cases, query)
-      const found = best ? byScore(some, votes(), (c) => `enquete:${c.id}`) : some
+      const found = best ? byScore(some, votes(), (c) => `enquete:${c.id}`) : [...some].sort((a, b) => Number(fresh.includes(b)) - Number(fresh.includes(a)))
       count.textContent = found.length === 0 ? 'Aucune enquête ne correspond. Essaie un lieu, une année ou un métier.' : plural(found.length, 'enquête', 'enquêtes')
       list.replaceChildren(...found.map(row))
     }
@@ -173,7 +176,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       return h('div', { class: 'book' },
         h('button', { type: 'button', class: 'open', 'data-key': `catalogue-${c.id}`, click: () => t.openCase(c) },
           h('img', { src: t.cover(c), alt: '', width: '900', height: '1200' }),
-          h('span', {}, h('b', {}, c.title), h('span', {}, c.summary),
+          h('span', {}, fresh.includes(c) && h('span', { class: 'tag new' }, 'Nouveau'), h('b', {}, c.title), h('span', {}, c.summary),
             score(`enquete:${c.id}`),
             load(c) && h('span', { class: 'tag' }, 'Partie en cours'))),
         toggle)

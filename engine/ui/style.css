@@ -95,6 +95,7 @@ body { transition: background-color .4s; }
 .taster img { width: 3.2rem; border-radius: .2rem; }
 .taster > span { display: grid; min-width: 0; flex: 1 1 10rem; overflow-wrap: anywhere; }
 .tag { justify-self: start; align-self: center; padding: .1rem .45rem; border: 1px solid var(--lead); border-radius: .3rem; font-size: .85rem; }
+.new { background: var(--lead); color: var(--white); }
 .head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
 .head img { width: 7rem; }
 .head > div { flex: 1 1 9rem; min-width: 0; }

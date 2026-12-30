@@ -116,6 +116,19 @@ export function putOnShelf(cases: Case[], c: Case, here: boolean): void {
   writeJson(SHELF, here ? [...ids, c.id] : ids)
 }
 
+const SEEN = 'bastiac.vues'
+/** Les enquêtes arrivées depuis la dernière visite du catalogue. Au premier lancement, rien n'est « nouveau ». */
+export function newCases(cases: Case[]): Case[] {
+  const seen = readJson(SEEN)
+  if (Array.isArray(seen)) return cases.filter((c) => !seen.includes(c.id))
+  markSeen(cases)
+  return []
+}
+export function markSeen(cases: Case[]): void {
+  const seen = readJson(SEEN)
+  writeJson(SEEN, [...new Set([...(Array.isArray(seen) ? seen : []), ...cases.map((c) => c.id)])])
+}
+
 const allStars = (): Record<string, unknown> => {
   const all = readJson(STARS)
   return all && typeof all === 'object' ? all as Record<string, unknown> : {}

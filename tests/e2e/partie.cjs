@@ -315,7 +315,7 @@ const scenarios = (base) => ({
       const s = await g.state()
       const [top] = s.pile
       if (top === undefined) break
-      assert.equal(await g.page.locator('.play > .rule').count(), ['dit-marius', 'temoin-marius', 'aveu-marius', 'dit-agathe'].includes(top) ? 1 : 0)
+      assert.equal(await g.page.locator('.play > .rule').count(), ['dit-marius', 'temoin-marius', 'aveu-marius', 'dit-agathe', 'dit-odette'].includes(top) ? 1 : 0)
       const pair = pairs.find(([a, b]) => a === top && s.board.includes(b))
       if (!pair) { await g.drag(...(pairs.some((x) => x[1] === top) ? SWIPES.droite : SWIPES.gauche)); continue }
       await g.drag(...SWIPES.haut)
@@ -327,6 +327,7 @@ const scenarios = (base) => ({
     assert.equal((await g.state()).credibility, 9)
     await g.press('Accuser')
     assert.equal(await g.page.locator('dialog fieldset').count(), 2)
+    assert.equal(await g.page.getByText('Tu as une preuve dans ton carnet.').count(), 2)
     for (const id of ['odette', 'don']) await g.page.locator(`dialog input[value="${id}"]`).check()
     await g.press('J\'accuse')
     await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
@@ -353,6 +354,21 @@ const scenarios = (base) => ({
     await g.press('Ajouter : Le bief')
     await g.press('Étagère')
     assert.deepEqual(await g.page.locator('.cover').evaluateAll((x) => x.map((y) => y.dataset.key)), ['enquete-ecluse'])
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
+  async 'une enquête arrivée depuis la dernière visite se voit'(browser) {
+    const g = await open(browser, base, { shelf: true })
+    const button = g.page.locator('[data-key="catalogue"]')
+    // Premier lancement : rien n'est nouveau.
+    assert.equal(await button.innerText(), 'Catalogue (3 enquêtes)')
+    await g.page.evaluate(() => { localStorage['bastiac.vues'] = '["manoir","ecluse"]'; dispatchEvent(new HashChangeEvent('hashchange')) })
+    assert.equal(await button.innerText(), 'Catalogue (3 enquêtes, 1 nouvelle)')
+    await button.click()
+    assert.equal(await g.page.locator('.book .new').count(), 1)
+    assert.match(await g.page.locator('.book').first().innerText(), /^Nouveau\s+L.heure de trop/)
+    await g.press('Étagère')
+    assert.equal(await button.innerText(), 'Catalogue (3 enquêtes)')
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
