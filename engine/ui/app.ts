@@ -17,7 +17,7 @@ import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
 import { addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
-import { library, vote } from './library'
+import { IDEAS, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { trial } from './trial'
 
@@ -121,6 +121,7 @@ function shelf(): void {
       button('←', turn(-1), { 'aria-label': 'Enquête précédente', 'data-key': 'avant' }), place,
       button('→', turn(1), { 'aria-label': 'Enquête suivante', 'data-key': 'apres' })),
     button(`Catalogue (${CASES.length} enquêtes)`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
+    button(`Voter pour la prochaine enquête (${IDEAS} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }))))
   if (mine.length > 0) {
@@ -582,7 +583,7 @@ addEventListener('keydown', (e) => {
   if (trying) trying(d)
   else act(d)
 })
-const { catalogue } = library({ cases: CASES, show, enter, toShelf, openCase, cover: (x) => image('couverture', x)!, button, heading, dialog, close, copyButton, say })
+const { catalogue, ideas } = library({ cases: CASES, show, enter, toShelf, openCase, cover: (x) => image('couverture', x)!, button, heading, dialog, close, copyButton, say })
 addEventListener('hashchange', home)
 
 home()

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { canDraw, drawField, drawIdea, emptyIdea, FIELDS, ideaToText, LONGEST, NAMES, textToIdea, type Idea } from '../rules/ideas'
+import { emptyIdea, FIELDS, ideaToText, LONGEST, NAMES, textToIdea, type Idea } from '../rules/ideas'
 import { searchCases } from '../rules/search'
 import type { Case } from '../rules/types'
 import { byScore, scoreOf, scoreText } from '../rules/votes'
@@ -83,7 +83,15 @@ export function vote(key: string, title: string, received: () => void = () => {}
   return SERVICE === '' ? row : h('div', { class: 'vote' }, row, button, said)
 }
 
-export function library(t: Tools): { catalogue: () => void } {
+/** Le nombre d'idées ouvertes au vote. */
+export const IDEAS = SHARED.length
+
+export function library(t: Tools): { catalogue: () => void; ideas: () => void } {
+  /** Les deux moitiés du catalogue. */
+  const tabs = (here: 'enquetes' | 'idees'): HTMLElement => h('nav', { class: 'tabs', 'aria-label': 'Catalogue' },
+    ...([['enquetes', `Enquêtes (${t.cases.length})`, catalogue], ['idees', `Idées (${IDEAS})`, ideas]] as const).map(([id, text, open]) =>
+      t.button(text, () => { open(); t.enter() }, { 'data-key': `onglet-${id}`, ...(id === here && { 'aria-current': 'page' }) })))
+
   const back = (text: string, act: () => void): HTMLElement => h('div', { class: 'top' }, t.button(text, act, { class: 'plain' }))
   let query = ''
   let best = false
@@ -153,13 +161,11 @@ export function library(t: Tools): { catalogue: () => void } {
     t.show(h('main', { class: 'page' },
       back('← Étagère', t.toShelf),
       t.heading('h1', 'Catalogue'),
+      tabs('enquetes'),
       h('p', {}, 'Choisis ce qui reste sur ton étagère. Retirer une enquête n\'efface ni ta partie ni tes solutions.'),
       h('label', { class: 'ask' }, 'Chercher', field),
       h('label', { class: 'pick' }, order, h('span', {}, 'Les mieux notées d\'abord')),
-      SERVICE !== '' && latest, count, list,
-      t.heading('h2', 'La prochaine enquête'),
-      h('p', {}, 'Tire une idée au sort, écris la tienne, ou complète celle de quelqu\'un.'),
-      t.button('Ouvrir la boîte à idées', () => { ideas(); t.enter() }, { 'data-key': 'idees' })))
+      SERVICE !== '' && latest, count, list))
   }
 
   // ---------- Boîte à idées ----------
@@ -190,18 +196,29 @@ export function library(t: Tools): { catalogue: () => void } {
     const mine = readIdeas()
     const received = h('textarea', { rows: '4' })
     const wrong = h('p', { role: 'status' })
+    const said = h('p', { class: 'small', role: 'status' })
+    const latest = SERVICE !== '' && t.button('Voir les dernières étoiles', async () => {
+      said.textContent = 'Un instant…'
+      if (await refresh()) ideas()
+      else said.textContent = 'Les étoiles ne répondent pas. Voici les dernières connues.'
+    }, { 'data-key': 'dernieres' })
     t.show(h('main', { class: 'page' },
-      back('← Catalogue', () => { catalogue(); t.enter() }),
-      t.heading('h1', 'La boîte à idées'),
+      back('← Étagère', t.toShelf),
+      t.heading('h1', 'Idées'),
+      tabs('idees'),
+      h('p', {}, 'Quelle enquête voudrais-tu jouer ensuite ? Donne tes étoiles.'),
+      latest, said,
+      ...byScore(SHARED, votes(), (x) => `idee:${x.id}`).map((x) => h('article', { class: 'idea', 'data-key': `vote-${x.id}` },
+        t.heading('h2', nameOf(x)),
+        ...NAMES.filter((n) => n !== 'title').map((n) => h('p', {}, h('b', {}, `${FIELDS[n]} : `), x[n] || h('i', {}, 'à inventer'))),
+        rated(`idee:${x.id}`, nameOf(x)),
+        t.button('Compléter cette idée', () => create(x), { 'aria-label': `Compléter : ${nameOf(x)}` }))),
+      t.heading('h2', 'Et la tienne ?'),
       h('p', {}, 'Une idée tient en cinq lignes. Remplis ce que tu sais, puis envoie-la à quelqu\'un pour la suite.'),
       h('div', { class: 'stack' },
-        t.button('Tirer une idée au sort', () => create(drawIdea(Math.random)), { class: 'main' }),
-        t.button('Écrire la mienne', () => create(emptyIdea()))),
+        t.button('Écrire mon idée', () => create(emptyIdea()), { class: 'main' })),
       mine.length > 0 && t.heading('h2', 'Tes idées'),
-      ...mine.map((x) => h('div', { class: 'idea' }, summary(x), t.button('Ouvrir', () => { edit(x); t.enter() }, { 'data-key': `idee-${x.id}`, 'aria-label': `Ouvrir : ${nameOf(x)}` }))),
-      SHARED.length > 0 && t.heading('h2', 'Les idées de la série'),
-      ...byScore(SHARED, votes(), (x) => `idee:${x.id}`).map((x) => h('div', { class: 'idea' }, summary(x), rated(`idee:${x.id}`, nameOf(x)),
-        t.button('Lire et compléter', () => create(x), { 'aria-label': `Lire et compléter : ${nameOf(x)}` }))),
+      ...mine.map((x) => h('div', { class: 'mine' }, summary(x), t.button('Ouvrir', () => { edit(x); t.enter() }, { 'data-key': `idee-${x.id}`, 'aria-label': `Ouvrir : ${nameOf(x)}` }))),
       t.heading('h2', 'Une idée reçue'),
       h('label', { class: 'ask' }, 'Colle ici le texte qu\'on t\'a envoyé', received),
       t.button('Ajouter cette idée', () => {
@@ -218,17 +235,12 @@ export function library(t: Tools): { catalogue: () => void } {
     const lines = NAMES.map((name) => {
       const box = h('textarea', { rows: name === 'title' ? '1' : '2', maxlength: String(LONGEST), input: () => { idea[name] = box.value; keep() } })
       box.value = idea[name]
-      return h('div', {}, h('label', { class: 'ask' }, FIELDS[name], box),
-        canDraw(name) && t.button('Tirer au sort', () => {
-          box.value = idea[name] = drawField(name, idea[name], Math.random)
-          keep()
-          t.say(`${FIELDS[name]} : ${box.value}`)
-        }, { 'aria-label': `Tirer au sort : ${FIELDS[name]}` }))
+      return h('label', { class: 'ask' }, FIELDS[name], box)
     })
     t.show(h('main', { class: 'page' },
-      back('← Boîte à idées', () => { ideas(); t.enter() }),
+      back('← Idées', () => { ideas(); t.enter() }),
       t.heading('h1', 'Ton idée'),
-      h('p', { class: 'small' }, 'Elle s\'enregistre toute seule. « Tirer au sort » remplace la ligne.'),
+      h('p', { class: 'small' }, 'Elle s\'enregistre toute seule. Laisse vide ce que tu ne sais pas encore.'),
       ...lines,
       h('div', {}, h('p', {}, 'Ta note'), stars(`idee:${idea.id}`, nameOf(idea))),
       h('div', { class: 'stack' },
@@ -243,5 +255,5 @@ export function library(t: Tools): { catalogue: () => void } {
           }, { class: 'main' }), t.button('Garder', t.close)), { 'data-key': 'supprimer' }))))
   }
 
-  return { catalogue: () => { catalogue(); t.enter() } }
+  return { catalogue: () => { catalogue(); t.enter() }, ideas: () => { ideas(); t.enter() } }
 }

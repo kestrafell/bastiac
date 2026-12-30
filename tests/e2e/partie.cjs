@@ -291,19 +291,23 @@ const scenarios = (base) => ({
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
-  async 'une idée se tire, se complète, se note et se transmet'(browser) {
+  async 'une idée se lit, se complète, se note et se transmet'(browser) {
     const g = await open(browser, base, { shelf: true })
     const mine = () => g.page.evaluate(() => JSON.parse(localStorage.getItem('bastiac.idees') ?? '[]'))
-    await g.press('Catalogue')
-    await g.press('boîte à idées')
-    await g.press('Tirer une idée')
+    await g.press('Voter pour la prochaine')
+    // Une idée se lit en entier et se note sans quitter la liste.
+    const one = g.page.locator('[data-key="vote-mortes-eaux"]')
+    assert.match(await one.innerText(), /annuaire des marées[^]*à inventer|à inventer[^]*annuaire des marées/)
+    await one.getByRole('button', { name: '5 étoiles sur 5' }).click()
+    await g.press('Enquêtes (3)')
+    await g.press('Idées (2)')
+    assert.equal(await one.locator('[aria-pressed="true"]').getAttribute('aria-label'), '5 étoiles sur 5')
+    await g.press('Écrire mon idée')
     await g.page.getByLabel('Titre', { exact: true }).fill('Le phare <b>')
-    const [before] = await mine()
-    await g.press('Tirer au sort : La victime')
-    assert.notEqual((await mine())[0].victim, before.victim)
+    assert.equal((await mine())[0].title, 'Le phare <b>')
     await g.press('4 étoiles sur 5')
     assert.equal(await g.page.locator('[aria-pressed="true"]').getAttribute('aria-label'), '4 étoiles sur 5')
-    await g.press('Boîte à idées')
+    await g.press('← Idées')
     await g.page.getByLabel('Colle ici').fill('rien')
     await g.press('Ajouter cette idée')
     await g.page.getByText('Je ne reconnais pas').waitFor()

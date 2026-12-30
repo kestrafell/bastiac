@@ -269,7 +269,7 @@ Tout peut se faire depuis le site de GitHub. Pour ceux qui n'ont pas de compte, 
 
 ### Les idées, à plusieurs
 
-Fait : une idée tient en cinq lignes (`Titre`, `Où et quand`, `La victime`, `Les suspects`, `Le mensonge`). Le jeu en tire au sort, relit celle qu'on a reçue et copie le tout en texte. Ce texte est aussi le fichier rangé dans `ideas/`. Une ligne vide est une invitation à compléter.
+Fait : une idée tient en cinq lignes (`Titre`, `Où et quand`, `La victime`, `Les suspects`, `Le mensonge`). Le jeu les montre au vote, relit celle qu'on a reçue et copie le tout en texte. Il n'en fabrique pas au hasard : cela remplirait la boîte de propositions vides. Ce texte est aussi le fichier rangé dans `ideas/`. Une ligne vide est une invitation à compléter.
 
 Le chemin d'une idée vers une enquête (proposé), une fois le dépôt ouvert :
 

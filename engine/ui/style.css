@@ -61,8 +61,12 @@ body { transition: background-color .4s; }
 .marks { display: flex; gap: .25rem; }
 .marks i { width: .85rem; height: .85rem; border: 2px solid var(--lead); border-radius: .25rem; }
 .marks .on { background: var(--lead); }
-.books, .idea { display: grid; gap: .8rem; }
-.idea { gap: .4rem; }
+.books, .mine { display: grid; gap: .8rem; }
+.mine { gap: .4rem; }
+.idea { display: grid; gap: .5rem; padding: .8rem; background: var(--white); border: 1px solid var(--edge); border-radius: .5rem; }
+.idea .score { margin-top: .3rem; padding-top: .6rem; border-top: 1px solid var(--edge); }
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: .4rem; }
+.tabs [aria-current] { background: var(--lead); color: var(--white); }
 .book { display: grid; gap: .5rem; padding: .6rem; background: var(--white); border: 1px solid var(--edge); border-radius: .5rem; }
 .book .open { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; padding: 0; border: 0; background: none; text-align: left; }
 .book img { width: 4.5rem; border: 1px solid var(--edge); border-radius: .2rem; }
