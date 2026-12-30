@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Des joueurs simulés aux profils variés jouent toutes les parties : npm run arene [-- essais par partie, puis « ecluse »]
+// Des joueurs simulés aux profils variés jouent toutes les parties : npm run arene [-- essais par partie, puis « ecluse » ou « levant »]
 import { fileURLToPath } from 'node:url'
 import { runnerImport } from 'vite'
 

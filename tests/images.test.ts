@@ -2,9 +2,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { ecluse } from '../cases/ecluse/case'
+import { levant } from '../cases/levant/case'
 import { manoir } from '../cases/manoir/case'
 
-describe.each([manoir, ecluse])('$id', (c) => {
+describe.each([manoir, ecluse, levant])('$id', (c) => {
 const folder = new URL(`../cases/${c.id}/images/`, import.meta.url)
 
 test('une couverture et un portrait par suspect, rien de plus', () => {
@@ -34,7 +35,7 @@ function contrast(a: string, b: string): number {
 }
 
 test('les couleurs d’une enquête restent lisibles', () => {
-  for (const { look } of [manoir, ecluse]) {
+  for (const { look } of [manoir, ecluse, levant]) {
     if (!look) continue
     for (const ground of [look.paper, look.white]) {
       expect(contrast(look.lead, ground)).toBeGreaterThan(7)
@@ -43,4 +44,8 @@ test('les couleurs d’une enquête restent lisibles', () => {
       expect(contrast(look.accent, ground)).toBeGreaterThan(4.5)
     }
   }
+})
+
+test('l’introduction dit au joueur qu’il est là', () => {
+  for (const { id, intro } of [manoir, ecluse, levant]) expect([id, /\b(tu|toi)\b/i.test(intro) && intro.includes('Bastiac')]).toEqual([id, true])
 })

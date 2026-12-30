@@ -46,10 +46,10 @@ Côté technique, le web est retenu contre Godot et Flutter. Les jeux Kestrafell
 - Un contributeur externe peut proposer une enquête entière, ou une nouvelle intrigue pour une enquête existante : un trio inédit et son récit, avec les cartes déjà écrites. (proposé)
 - Les contributeurs sont crédités par rôle : auteur, illustrateur, traducteur, relecteur. La page de l'enquête les cite tous. Qui a écrit quelle intrigue n'apparaît qu'à l'écran final, pour ne rien dévoiler. (proposé)
 - Toutes les enquêtes sont ouvertes. Un ordre est conseillé, jamais imposé. (proposé)
-- **Chaque enquête a son identité visuelle** : sa technique de dessin, sa couverture, ses couleurs, ses polices et sa mise en page (`look`). Changer de couleur ne suffit pas : posées sur l'étagère, deux enquêtes doivent avoir l'air de deux livres différents. « Le manoir » est un carnet au crayon, « Le bief » un poche policier des années 90. Un test vérifie que le texte reste lisible. L'étagère garde les couleurs du jeu.
+- **Chaque enquête a son identité visuelle** : sa technique de dessin, sa couverture, ses couleurs, ses polices et sa mise en page (`look`). Changer de couleur ne suffit pas : posées sur l'étagère, deux enquêtes doivent avoir l'air de deux livres différents. « Le manoir » est un carnet au crayon, « Le bief » un poche policier des années 90, « L'heure de trop » une affiche de voyage des années 30. Un test vérifie que le texte reste lisible. L'étagère garde les couleurs du jeu.
 - **Chaque enquête finit par un colophon**, en bas de sa page : qui l'a faite, rôle par rôle, les polices, la technique des images, l'édition et sa date, la licence. Il ne dévoile rien. Le linter refuse une enquête sans colophon.
-- L'allure de Bastiac peut changer d'une enquête à l'autre (images `bastiac` et `bastiac-sourire` de l'enquête), **tant qu'elle reste une femme**. Sa voix, elle, ne change pas.
-- La commissaire **Judith Bastiac** revient dans chaque enquête. Le joueur est son adjoint ou son adjointe, et le jeu lui dit « tu » sans jamais préciser son genre.
+- L'allure de Bastiac peut changer d'une enquête à l'autre (images `bastiac` et `bastiac-sourire` de l'enquête), **tant qu'elle reste une femme**. Sa voix, elle, ne change pas. Elle peut aussi changer d'époque et de métier : en 1934, elle enquête pour une compagnie de chemin de fer.
+- La commissaire **Judith Bastiac** revient dans chaque enquête. Le joueur est son adjoint ou son adjointe, et le jeu lui dit « tu » sans jamais préciser son genre. L'introduction de chaque enquête dit où il ou elle se trouve dans l'histoire.
 - Bastiac parle peu : une phrase au début, une au verdict, une remarque sèche quand une confrontation est fausse. **Elle ne donne jamais d'indice.** Ses remarques sont tirées sans regarder la solution. Les auteurs reçoivent une fiche du personnage, pour que sa voix reste la même.
 - Aucune histoire ne relie les enquêtes. On peut en ajouter ou en retirer une sans casser les autres.
 - Une enquête compte 4 à 6 suspects, plus la victime. **Chaque suspect est coupable dans au moins une intrigue.** Sinon, un habitué saurait qui est toujours innocent.
@@ -60,10 +60,10 @@ Côté technique, le web est retenu contre Godot et Flutter. Les jeux Kestrafell
 |---|---|---|
 | 1 | Un manoir isolé | « Celui qui ment est coupable. » Ici, des innocents mentent aussi |
 | 2 | Un canal, « Le bief » (dossier `cases/ecluse`) | « Celui qui ment deux fois est coupable. » Ici, des innocents mentent deux fois, pour protéger quelqu'un |
-| 3 | Un train de nuit | « Une heure est une heure. » Le train change de fuseau |
+| 3 | Un train de luxe en 1934, « L'heure de trop » (dossier `cases/levant`) | « Une heure est une heure. » À la frontière, la gare avance d'une heure sur le train, et chaque montre a la sienne |
 | 4 | Une île | « Un témoin sincère a raison. » Ici, un témoin se trompe de bonne foi |
 
-Les enquêtes 1 et 2 sont écrites. Les deux autres servent à vérifier que le format suffit.
+Les enquêtes 1 à 3 sont écrites. La dernière sert à vérifier que le format suffit.
 
 ## 4. Une partie
 

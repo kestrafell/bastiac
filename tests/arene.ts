@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { ecluse } from '../cases/ecluse/case'
+import { levant } from '../cases/levant/case'
 import { manoir } from '../cases/manoir/case'
 import { allParties, drawParty } from '../engine/rules/party'
 import { playFully, type Played, type Skill } from './players'
@@ -19,7 +20,7 @@ const LIMIT = 100
 
 /** `each` : combien de fois chaque profil joue chacune des parties. */
 export function arene(each: number, id = 'manoir'): void {
-  const c = id === 'ecluse' ? ecluse : manoir
+  const c = [ecluse, levant].find((x) => x.id === id) ?? manoir
   const pct = (n: number, all: number): string => `${Math.round(100 * n / all)} %`.padStart(6)
   const mean = (list: Played[], f: (x: Played) => number): string => (list.reduce((n, x) => n + f(x), 0) / list.length).toFixed(1).padStart(5)
   const byIntrigue: string[] = []

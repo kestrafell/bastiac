@@ -2,8 +2,8 @@
 /** L'allure d'une enquête : papier, trait, texte discret, bords, cartes, couleur forte. */
 export interface Look {
   paper: string; lead: string; soft: string; edge: string; white: string; accent: string
-  /** Une mise en page prévue par le moteur : « roman », un poche des années 90. */
-  style?: 'roman'
+  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30. */
+  style?: 'roman' | 'affiche'
 }
 
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
@@ -60,8 +60,8 @@ export interface Case {
   look?: Look
   /** Combien d'innocents mentent dans chaque partie. */
   liars: number
-  /** `secret` : pourquoi il ment quand il est innocent, et où il était. Raconté à la fin. */
-  suspects: (Named & { secret?: string })[]
+  /** `who` : qui il est, en quelques mots. Écrit sous son nom, sur chaque carte. `secret` : pourquoi il ment quand il est innocent, et où il était. Raconté à la fin. */
+  suspects: (Named & { who: string; secret?: string })[]
   methods: Named[]
   motives: Named[]
   cards: Card[]

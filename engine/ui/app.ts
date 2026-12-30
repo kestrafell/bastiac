@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import './style.css'
 import { ecluse } from '../../cases/ecluse/case'
+import { levant } from '../../cases/levant/case'
 import { manoir } from '../../cases/manoir/case'
 import { drawParty, parseCode } from '../rules/party'
 import {
@@ -18,7 +19,7 @@ import { addSolved, forget, load, markTrial, save, solved, trialDone } from './s
 import { followSwipe, type Direction } from './swipe'
 import { trial } from './trial'
 
-const CASES: Case[] = [manoir, ecluse]
+const CASES: Case[] = [manoir, ecluse, levant]
 /** L'enquête ouverte. */
 let c = manoir
 /** Une enquête range ses images par nom : « couverture », puis l'identifiant de chaque suspect. */
@@ -42,6 +43,7 @@ let trying: ((d: Direction) => void) | undefined
 const say = (text: string): void => { note = text; live.textContent = text }
 const card = (id: string): ShownCard => cardsOf(c, s).get(id)!
 const speakerOf = (x: ShownCard): string | undefined => c.suspects.find((p) => p.id === x.speaker)?.name
+const whoIs = (x: ShownCard): string => c.suspects.find((p) => p.id === x.speaker)!.who
 const label = (x: ShownCard): string => x.speaker ? `${x.title}, ${speakerOf(x)}` : x.title
 
 
@@ -151,14 +153,17 @@ function casePage(): void {
       code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une nouvelle partie.'),
       h('p', { class: 'intro' }, c.intro),
       bastiac(HELLO, true),
-      heading('h2', 'Ce que tu cherches'),
+      heading('h2', 'Ton rôle'),
+      h('p', {}, 'Tu secondes Judith Bastiac. Elle interroge les suspects et fouille les lieux avec toi. À toi de trier ce qui en sort, et de trouver ce qui se contredit.'),
       h('p', {}, `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. À la fin, dis qui, comment et pourquoi.`),
-      h('p', { class: 'rule' }, 'Ce que quelqu\'un dit ou écrit peut être faux. Ce que tu constates est toujours vrai.'),
+      h('p', { class: 'rule' }, 'Bord en pointillé : quelqu\'un le dit ou l\'écrit, cela peut être faux. Bord plein : tu le constates, c\'est toujours vrai.'),
       c.advice !== undefined && h('p', { class: 'rule' }, c.advice),
       h('div', { class: 'stack' },
         sent && button('Jouer la partie reçue', () => ready(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
         button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => ready(drawParty(c, Math.random)), { class: saved || sent ? '' : 'main' })),
+      heading('h2', 'Les suspects'),
+      h('div', { class: 'cast' }, ...c.suspects.map(({ id, name, who }) => h('div', { class: 'who' }, face(image(id)!), h('div', {}, h('p', { class: 'speaker' }, name), h('p', { class: 'small' }, who))))),
       heading('h2', 'Les gestes'),
       h('ul', {},
         h('li', {}, h('b', {}, '→ Droite'), ` : épingler la carte au tableau, pour la garder sous les yeux. Il a ${PLACES} places.`),
@@ -213,7 +218,8 @@ function play(): void {
       h('div', {},
         h('p', { class: 'kind' }, KINDS[x.kind]),
         heading('h2', x.title),
-        x.speaker !== undefined && h('p', { class: 'speaker' }, speakerOf(x)!))),
+        x.speaker !== undefined && h('p', { class: 'speaker' }, speakerOf(x)!),
+        x.speaker !== undefined && h('p', { class: 'small' }, whoIs(x)))),
     h('p', {}, x.text),
     x.detail !== undefined && h('p', { class: 'detail' }, x.detail))
   if (view && !choosing && !s.over) followSwipe(view, (d) => act(d))
@@ -429,7 +435,7 @@ function accuse(): void {
     end(answer)
   } },
   ...AXES.map((axis) => h('fieldset', {}, h('legend', {}, QUESTIONS[axis]),
-    ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name))))),
+    ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name, axis === 'qui' && h('span', { class: 'small job' }, c.suspects.find((x) => x.id === id)!.who)))))),
   h('button', { type: 'submit', class: 'main' }, 'J\'accuse'))
   dialog('Ton accusation', [form], button('Pas encore', close))
 }

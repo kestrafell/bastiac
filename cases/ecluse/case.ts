@@ -186,7 +186,7 @@ const contradictions: Contradiction[] = [
     { cards: [`ecrit-${id}`, `constat-${id}`], type, explain, proves: axis === 'methode' ? 'comment' : 'pourquoi' })),
 ]
 
-const NAMES = [['odile', 'Odile Wavrin'], ['theo', 'Théo Wavrin'], ['raymond', 'Raymond Cazaud'], ['helene', 'Hélène Sorbier'], ['denis', 'Denis Lavergne']] as const
+const NAMES = [['odile', 'Odile Wavrin', 'batelière, mère de Théo'], ['theo', 'Théo Wavrin', 'livreur, fils d\'Odile'], ['raymond', 'Raymond Cazaud', 'patron du café'], ['helene', 'Hélène Sorbier', 'ingénieure du chantier'], ['denis', 'Denis Lavergne', 'vacancier, ex-mari d\'Hélène']] as const
 
 export const ecluse: Case = {
   id: 'ecluse', version: 1, title: 'Le bief', liars: 2,
@@ -197,9 +197,9 @@ export const ecluse: Case = {
   },
   // Un poche policier des années 90 : papier jauni, encre noire, rouge de couverture.
   look: { paper: '#efdfba', lead: '#1e1316', soft: '#5c4338', edge: '#8a6a4c', white: '#fbf2da', accent: '#8f1a22', style: 'roman' },
-  intro: 'La nuit du 13 au 14 juillet 1994, au bord d\'un bief : un bout de canal fermé par deux écluses. Il fait trop chaud pour dormir. À onze heures moins vingt, un orage bref coupe le courant et bloque l\'écluse du bas. Deux bateaux restent à quai. À l\'aube, on repêche Firmin Quesnoy, l\'éclusier. Il prenait sa retraite dans trois semaines. Sa montre s\'est arrêtée quand il est tombé à l\'eau : 23 h 20. Cinq personnes étaient là hier soir. Bastiac les a gardées au café.',
+  intro: 'La nuit du 13 au 14 juillet 1994, au bord d\'un bief : un bout de canal fermé par deux écluses. Il fait trop chaud pour dormir. À onze heures moins vingt, un orage bref coupe le courant et bloque l\'écluse du bas. Deux bateaux restent à quai. À l\'aube, on repêche Firmin Quesnoy, l\'éclusier. Il prenait sa retraite dans trois semaines. Sa montre s\'est arrêtée quand il est tombé à l\'eau : 23 h 20. Cinq personnes étaient là hier soir. La commissaire Bastiac les a gardées au café. Tu la secondes : tu es là depuis l\'aube, à ses côtés.',
   advice: 'Ici, on ment aussi pour protéger quelqu\'un. Une personne prise deux fois en défaut n\'a pas forcément tué. Mais quand un suspect parle d\'un autre, il dit vrai.',
-  suspects: NAMES.map(([id, name]) => ({ id, name, secret: suspects.find((x) => x.id === id)!.secret })),
+  suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret })),
   methods: [{ id: 'passerelle', name: 'Une passerelle sabotée' }, { id: 'somnifere', name: 'Endormi, puis poussé à l\'eau' }, { id: 'vannes', name: 'Emporté par les vannes' }],
   motives: [{ id: 'dette', name: 'Pour effacer une dette' }, { id: 'silence', name: 'Pour le faire taire' }, { id: 'vengeance', name: 'Pour venger un mort' }],
   cards: [...suspectCards, ...optionCards],

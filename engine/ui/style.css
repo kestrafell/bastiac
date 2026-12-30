@@ -5,6 +5,9 @@
 @font-face { font-family: Playfair; font-weight: 900; src: url(./fonts/playfair-display-latin-900-normal.woff2); }
 @font-face { font-family: Baskerville; src: url(./fonts/libre-baskerville-latin-400-normal.woff2); }
 @font-face { font-family: Baskerville; font-weight: 600 700; src: url(./fonts/libre-baskerville-latin-700-normal.woff2); }
+@font-face { font-family: Limelight; src: url(./fonts/limelight-latin-400-normal.woff2); }
+@font-face { font-family: Jost; src: url(./fonts/jost-latin-400-normal.woff2); }
+@font-face { font-family: Jost; font-weight: 600 700; src: url(./fonts/jost-latin-600-normal.woff2); }
 /* Une mine de plomb sur du papier : les mêmes teintes que les dessins. */
 :root { --paper: #f4f0e7; --lead: #37363a; --soft: #5a5756; --edge: #837d72; --white: #fbf9f4; --accent: #37363a; }
 * { box-sizing: border-box; }
@@ -50,6 +53,9 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 
 .play { flex: 1; display: flex; flex-direction: column; gap: .45rem; }
 .card { flex: 1; min-height: 13rem; padding: .75rem; display: flex; flex-direction: column; gap: .4rem; background: var(--white); border: 1px solid var(--edge); border-radius: .75rem; touch-action: none; user-select: none; -webkit-user-select: none; }
 .speaker { font-weight: 600; }
+.job { display: block; }
+.cast { display: grid; gap: .5rem; }
+.cast .face { width: 3rem; height: 3rem; }
 .card.dit, .mini.dit { border-left: 6px dashed var(--edge); }
 .card.constat, .mini.constat { border-left: 6px solid var(--lead); }
 .detail { padding-top: .4rem; border-top: 1px dotted var(--edge); }
@@ -114,3 +120,21 @@ th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertic
 [data-style=roman] .card { border-top: 6px double var(--accent); }
 [data-style=roman] .cred { color: var(--accent); }
 [data-style=roman] .colophon::before { border-top: 6px double var(--accent); }
+
+/* « affiche » : le voyage des années 30. Des angles coupés, des filets noirs et or, des cartes en billets de train. */
+[data-style=affiche] body { font: 1.05rem/1.45 Jost, Futura, system-ui, sans-serif; }
+[data-style=affiche] :is(h1, h2) { font-family: Limelight, Jost, sans-serif; }
+[data-style=affiche] h1 { font-size: 2.3rem; line-height: 1.05; text-transform: uppercase; }
+[data-style=affiche] h2 { font-size: 1.35rem; color: var(--accent); }
+[data-style=affiche] :is(button, .mini, .slot, .face, dialog, fieldset, textarea, .head img) { border-radius: 0; }
+[data-style=affiche] .page button.main { letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+[data-style=affiche] .head { padding: .9rem; background: #17130f; color: #f6e9cc; box-shadow: inset 0 0 0 3px #17130f, inset 0 0 0 5px #e0a83a; }
+[data-style=affiche] .head :is(h1, .small) { color: inherit; }
+[data-style=affiche] .head img { width: 8rem; border: 0; }
+[data-style=affiche] .page > h2 { display: flex; align-items: center; gap: .7rem; margin-top: .4rem; }
+[data-style=affiche] .page > h2::after { content: ""; flex: 1; height: 6px; border: solid var(--lead); border-width: 3px 0 1px; }
+[data-style=affiche] .rule { border: 0; border-top: 4px solid var(--accent); }
+/* Le billet : une bande rouge en haut, et deux coups de poinçon. */
+[data-style=affiche] .card { padding: .75rem 1rem; border-radius: 0; border-top: 7px solid var(--accent); background-image: radial-gradient(circle at 0 calc(100% - 2.2rem), var(--paper) .5rem, var(--edge) .52rem .57rem, transparent .6rem), radial-gradient(circle at 100% calc(100% - 2.2rem), var(--paper) .5rem, var(--edge) .52rem .57rem, transparent .6rem); }
+[data-style=affiche] .cred { color: var(--accent); }
+[data-style=affiche] .colophon::before { height: 6px; border: solid var(--lead); border-width: 3px 0 1px; }

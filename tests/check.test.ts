@@ -26,6 +26,7 @@ test.each<[number, string, (c: Case) => void]>([
   [10, 'texte trop long', (c) => { find(c, 'd0').versions[0].text = 'a'.repeat(201) }],
   [10, 'texte vide', (c) => { find(c, 'd0').versions[0].text = ' ' }],
   [10, 'identifiant en double', (c) => { find(c, 'd1').id = 'd0' }],
+  [10, 'suspect sans présentation', (c) => { c.suspects[0].who = '' }],
   [10, 'colophon sans nom', (c) => { c.colophon.credits = [] }],
   [10, 'colophon sans date', (c) => { c.colophon.date = '' }],
   [10, 'lien de colophon douteux', (c) => { c.colophon.credits[0].names[0].link = 'javascript:alert(1)' }],

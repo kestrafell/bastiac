@@ -1,0 +1,225 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// ATTENTION : ce fichier contient les solutions. Ne le lis pas si tu veux jouer.
+// Textes provisoires du prototype, écrits avec l'aide de Claude.
+import type { Card, Case, Contradiction, Role } from '../../engine/rules/types'
+
+/*
+ * Une heure n'est pas une heure. La gare avance d'une heure sur le train, et chaque montre a la sienne.
+ * Edgar Morvane tombe à 1 h 15 à la gare, 0 h 15 au train. Les faits sont tous comptés à l'heure du train.
+ * « Une heure et quart » veut donc dire l'heure du crime, ou une heure plus tard : c'est là que sont les pièges.
+ * Un suspect ment sur lui-même, jamais sur un autre. La deuxième version d'un innocent tient, celle du coupable tombe.
+ */
+type Clock = 'gare' | 'train'
+/** Le même moment, puis une heure plus tard, à chacune des deux heures. */
+const HALF: Record<Clock, [now: string, later: string]> = {
+  gare: ['Entre une heure et une heure et demie', 'Entre deux heures et deux heures et demie'],
+  train: ['Entre minuit et minuit et demi', 'Entre une heure et une heure et demie'],
+}
+const HOUR: Record<Clock, [now: string, later: string]> = {
+  gare: ['d\'une heure à deux heures', 'de deux heures à trois heures'],
+  train: ['de minuit à une heure', 'd\'une heure à deux heures'],
+}
+
+interface SuspectCards {
+  id: string
+  /** L'heure de sa montre. */
+  watch: Clock
+  says: string
+  /** Un autre suspect dit ce qu'il a vu ou entendu, à sa montre à lui. Il dit vrai. */
+  witness: { by: string; saw: string; explain: string }
+  second: string
+  /** Le lieu de la deuxième version. Une machine y note une heure de fermeture. */
+  machine: { title: string; clock: Clock; text: (hour: string) => string; explain: string }
+  secret: string
+}
+
+const suspects: SuspectCards[] = [
+  {
+    id: 'irma', watch: 'gare',
+    says: '« Morvane m\'envoyait des roses, jadis. D\'une heure à une heure et demie, à ma montre, j\'ai passé mes vieux disques au salon du train. Le gramophone n\'a pas arrêté. »',
+    witness: { by: 'ada', saw: 'le gramophone du salon est resté muet. On n\'entendait que la pluie sur les wagons.',
+      explain: 'La montre d\'Ada retarde d\'une heure sur celle d\'Irma. Elles parlent du même moment, et le gramophone était muet.' },
+    second: '« Bon. Je n\'ai pas passé de disques. À une heure et quart, à ma montre, j\'étais au fourgon à bagages. J\'ouvrais une malle que je ne montre à personne. »',
+    machine: { title: 'Le fourgon à bagages', clock: 'train', text: (h) => `Une seule porte. Un enregistreur note chaque tour de clé, à l'heure du train. Cette nuit, elle est restée fermée ${h}.`,
+      explain: 'Une heure et quart à la montre d\'Irma, c\'est minuit et quart au train. Le fourgon était fermé à clé.' },
+    secret: 'Irma Vasko était au fourgon, devant la malle de ses costumes. Elle ne chante plus. Mais chaque nuit, elle en met un, une minute, puis elle le range. Elle a préféré le mensonge à la pitié.',
+  },
+  {
+    id: 'lucien', watch: 'gare',
+    says: '« J\'ai vu Morvane perdre une fortune sans ciller. D\'une heure à une heure et demie, à ma montre, j\'ai fait des patiences sous la lampe du quai. J\'ai perdu, moi aussi. »',
+    witness: { by: 'gaspard', saw: 'la lampe du quai était éteinte. Même les papillons étaient partis.',
+      explain: 'La montre de Gaspard retarde d\'une heure sur celle de Lucien. Elles parlent du même moment. On ne joue pas aux cartes sous une lampe éteinte.' },
+    second: '« D\'accord, pas de patiences. À une heure et quart, à ma montre, j\'étais à la salle de bains du train, dans l\'eau brûlante. On y réfléchit mieux. »',
+    machine: { title: 'La salle de bains du train', clock: 'train', text: (h) => `Carrelage blanc, baignoire de cuivre. Le cadran de la chaudière note tout, à l'heure du train : en panne ${h}, eau glacée.`,
+      explain: 'Une heure et quart à la montre de Lucien, c\'est minuit et quart au train. La chaudière était en panne : personne ne prenait de bain brûlant.' },
+    secret: 'Lucien Cassard trempait ses mains dans l\'eau brûlante. Elles tremblent depuis l\'hiver, et la chaleur les calme pour quelques heures. Un croupier dont les mains tremblent est un croupier fini.',
+  },
+  {
+    id: 'nora', watch: 'gare',
+    says: '« Nora Kessel, c\'est mon nom de voyage. D\'une heure à une heure et demie, à ma montre, j\'ai fait les cent pas dans la salle d\'attente. Je prépare une partie difficile. »',
+    witness: { by: 'irma', saw: 'le chien du chef de gare ronflait dans la salle d\'attente. Il aboie dès qu\'on y entre.',
+      explain: 'Les montres d\'Irma et de Nora ont la même heure. Le chien dormait : personne ne marchait dans la salle d\'attente.' },
+    second: '« J\'ai menti. À une heure et quart, à ma montre, j\'étais au télégraphe de la gare. J\'envoyais un coup à un adversaire, très loin d\'ici. Gardez cela pour vous. »',
+    machine: { title: 'Le télégraphe de la gare', clock: 'gare', text: (h) => `Une bande de papier sort de la machine, avec l'heure de la gare. Au milieu, un long blanc : ligne coupée ${h}.`,
+      explain: 'La montre de Nora est à l\'heure de la gare. À une heure et quart, la ligne était coupée : elle n\'a rien envoyé.' },
+    secret: 'Nora Kessel jouait aux échecs avec son frère, resté dans le pays qu\'elle a fui. S\'il lui écrivait, on l\'arrêterait. Alors ils s\'envoient des coups, sous de faux noms. Tant qu\'il joue, elle sait qu\'il est vivant.',
+  },
+  {
+    id: 'ada', watch: 'train',
+    says: '« Je photographie les guerres que Morvane fournit. De minuit à minuit et demi, à ma montre, j\'ai pris le pont effondré au magnésium. Un éclair toutes les deux minutes. »',
+    witness: { by: 'lucien', saw: 'il faisait un noir d\'encre du côté du pont. Pas un éclair, pas une étincelle.',
+      explain: 'La montre de Lucien avance d\'une heure sur celle d\'Ada. Elles parlent du même moment, et il n\'y a pas eu un seul éclair.' },
+    second: '« Je n\'ai pas pris de photos. À minuit et quart, à ma montre, j\'étais au buffet de la gare, devant un café. J\'attendais quelqu\'un qui n\'est pas venu. »',
+    machine: { title: 'Le buffet de la gare', clock: 'gare', text: (h) => `Un cadran, à l'heure de la gare, enregistre les mouvements du rideau de fer. Cette nuit, il est resté baissé ${h}.`,
+      explain: 'Minuit et quart à la montre d\'Ada, c\'est une heure et quart à la gare. Le buffet était fermé.' },
+    secret: 'Ada Marin attendait sa mère, qui vit de ce côté de la frontière. Elles ne se sont pas vues depuis douze ans. La vieille dame avait écrit qu\'elle viendrait. Ada a eu honte d\'avoir attendu pour rien.',
+  },
+  {
+    id: 'gaspard', watch: 'train',
+    says: '« Je nourris tout ce train, et Morvane renvoyait mes plats. De minuit à minuit et demi, à ma montre, j\'ai cuit le pain du matin. La cheminée de la cuisine fumait. »',
+    witness: { by: 'nora', saw: 'une chouette était posée sur la cheminée de la cuisine. Elle n\'a pas bougé d\'une plume.',
+      explain: 'La montre de Nora avance d\'une heure sur celle de Gaspard. Elles parlent du même moment. Une chouette ne se pose pas sur une cheminée qui fume.' },
+    second: '« Le pain a cuit plus tard, voilà. À minuit et quart, à ma montre, je remplissais mes bidons à la pompe de la gare. Un chef sans eau, ça ne s\'avoue pas. »',
+    machine: { title: 'La pompe de la gare', clock: 'gare', text: (h) => `Une pompe de fonte, avec un compteur qui trace une courbe à l'heure de la gare. Pas une goutte n'est sortie ${h}.`,
+      explain: 'Minuit et quart à la montre de Gaspard, c\'est une heure et quart à la gare. La pompe n\'a pas donné une goutte.' },
+    secret: 'L\'eau de Gaspard Thiry n\'était pas pour la cuisine. Une famille sans papiers se cache dans le wagon de queue. Il la nourrit depuis Paris, et il n\'a rien dit pour ne pas la faire descendre.',
+  },
+]
+
+interface OptionCards {
+  axis: 'methode' | 'mobile'
+  id: string
+  others: string[]
+  key: string
+  paperTitle: string
+  paper: string
+  traceTitle: string
+  text: string
+  fits: string
+  breaks: string
+  type: Contradiction['type']
+  explain: string
+}
+
+const options: OptionCards[] = [
+  {
+    axis: 'methode', id: 'oreiller', others: ['aiguille', 'coup'], key: 'oreillers',
+    paperTitle: 'La fiche de la cabine 7', paper: 'Remplie par le service, le soir : « Lit fait. Deux oreillers neufs, posés l\'un sur l\'autre. Monsieur Morvane ne veut plus être dérangé. »',
+    traceTitle: 'Le lit de Morvane', text: 'Un lit étroit, à peine défait. Tu soulèves la couverture, puis tu regardes dessous.',
+    fits: 'Deux oreillers bien gonflés, l\'un sur l\'autre. Sous le lit, une pantoufle.', breaks: 'Un seul oreiller. L\'autre est sous le lit, la taie déchirée à coups de dents.',
+    type: 'spatiale', explain: 'Les deux oreillers étaient neufs et à leur place. L\'un d\'eux a été mordu, puis caché.',
+  },
+  {
+    axis: 'methode', id: 'aiguille', others: ['oreiller', 'coup'], key: 'ampoules',
+    paperTitle: 'Le registre de la trousse', paper: 'Signé par le service, à l\'arrivée en gare : « Trousse de secours vérifiée. Trois ampoules de digitaline, trois seringues. Tout est neuf. »',
+    traceTitle: 'La trousse de secours', text: 'Une boîte de fer, au bout du couloir. Le poison qui soigne le cœur l\'arrête aussi, si on force la dose.',
+    fits: 'Trois ampoules pleines. Trois seringues dans leur papier, bien scellé.', breaks: 'Trois ampoules, toutes vides. Deux seringues dans leur papier, bien scellé.',
+    type: 'chronologique', explain: 'À l\'arrivée en gare, rien ne manquait. Depuis, quelqu\'un a vidé les ampoules et pris une seringue.',
+  },
+  {
+    axis: 'methode', id: 'coup', others: ['oreiller', 'aiguille'], key: 'bronze',
+    paperTitle: 'L\'inventaire du salon', paper: 'Fait au départ de Belgrade : « Un Mercure de bronze, dix kilos, vissé sur son socle. Astiqué ce soir, il brille comme un sou neuf. »',
+    traceTitle: 'Le Mercure de bronze', text: 'Le dieu des voyageurs, haut comme une bouteille. Tu l\'attrapes par la taille et tu tires.',
+    fits: 'Il tient bon. Les quatre vis sont serrées, et tes doigts laissent des traces.', breaks: 'Il vient tout seul. Les quatre vis manquent, et un cheveu gris colle au pied.',
+    type: 'spatiale', explain: 'Le Mercure était vissé et astiqué. Quelqu\'un l\'a pris, puis l\'a remis avec un cheveu gris au pied.',
+  },
+  {
+    axis: 'mobile', id: 'vente', others: ['chantage', 'vol'], key: 'affaires',
+    paperTitle: 'Une lettre de Morvane', paper: 'À son médecin, jamais postée : « Vous avez gagné. Je ne vends plus rien à personne. Je vais à Istanbul pour voir la mer, et c\'est tout. »',
+    traceTitle: 'La serviette de cuir', text: 'Elle ferme avec un code à trois chiffres. Morvane l\'avait écrit dessous, comme tout le monde.',
+    fits: 'Une réservation d\'hôtel, avec vue sur la mer, et un guide des mosquées.', breaks: 'Un contrat pour quarante canons, à signer demain à midi, à Istanbul.',
+    type: 'motif', explain: 'Morvane n\'avait rien arrêté. Il allait vendre quarante canons le lendemain.',
+  },
+  {
+    axis: 'mobile', id: 'chantage', others: ['vente', 'vol'], key: 'revenus',
+    paperTitle: 'Le livre de comptes', paper: 'De la main de Morvane, une ligne par mois : « Reçu : les loyers de mes deux immeubles. Rien d\'autre. » Chaque ligne est soulignée deux fois.',
+    traceTitle: 'Le chapeau de Morvane', text: 'Un haut-de-forme trop lourd. La doublure de soie a été recousue avec du fil d\'une autre couleur.',
+    fits: 'Dedans, des billets de banque pliés en quatre. Il se méfiait des voleurs.', breaks: 'Dedans, des photos volées. Au dos de chacune, une somme par mois.',
+    type: 'motif', explain: 'Morvane touchait bien autre chose que des loyers : on le payait chaque mois pour qu\'il se taise.',
+  },
+  {
+    axis: 'mobile', id: 'vol', others: ['vente', 'chantage'], key: 'diamant',
+    paperTitle: 'Le papier de la douane', paper: 'Tamponné à une heure, heure de la gare : « Vu : une bague dans son écrin, un diamant de douze carats. Le voyageur la garde avec lui. »',
+    traceTitle: 'L\'écrin de velours', text: 'Il est au fond de la poche de Morvane, sous un mouchoir. Le ressort claque quand tu l\'ouvres.',
+    fits: 'Le diamant est là. Tu le passes sur la vitre : il laisse une rayure.', breaks: 'Le velours garde la marque d\'un anneau. Il n\'y a plus de bague.',
+    type: 'motif', explain: 'Le douanier avait vu la bague à une heure. Un quart d\'heure plus tard, Morvane était mort, et la bague partie.',
+  },
+]
+
+const roles = (id: string, list: Role[]) => ({ roles: { [id]: list } })
+const LIES: Role[] = ['menteur', 'coupable']
+/** À l'heure du train : le moment du crime, puis une heure plus tard. */
+const NOW = { from: '24:00', to: '24:30' }
+const LATER = { from: '25:00', to: '25:30' }
+const watchOf = (id: string): Clock => suspects.find((x) => x.id === id)!.watch
+
+const suspectCards = suspects.flatMap(({ id, says, witness, second, machine }, i): Card[] => {
+  const [now, later] = HALF[watchOf(witness.by)]
+  const [closed, closedLater] = HOUR[machine.clock]
+  return [
+    { id: `dit-${id}`, kind: 'dit', title: 'Déclaration', speaker: id, pile: 1, versions: [
+      { id: 'seule', text: says, facts: [{ key: `alibi-${id}`, ...NOW, value: 'vrai' }] }] },
+    { id: `temoin-${id}`, kind: 'dit', title: 'Témoignage', speaker: witness.by, pile: i % 2 === 0 ? 1 : 2, versions: [
+      { id: 'a', when: roles(id, ['honnete']), text: `« ${later}, à ma montre, ${witness.saw} »`, facts: [{ key: `alibi-${id}`, ...LATER, value: 'faux' }] },
+      { id: 'b', when: roles(id, LIES), text: `« ${now}, à ma montre, ${witness.saw} »`, facts: [{ key: `alibi-${id}`, ...NOW, value: 'faux' }] }] },
+    { id: `aveu-${id}`, kind: 'dit', title: 'Nouvelle version', speaker: id, pile: 'aveu', versions: [
+      { id: 'seule', when: roles(id, LIES), text: second, facts: [{ key: `lieu-${id}`, from: '24:10', to: '24:20', value: 'ouvert' }] }] },
+    { id: `trace-${id}`, kind: 'constat', title: machine.title, pile: 2, versions: [
+      { id: 'a', when: roles(id, ['menteur']), text: machine.text(closedLater), facts: [{ key: `lieu-${id}`, from: '25:00', to: '26:00', value: 'ferme' }] },
+      { id: 'b', when: roles(id, ['honnete', 'coupable']), text: machine.text(closed), facts: [{ key: `lieu-${id}`, from: '24:00', to: '25:00', value: 'ferme' }] }] },
+  ]
+})
+
+const optionCards = options.flatMap(({ axis, id, others, key, paperTitle, paper, traceTitle, text, fits, breaks }): Card[] => [
+  { id: `ecrit-${id}`, kind: 'dit', title: paperTitle, pile: axis === 'methode' ? 1 : 2, versions: [{ id: 'seule', text: paper, facts: [{ key, value: 'comme-ecrit' }] }] },
+  { id: `constat-${id}`, kind: 'constat', title: traceTitle, pile: axis === 'methode' ? 2 : 1, versions: [
+    { id: 'a', when: { [axis]: others }, text, detail: fits, facts: [{ key, value: 'comme-ecrit' }] },
+    { id: 'b', when: { [axis]: [id] }, text, detail: breaks, facts: [{ key, value: 'autrement' }] }] },
+])
+
+/** Elle ne contredit rien. Sans elle, on ne sait pas de quelle heure parle un suspect. */
+const watches: Card = { id: 'montres', kind: 'constat', title: 'Les cinq montres', pile: 1, versions: [{ id: 'seule', facts: [],
+  text: 'À l\'heure de la gare : Irma, Lucien et Nora. À l\'heure du train, une heure de moins : Ada et Gaspard.',
+  detail: 'Aucune n\'a été touchée depuis l\'arrivée du train.' }] }
+
+const contradictions: Contradiction[] = [
+  ...suspects.flatMap(({ id, witness, machine }): Contradiction[] => [
+    { cards: [`dit-${id}`, `temoin-${id}`], type: 'chronologique', explain: witness.explain, opens: `aveu-${id}` },
+    { cards: [`aveu-${id}`, `trace-${id}`], type: 'chronologique', explain: machine.explain, proves: 'qui' }]),
+  ...options.map(({ axis, id, type, explain }): Contradiction => (
+    { cards: [`ecrit-${id}`, `constat-${id}`], type, explain, proves: axis === 'methode' ? 'comment' : 'pourquoi' })),
+]
+
+const NAMES = [['irma', 'Irma Vasko', 'ancienne cantatrice'], ['lucien', 'Lucien Cassard', 'croupier à Monte-Carlo'], ['nora', 'Nora Kessel', 'joueuse d\'échecs'], ['ada', 'Ada Marin', 'photographe de presse'], ['gaspard', 'Gaspard Thiry', 'chef du wagon-restaurant']] as const
+
+export const levant: Case = {
+  id: 'levant', version: 1, title: 'L\'heure de trop', liars: 2,
+  colophon: {
+    credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],
+    making: 'Titres en Limelight, texte en Jost. La couverture et les portraits imitent les affiches de voyage des années 30 : des aplats, une règle, un compas. Ils sont tracés par du code. Le train « Levant » n\'a jamais existé.',
+    date: 'décembre 2026',
+  },
+  // Une affiche de voyage des années 30 : crème, noir et vermillon.
+  look: { paper: '#f3e6c8', lead: '#17130f', soft: '#584a3a', edge: '#8a7048', white: '#fffaec', accent: '#a82a17', style: 'affiche' },
+  intro: 'Avril 1934. Le « Levant », train de luxe, roule de Paris vers Istanbul. Il s\'arrête à la frontière bulgare : la crue a emporté le pont. Ici, on change d\'heure. Quand le train dit minuit, la gare dit une heure. À une heure et quart à la gare, la vitre de la cabine 7 éclate. Edgar Morvane, marchand d\'armes, vient de s\'effondrer contre la fenêtre. Il est mort, et personne ne voit de quoi. Le premier médecin est de l\'autre côté du pont. Cinq personnes ne dormaient pas. La compagnie du train a deux enquêteurs à bord : Judith Bastiac, et toi, qui la secondes. Elle réunit les cinq au wagon-restaurant.',
+  advice: 'La gare avance d\'une heure sur le train. Chaque montre est à l\'une ou à l\'autre : cherche toujours laquelle. Quand un suspect parle d\'un autre, il dit vrai.',
+  suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret })),
+  methods: [{ id: 'oreiller', name: 'Étouffé sous un oreiller' }, { id: 'aiguille', name: 'Piqué à la digitaline' }, { id: 'coup', name: 'Frappé à la nuque' }],
+  motives: [{ id: 'vente', name: 'Pour empêcher une vente d\'armes' }, { id: 'chantage', name: 'Pour ne plus payer un chantage' }, { id: 'vol', name: 'Pour prendre un diamant' }],
+  cards: [...suspectCards, ...optionCards, watches],
+  contradictions,
+  intrigues: [
+    { id: 'disques', culprit: 'irma', method: 'aiguille', motive: 'chantage',
+      story: 'Sur les derniers disques d\'Irma Vasko, la voix n\'est pas la sienne. Edgar Morvane le savait, et il se faisait payer chaque mois depuis neuf ans. À l\'arrêt, elle a vidé les ampoules de la trousse dans une seringue. Elle a frappé à la cabine 7, l\'enveloppe à la main. Il a tendu le bras pour la prendre.' },
+    { id: 'bague', culprit: 'irma', method: 'oreiller', motive: 'vol',
+      story: 'La bague avait été celle d\'Irma Vasko. Un hiver de misère, elle l\'avait vendue à Edgar Morvane pour le prix d\'un manteau. Hier soir, il l\'a montrée à toute la table. À l\'arrêt, elle est allée la reprendre. Il l\'a surprise, la main dans l\'écrin, et il a ri. Il allait appeler. Elle a pris l\'oreiller.' },
+    { id: 'dettes', culprit: 'lucien', method: 'coup', motive: 'vol',
+      story: 'Lucien Cassard avait puisé dans la caisse du casino. On allait compter lundi. Un diamant de douze carats réglait tout. Pendant l\'arrêt, il est entré dans la cabine 7, le Mercure de bronze sous sa veste, au cas où. Edgar Morvane lui tournait le dos. Il regardait la pluie. Lucien a remis la statuette au salon, mais pas les vis.' },
+    { id: 'canons', culprit: 'ada', method: 'oreiller', motive: 'vente',
+      story: 'Ada Marin avait photographié un village après le passage des canons d\'Edgar Morvane. Il allait en vendre quarante autres. Elle est entrée pour copier le contrat et le publier. Il s\'est assis sur son lit, et il lui a proposé un bon prix pour ses photos. Elle a cessé d\'écouter. Elle a pris l\'oreiller.' },
+    { id: 'deserteur', culprit: 'gaspard', method: 'coup', motive: 'chantage',
+      story: 'En 1917, Gaspard Thiry a quitté sa tranchée et changé de nom. Edgar Morvane l\'avait reconnu, un soir, en goûtant sa sauce. Depuis, il se faisait payer. Cette nuit, il voulait le double. Gaspard a dévissé le Mercure du salon et l\'a porté sous une serviette, comme un plat. Pour une fois, Morvane n\'a rien renvoyé.' },
+    { id: 'gambit', culprit: 'nora', method: 'aiguille', motive: 'vente',
+      story: 'Les quarante canons étaient pour l\'armée qui tient la ville du frère de Nora Kessel. Elle a cherché une autre solution pendant trois jours, comme devant un échiquier. Il n\'y en avait pas. Edgar Morvane lui avait promis une revanche. Il a ouvert sa porte et installé les pièces. Elle lui a laissé les blancs, et elle avait la seringue dans sa manche.' },
+  ],
+}

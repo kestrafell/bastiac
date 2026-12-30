@@ -29,19 +29,25 @@ const fontFace = (name, file, more = '') => `@font-face{font-family:${name};${mo
 ;(async () => {
   const { DRAWINGS } = await import('./drawings.mjs')
   const { ROMAN } = await import('./roman.mjs')
+  const { AFFICHE } = await import('./affiche.mjs')
+  const afficheFonts = fontFace('Titre', '../engine/ui/fonts/limelight-latin-400-normal.woff2') + fontFace('Texte', '../engine/ui/fonts/jost-latin-600-normal.woff2')
   const romanFonts = fontFace('Titre', '../engine/ui/fonts/playfair-display-latin-900-normal.woff2', 'font-weight:900;')
     + fontFace('Texte', '../engine/ui/fonts/libre-baskerville-latin-700-normal.woff2') + fontFace('Texte', 'fonts/libre-baskerville-latin-400-italic.woff2', 'font-style:italic;')
   const font = readFileSync(`${__dirname}/../engine/ui/fonts/gloock-latin-400-normal.woff2`, 'base64')
   mkdirSync(`${__dirname}/images`, { recursive: true })
   const browser = await chromium.launch()
-  // « Le bief » : un poche des années 90, peint et non crayonné.
-  mkdirSync(`${__dirname}/../cases/ecluse/images`, { recursive: true })
-  const roman = Object.entries(ROMAN).map(async ([name, { width, height, out, draw }]) => {
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1.5 })
-    await page.setContent(`<style>${romanFonts}body{margin:0}svg{display:block}</style>${draw()}`)
-    await page.evaluate(() => document.fonts.ready)
-    writeFileSync(`${__dirname}/../cases/ecluse/images/${name}.webp`, await webp(page, undefined, out, .8), 'base64')
-  })
+  // « Le bief » est un poche des années 90, « L'heure de trop » une affiche des années 30.
+  const paint = (id, fonts, images) => {
+    const folder = `${__dirname}/../cases/${id}/images`
+    mkdirSync(folder, { recursive: true })
+    return Object.entries(images).map(async ([name, { width, height, out, draw }]) => {
+      const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1.5 })
+      await page.setContent(`<style>${fonts}body{margin:0}svg{display:block}</style>${draw()}`)
+      await page.evaluate(() => document.fonts.ready)
+      writeFileSync(`${folder}/${name}.webp`, await webp(page, undefined, out, .8), 'base64')
+    })
+  }
+  const painted = [...paint('ecluse', romanFonts, ROMAN), ...paint('levant', afficheFonts, AFFICHE)]
   await Promise.all(Object.entries(DRAWINGS).map(async ([name, draw]) => {
     const page = await browser.newPage({ viewport: { width: 600, height: 800 }, deviceScaleFactor: 1.5 })
     // Le grain du papier mange un peu le trait, comme sous une vraie mine.
@@ -56,6 +62,6 @@ const fontFace = (name, file, more = '') => `@font-face{font-family:${name};${mo
       writeFileSync(path, await (name.startsWith('loin') ? webp(page, undefined, 900) : webp(page, FACE, 240)), 'base64')
     }
   }))
-  await Promise.all(roman)
+  await Promise.all(painted)
   await browser.close()
 })()
