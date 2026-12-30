@@ -46,6 +46,8 @@ Côté technique, le web est retenu contre Godot et Flutter. Les jeux Kestrafell
 - Un contributeur externe peut proposer une enquête entière, ou une nouvelle intrigue pour une enquête existante : un trio inédit et son récit, avec les cartes déjà écrites. (proposé)
 - Les contributeurs sont crédités par rôle : auteur, illustrateur, traducteur, relecteur. La page de l'enquête les cite tous. Qui a écrit quelle intrigue n'apparaît qu'à l'écran final, pour ne rien dévoiler. (proposé)
 - Toutes les enquêtes sont ouvertes. Un ordre est conseillé, jamais imposé. (proposé)
+- **Chaque enquête a son identité visuelle** : son papier, sa mine, sa couverture et ses couleurs à l'écran (`look`). Un test vérifie que le texte reste lisible. L'étagère garde les couleurs du jeu.
+- L'allure de Bastiac peut changer d'une enquête à l'autre (images `bastiac` et `bastiac-sourire` de l'enquête), **tant qu'elle reste une femme**. Sa voix, elle, ne change pas.
 - La commissaire **Judith Bastiac** revient dans chaque enquête. Le joueur est son adjoint ou son adjointe, et le jeu lui dit « tu » sans jamais préciser son genre.
 - Bastiac parle peu : une phrase au début, une au verdict, une remarque sèche quand une confrontation est fausse. **Elle ne donne jamais d'indice.** Ses remarques sont tirées sans regarder la solution. Les auteurs reçoivent une fiche du personnage, pour que sa voix reste la même.
 - Aucune histoire ne relie les enquêtes. On peut en ajouter ou en retirer une sans casser les autres.
@@ -85,7 +87,7 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 | Haut | Confronter à une carte épinglée | 3 si rien ne se contredit |
 
 - Une carte dont toutes les contradictions sont trouvées part seule aux archives, sans coût. Une déclaration que son auteur a remplacée aussi.
-- Toute contradiction réelle entre deux textes doit être acceptée. Deux preuves peuvent faire tomber la même déclaration : la nouvelle version n'arrive qu'une fois.
+- Toute contradiction réelle entre deux textes doit être acceptée. Deux preuves peuvent faire tomber la même déclaration : si la preuve dit où était la personne (`clears`), il n'y a pas de nouvelle version.
 - La toute première partie commence par un essai guidé de deux cartes, qu'on peut passer.
 - Chaque suspect a, dans sa déclaration, un lien visible avec au moins un mobile, qu'il soit coupable ou non.
 - Remettre une carte archivée au tableau coûte 1 point. On peut toujours la relire gratuitement.

@@ -118,12 +118,13 @@ export function restore(s: Session, card: string, out?: string): Outcome {
   return typeof placed === 'string' ? refuse(s, placed) : done(pay(placed, RESTORE))
 }
 
-/** Une déclaration que son auteur a déjà remplacée par une autre. */
-function dropped(c: Case, s: Session, card: string): boolean {
+/** Une déclaration que son auteur a remplacée ou retirée. */
+export function dropped(c: Case, s: Session, card: string): boolean {
   const cards = cardsOf(c, s)
-  const speaker = cards.get(card)!.speaker
-  return speaker !== undefined && c.contradictions.some(({ cards: [a, b], opens }) =>
-    opens !== undefined && (a === card || b === card) && cards.get(opens)?.speaker === speaker && s.found.includes(pairKey(a, b)))
+  const { speaker, pile } = cards.get(card)!
+  return speaker !== undefined && c.contradictions.some(({ cards: [a, b], opens, clears }) => s.found.includes(pairKey(a, b))
+    && ((clears === speaker && pile === 'aveu')
+      || ((a === card || b === card) && (clears ?? (opens && cards.get(opens)?.speaker)) === speaker)))
 }
 
 /** Cette carte n'a plus rien à dire : ses contradictions sont trouvées, ou visent une déclaration abandonnée. */
@@ -149,9 +150,7 @@ export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   const answer = clash(cards.get(a)!, cards.get(b)!)
   const tried = [...s.tried, key]
   if (answer === 'non') return { state: pay({ ...s, tried }, WRONG), result: 'faux' }
-  // Deux preuves peuvent faire tomber la même déclaration : la nouvelle version n'arrive qu'une fois.
-  const opened = contradictionOf(c, a, b)?.opens
-  const opens = opened !== undefined && ![...s.pile, ...s.second, ...s.board, ...s.archive].includes(opened) ? opened : undefined
+  const opens = contradictionOf(c, a, b)?.opens
   let state: Session = { ...s, tried, found: [...s.found, key] }
   // Une carte qui a tout dit se range seule, sans rien coûter.
   for (const card of new Set([a, b, ...s.board].filter((x) => finished(c, state, x)))) {

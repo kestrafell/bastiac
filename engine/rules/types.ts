@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+/** Les couleurs d'une enquête : papier, trait, texte discret, bords, cartes. */
+export interface Look { paper: string; lead: string; soft: string; edge: string; white: string }
+
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
 export type Role = 'honnete' | 'menteur' | 'coupable'
 export type Axis = 'qui' | 'comment' | 'pourquoi'
@@ -25,7 +28,10 @@ export interface Card {
   versions: CardVersion[]
 }
 
-export interface Contradiction { cards: [string, string]; type: ClashType; explain: string; opens?: string; proves?: Axis }
+export interface Contradiction { cards: [string, string]; type: ClashType; explain: string; opens?: string
+  /** Cette preuve dit où était ce suspect : il n'a plus d'autre version à donner. */
+  clears?: string
+  proves?: Axis }
 export interface Intrigue { id: string; culprit: string; method: string; motive: string; story: string }
 
 export interface Case {
@@ -35,6 +41,8 @@ export interface Case {
   intro: string
   /** Ce que cette enquête a de particulier, s'il faut le savoir avant de jouer. */
   advice?: string
+  /** Chaque enquête peut avoir son identité. Sans valeur : la mine de plomb sur papier crème. */
+  look?: Look
   /** Combien d'innocents mentent dans chaque partie. */
   liars: number
   /** `secret` : pourquoi il ment quand il est innocent, et où il était. Raconté à la fin. */

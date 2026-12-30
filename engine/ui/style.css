@@ -14,9 +14,9 @@ h1 { font-size: 2.1rem; line-height: 1.1; } h2 { font-size: 1.25rem; line-height
 h1:focus, h2:focus { outline: none; }
 button, textarea { font: inherit; color: inherit; }
 button { min-height: 2.75rem; padding: .35rem .6rem; background: var(--white); border: 1px solid var(--edge); border-radius: .5rem; cursor: pointer; touch-action: manipulation; }
-button.main { background: var(--lead); color: #fff; }
+button.main { background: var(--lead); color: var(--white); }
 button.wait { color: var(--soft); border-style: dashed; }
-button:disabled { color: #6d6962; background: #e6e1d6; border-color: #c3bdb0; cursor: default; }
+button:disabled { color: var(--soft); background: var(--paper); border-style: dashed; cursor: default; }
 :focus-visible { outline: 3px solid var(--lead); outline-offset: 2px; }
 .page { padding: 1rem 0 2rem; display: grid; gap: .8rem; grid-template-columns: minmax(0, 1fr); }
 .page ul, dialog ul { padding-left: 1.1rem; display: grid; gap: .5rem; }

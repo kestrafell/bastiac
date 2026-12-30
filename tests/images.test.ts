@@ -8,7 +8,10 @@ describe.each([manoir, ecluse])('$id', (c) => {
 const folder = new URL(`../cases/${c.id}/images/`, import.meta.url)
 
 test('une couverture et un portrait par suspect, rien de plus', () => {
-  expect(readdirSync(folder).sort()).toEqual(['couverture', ...c.suspects.map((x) => x.id)].map((x) => `${x}.webp`).sort())
+  const own = readdirSync(folder).filter((x) => x.startsWith('bastiac'))
+  // Une enquête peut avoir sa Bastiac : alors il faut ses deux visages.
+  expect([[], ['bastiac-sourire.webp', 'bastiac.webp']]).toContainEqual(own.sort())
+  expect(readdirSync(folder).filter((x) => !own.includes(x)).sort()).toEqual(['couverture', ...c.suspects.map((x) => x.id)].map((x) => `${x}.webp`).sort())
 })
 
 test('les portraits ont le même cadrage, pour qu\'aucun n\'accuse', () => {
@@ -20,4 +23,23 @@ test('les portraits ont le même cadrage, pour qu\'aucun n\'accuse', () => {
   })
   expect(new Set(sizes.map(String))).toEqual(new Set(['240,240']))
 })
+})
+
+/** Le contraste entre deux couleurs, selon les règles d'accessibilité du web. */
+function contrast(a: string, b: string): number {
+  const light = (hex: string): number => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0)
+  const [x, y] = [light(a), light(b)].sort((m, n) => n - m)
+  return (x + .05) / (y + .05)
+}
+
+test('les couleurs d’une enquête restent lisibles', () => {
+  for (const { look } of [manoir, ecluse]) {
+    if (!look) continue
+    for (const ground of [look.paper, look.white]) {
+      expect(contrast(look.lead, ground)).toBeGreaterThan(7)
+      expect(contrast(look.soft, ground)).toBeGreaterThan(4.5)
+      expect(contrast(look.edge, ground)).toBeGreaterThan(3)
+    }
+  }
 })

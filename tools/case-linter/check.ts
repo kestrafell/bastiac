@@ -141,6 +141,7 @@ function checkWriting(c: Case): Problem[] {
   for (const x of c.contradictions) {
     for (const id of x.cards) known(c.cards, id, 'Carte')
     text(x.explain, `l'explication de ${x.cards.join(' et ')}`)
+    if (x.clears !== undefined) known(c.suspects, x.clears, 'Suspect')
     if (x.opens === undefined) continue
     known(c.cards, x.opens, 'Carte')
     if (c.cards.some((card) => card.id === x.opens && card.pile !== 'aveu')) add(`La carte ${x.opens} est ouverte par une confrontation : sa pile doit être « aveu ».`, x.opens)

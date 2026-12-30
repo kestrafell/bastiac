@@ -7,7 +7,7 @@ import {
   archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, start, unpin,
   type Outcome, type Session,
 } from '../rules/session'
-import type { Case, ClashType, Party, ShownCard } from '../rules/types'
+import type { Case, ClashType, Look, Party, ShownCard } from '../rules/types'
 import { AXES, judge, truthOf, type Answer } from '../rules/verdict'
 import { HELLO, OVER_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
 import { h } from './dom'
@@ -23,7 +23,7 @@ const CASES: Case[] = [manoir, ecluse]
 let c = manoir
 /** Une enquête range ses images par nom : « couverture », puis l'identifiant de chaque suspect. */
 const IMAGES = import.meta.glob<string>('../../cases/*/images/*.webp', { eager: true, import: 'default' })
-const image = (name: string, of = c): string => IMAGES[`../../cases/${of.id}/images/${name}.webp`]
+const image = (name: string, of = c): string | undefined => IMAGES[`../../cases/${of.id}/images/${name}.webp`]
 const app = document.getElementById('app')!
 const live = document.getElementById('live')!
 
@@ -62,7 +62,7 @@ function show(...children: (Node | false | undefined)[]): void {
 const face = (src: string): HTMLElement => h('span', { class: 'face' }, h('img', { src, alt: '', draggable: 'false' }))
 /** Elle ne sourit qu'à l'accueil et devant une affaire résolue : jamais en cours de partie, où ce serait un indice. */
 const bastiac = (text: string, smile = false): HTMLElement =>
-  h('div', { class: 'bastiac', 'data-face': smile ? 'sourire' : 'calme' }, face(smile ? smiling : calm), h('div', {}, h('p', { class: 'small' }, 'Bastiac'), h('p', {}, text)))
+  h('div', { class: 'bastiac', 'data-face': smile ? 'sourire' : 'calme' }, face(smile ? image('bastiac-sourire') ?? smiling : image('bastiac') ?? calm), h('div', {}, h('p', { class: 'small' }, 'Bastiac'), h('p', {}, text)))
 
 const heading = (tag: 'h1' | 'h2', text: string): HTMLElement => h(tag, { tabindex: '-1' }, text)
 
@@ -79,6 +79,7 @@ function home(): void {
 }
 
 function shelf(): void {
+  wear()
   document.querySelector('dialog')?.remove()
   trying = undefined
   picking = undefined
@@ -101,6 +102,16 @@ function cover(x: Case): HTMLElement {
     load(x) && h('span', { class: 'tag' }, 'Partie en cours'))
 }
 
+/** Met les couleurs de l'enquête ouverte. L'étagère garde celles du jeu. */
+function wear(look?: Look): void {
+  const root = document.documentElement
+  for (const name of ['paper', 'lead', 'soft', 'edge', 'white'] as const) {
+    if (look) root.style.setProperty(`--${name}`, look[name])
+    else root.style.removeProperty(`--${name}`)
+  }
+  document.querySelector('meta[name="theme-color"]')!.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim())
+}
+
 /** Sur un nouvel écran, la lecture reprend au titre. */
 function enter(): void {
   app.querySelector<HTMLElement>('h1, h2')?.focus()
@@ -114,6 +125,7 @@ function toShelf(): void {
 }
 
 function casePage(): void {
+  wear(c.look)
   document.querySelector('dialog')?.remove()
   trying = undefined
   picking = undefined
@@ -186,7 +198,7 @@ function play(): void {
   const left = s.pile.length + s.second.length
   const view = x && h('article', { class: `card ${x.kind}`, 'data-card': x.id },
     h('div', { class: 'who' },
-      x.kind === 'dit' && x.speaker !== undefined && face(image(x.speaker)),
+      x.kind === 'dit' && x.speaker !== undefined && face(image(x.speaker)!),
       h('div', {},
         h('p', { class: 'kind' }, KINDS[x.kind]),
         heading('h2', x.title),
@@ -335,11 +347,11 @@ function settle(a: string, b: string): void {
   note = ''
   play()
   if (o.result === 'juste') {
-    const { explain, opens: opened, type } = contradictionOf(c, a, b)!
-    const opens = s.pile[0] === opened ? opened : undefined
+    const { explain, opens, clears, type } = contradictionOf(c, a, b)!
     dialog('Contradiction trouvée', [
       h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. Les cartes devenues inutiles vont aux archives.`),
       opens !== undefined && h('p', {}, `${speakerOf(card(opens))} change de version. Sa nouvelle déclaration est sur le dessus de la pile.`),
+      clears !== undefined && h('p', {}, `${lists().qui.find((x) => x.id === clears)!.name} n'a plus d'autre version à donner.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'faux') {
     const wrong = s.tried.length - s.found.length
@@ -348,7 +360,10 @@ function settle(a: string, b: string): void {
       h('p', {}, `Tu perds ${cost} point${cost > 1 ? 's' : ''} de crédibilité. Il t'en reste ${s.credibility}.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'personne') {
-    dialog('Tu le sais déjà', [h('p', {}, `${speakerOf(card(a))} a changé de version, c'est noté. Cela ne coûte rien. Reste à savoir si la nouvelle version tient.`)], button('Continuer', close, { class: 'main' }))
+    const changed = [a, b].some((id) => card(id).pile === 'aveu')
+    dialog(changed ? 'Tu le sais déjà' : 'La même personne', [h('p', {}, changed
+      ? `${speakerOf(card(a))} a changé de version, c'est noté. Cela ne coûte rien. Reste à savoir si la nouvelle version tient.`
+      : `Ces deux cartes viennent de ${speakerOf(card(a))}. Cela ne coûte rien. Cherche plutôt ce que disent les autres, et ce que tu constates.`)], button('Continuer', close, { class: 'main' }))
   } else {
     dialog('Déjà fait', [h('p', {}, 'Tu as déjà confronté ces deux cartes. Recommencer ne coûte rien.')], button('Continuer', close, { class: 'main' }))
   }
@@ -403,7 +418,7 @@ function accuse(): void {
     end(answer)
   } },
   ...AXES.map((axis) => h('fieldset', {}, h('legend', {}, QUESTIONS[axis]),
-    ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)), h('span', {}, name))))),
+    ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name))))),
   h('button', { type: 'submit', class: 'main' }, 'J\'accuse'))
   dialog('Ton accusation', [form], button('Pas encore', close))
 }

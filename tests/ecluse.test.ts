@@ -3,7 +3,7 @@ import { ecluse as c } from '../cases/ecluse/case'
 import { clash } from '../engine/rules/clash'
 import { allParties, deal, intrigueOf } from '../engine/rules/party'
 import { checkCase } from '../tools/case-linter/check'
-import { confront, start } from '../engine/rules/session'
+import { confront, start, type Session } from '../engine/rules/session'
 import { judge, truthOf } from '../engine/rules/verdict'
 import { seeded } from './small-case'
 import { measure } from './measure'
@@ -21,19 +21,18 @@ test('la deuxième version tombe pour les trois menteurs, et une seule trace n�
     expect(Object.fromEntries(broken)).toEqual(Object.fromEntries([culprit, ...p.liars].map((id) => [id, [id === culprit ? 'trace' : 'loin']])))
   }
 })
-test('la trace lointaine fait tomber les deux déclarations, dans les deux ordres', () => {
+test('la trace lointaine règle tout d’un coup, ou après la nouvelle version', () => {
   const p = allParties(c)[0]
-  const liar = p.liars[0]
-  const pair = [`dit-${liar}`, `loin-${liar}`]
-  const s = { ...start(c, p, seeded(1)), pile: [pair[1], `ecrit-dette`], second: [], board: [pair[0], `temoin-${liar}`] }
-  const o = confront(c, s, pair[1], pair[0])
-  expect([o.result, o.state.credibility, o.state.pile, o.state.board]).toEqual(['juste', 9, [`aveu-${liar}`, pair[1], 'ecrit-dette'], []])
-  const again = confront(c, { ...o.state, pile: [`aveu-${liar}`], board: [pair[1]] }, `aveu-${liar}`, pair[1])
-  expect([again.result, again.state.pile, again.state.board]).toEqual(['juste', [], []])
-  const truth = truthOf(c, p)
-  const missed = judge(c, again.state, truth).missed.map((x) => x.cards.join('|'))
-  expect(missed.some((x) => x.includes(liar))).toBe(false)
-  expect(missed).toHaveLength(6)
+  const [x] = p.liars
+  const [dit, temoin, loin, aveu] = ['dit', 'temoin', 'loin', 'aveu'].map((k) => `${k}-${x}`)
+  const from = (pile: string[], board: string[]) => ({ ...start(c, p, seeded(1)), pile, second: [], board })
+  const about = (s: Session) => judge(c, s, truthOf(c, p)).missed.map((m) => m.cards.join('|')).filter((m) => m.includes(x))
+  const direct = confront(c, from([loin, 'ecrit-dette'], [dit, temoin]), loin, dit)
+  expect([direct.result, direct.state.credibility, direct.state.pile, direct.state.board, about(direct.state)]).toEqual(['juste', 9, ['ecrit-dette'], [], []])
+  const first = confront(c, from([temoin], [dit, loin]), temoin, dit)
+  expect([first.result, first.state.pile, first.state.board, about(first.state)]).toEqual(['juste', [aveu], [loin], [`${aveu}|${loin}`]])
+  const second = confront(c, first.state, aveu, loin)
+  expect([second.result, second.state.pile, second.state.board, about(second.state)]).toEqual(['juste', [], [], []])
 })
 test('un suspect ne prétend jamais protéger celui qu’il dénonce', () => {
   for (const { speaker, id } of c.cards.filter((x) => x.id.startsWith('temoin-'))) {

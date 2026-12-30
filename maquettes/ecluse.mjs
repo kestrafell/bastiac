@@ -4,7 +4,7 @@ import { pencil } from './pencil.mjs'
 import { face, flip, locks, shoulders } from './suspects.mjs'
 
 /** Un col ouvert et sa patte de boutons. */
-function shirt(p, y = 566) {
+export function shirt(p, y = 566) {
   for (const s of [-1, 1]) { const m = (x) => 300 + s * x, c = [[m(58), y - 40], [m(88), y + 8], [m(62), y + 72], [m(10), y + 40]]; p.fill(c); p.line(p.shut(c), { w: 2 }); p.hatch(c, s > 0 ? 60 : 80, 11, { o: .25 }) }
   p.line([[300, y + 48], [300, 800]], { w: 1.4 })
   for (const k of [96, 160]) p.line(p.oval(306, y + k, 4), { w: 1.2, passes: 1 })
