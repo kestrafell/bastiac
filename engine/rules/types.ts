@@ -37,7 +37,8 @@ export interface Case {
   advice?: string
   /** Combien d'innocents mentent dans chaque partie. */
   liars: number
-  suspects: Named[]
+  /** `secret` : pourquoi il ment quand il est innocent, et où il était. Raconté à la fin. */
+  suspects: (Named & { secret?: string })[]
   methods: Named[]
   motives: Named[]
   cards: Card[]

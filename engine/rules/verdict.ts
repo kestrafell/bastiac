@@ -29,7 +29,14 @@ export function judge(c: Case, s: Session, answer: Answer): { verdict: Verdict; 
   }
   const found = s.found.flatMap(of)
   const proven = AXES.filter((axis) => found.some((x) => x.proves === axis))
-  const missed = clashesIn(c, party).filter((key) => !s.found.includes(key)).flatMap(of)
+  // Une déclaration peut tomber de deux façons : une seule suffit.
+  const opened = new Set(found.map((x) => x.opens))
+  const missed = clashesIn(c, party).filter((key) => !s.found.includes(key)).flatMap(of).filter(({ opens }) => {
+    if (opens === undefined) return true
+    const first = !opened.has(opens)
+    opened.add(opens)
+    return first
+  })
   const wrong = AXES.filter((axis) => answer[axis] !== truth[axis])
   const verdict = wrong.includes('qui') ? 'erreur' : wrong.length > 0 ? 'fragile'
     : proven.length === AXES.length ? 'resolue' : 'intuition'

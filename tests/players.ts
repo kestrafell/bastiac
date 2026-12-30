@@ -1,5 +1,5 @@
 import { clash } from '../engine/rules/clash'
-import { archive, cardsOf, confront, contradictionOf, later, pairKey, pin, PLACES, restore, start, type Outcome, type Session } from '../engine/rules/session'
+import { archive, cardsOf, confront, contradictionOf, finished, later, pairKey, pin, PLACES, restore, start, type Outcome, type Session } from '../engine/rules/session'
 import type { Case, Party, ShownCard } from '../engine/rules/types'
 import { AXES, judge, type Answer, type Verdict } from '../engine/rules/verdict'
 
@@ -33,7 +33,7 @@ export function playFully(c: Case, p: Party, skill: Skill, rng: () => number): P
     if (!memory.has(id)) memory.set(id, rng() < skill.recalls!)
     return memory.get(id)!
   })
-  const partners = (id: string) => [...s.board, ...recalled()].filter((x) => related(cards.get(id)!, cards.get(x)!))
+  const partners = (id: string) => [...s.board, ...recalled()].filter((x) => !finished(c, s, x) && related(cards.get(id)!, cards.get(x)!))
   /** Le jeu refuse cette paire sans rien coûter. */
   const samePerson = (a: string, b: string) => cards.get(a)!.speaker !== undefined && cards.get(a)!.speaker === cards.get(b)!.speaker
   const believes = (a: string, b: string): boolean => {
@@ -59,7 +59,7 @@ export function playFully(c: Case, p: Party, skill: Skill, rng: () => number): P
   const sort = (): void => {
     while (!s.over && s.pile.length > 0) {
       const top = s.pile[0]
-      const target = [...partners(top), ...[...s.board, ...recalled()].filter((x) => !related(cards.get(top)!, cards.get(x)!) && !samePerson(top, x))].find((x) => !s.tried.includes(pairKey(top, x)) && believes(top, x))
+      const target = [...partners(top), ...[...s.board, ...recalled()].filter((x) => !finished(c, s, x) && !related(cards.get(top)!, cards.get(x)!) && !samePerson(top, x))].find((x) => !s.tried.includes(pairKey(top, x)) && believes(top, x))
       if (target) {
         oppose(top, target)
         // Un aveu peut être arrivé dessus : la boucle le prend d'abord.
@@ -77,7 +77,7 @@ export function playFully(c: Case, p: Party, skill: Skill, rng: () => number): P
     for (;;) {
       const missing = AXES.filter((axis) => !proven(axis))
       if (s.over || missing.length === 0) break
-      const held = [...s.board, ...recalled()]
+      const held = [...s.board, ...recalled()].filter((x) => !finished(c, s, x))
       const left = held.flatMap((a, i) => held.slice(i + 1).map((b) => [a, b] as const))
         .filter(([a, b]) => related(cards.get(a)!, cards.get(b)!) && !s.tried.includes(pairKey(a, b)))
         .filter(([a, b]) => {

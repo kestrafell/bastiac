@@ -84,7 +84,8 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 | Bas | Plus tard : la carte revient après toutes les autres, trois fois par partie | 0 |
 | Haut | Confronter à une carte épinglée | 3 si rien ne se contredit |
 
-- Une carte dont toutes les contradictions sont trouvées part seule aux archives, sans coût.
+- Une carte dont toutes les contradictions sont trouvées part seule aux archives, sans coût. Une déclaration que son auteur a remplacée aussi.
+- Toute contradiction réelle entre deux textes doit être acceptée. Deux preuves peuvent faire tomber la même déclaration : la nouvelle version n'arrive qu'une fois.
 - La toute première partie commence par un essai guidé de deux cartes, qu'on peut passer.
 - Chaque suspect a, dans sa déclaration, un lien visible avec au moins un mobile, qu'il soit coupable ou non.
 - Remettre une carte archivée au tableau coûte 1 point. On peut toujours la relire gratuitement.

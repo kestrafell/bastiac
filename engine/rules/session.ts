@@ -118,12 +118,21 @@ export function restore(s: Session, card: string, out?: string): Outcome {
   return typeof placed === 'string' ? refuse(s, placed) : done(pay(placed, RESTORE))
 }
 
-/** Toutes les contradictions de cette carte sont trouvées : elle n'a plus rien à dire. */
+/** Une déclaration que son auteur a déjà remplacée par une autre. */
+function dropped(c: Case, s: Session, card: string): boolean {
+  const cards = cardsOf(c, s)
+  const speaker = cards.get(card)!.speaker
+  return speaker !== undefined && c.contradictions.some(({ cards: [a, b], opens }) =>
+    opens !== undefined && (a === card || b === card) && cards.get(opens)?.speaker === speaker && s.found.includes(pairKey(a, b)))
+}
+
+/** Cette carte n'a plus rien à dire : ses contradictions sont trouvées, ou visent une déclaration abandonnée. */
 export function finished(c: Case, s: Session, card: string): boolean {
   const cards = cardsOf(c, s)
   const mine = c.contradictions.filter(({ cards: [a, b] }) =>
     (a === card || b === card) && cards.has(a) && cards.has(b) && clash(cards.get(a)!, cards.get(b)!) === 'oui')
-  return mine.length > 0 && mine.every(({ cards: [a, b] }) => s.found.includes(pairKey(a, b)))
+  return dropped(c, s, card) || (mine.length > 0 && mine.every(({ cards: [a, b] }) =>
+    s.found.includes(pairKey(a, b)) || dropped(c, s, a === card ? b : a)))
 }
 
 const inHand = (s: Session, card: string): boolean => s.pile[0] === card || s.board.includes(card)
@@ -140,10 +149,12 @@ export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   const answer = clash(cards.get(a)!, cards.get(b)!)
   const tried = [...s.tried, key]
   if (answer === 'non') return { state: pay({ ...s, tried }, WRONG), result: 'faux' }
-  const opens = contradictionOf(c, a, b)?.opens
+  // Deux preuves peuvent faire tomber la même déclaration : la nouvelle version n'arrive qu'une fois.
+  const opened = contradictionOf(c, a, b)?.opens
+  const opens = opened !== undefined && ![...s.pile, ...s.second, ...s.board, ...s.archive].includes(opened) ? opened : undefined
   let state: Session = { ...s, tried, found: [...s.found, key] }
   // Une carte qui a tout dit se range seule, sans rien coûter.
-  for (const card of [a, b].filter((x) => finished(c, state, x))) {
+  for (const card of new Set([a, b, ...s.board].filter((x) => finished(c, state, x)))) {
     state = { ...state, board: without(state.board, card), archive: [...state.archive, card] }
     if (state.pile[0] === card) state = next(state)
   }

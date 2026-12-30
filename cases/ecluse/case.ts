@@ -4,6 +4,8 @@
 import type { Card, Case, ClashType, Contradiction, Role } from '../../engine/rules/types'
 
 /*
+ * Un suspect ment sur lui-même, jamais sur un autre.
+ * Firmin note à 23 h 10 que tout est en ordre et tombe à 23 h 20 : être loin entre les deux innocente vraiment.
  * Au manoir, la deuxième version d'un innocent tient, et celle du coupable tombe.
  * Ici, elle tombe pour les trois menteurs. Il faut lire ce qui la fait tomber :
  * un lieu où personne n'est venu ne sauve personne, une trace loin de l'écluse à 23 h 20 innocente.
@@ -16,70 +18,76 @@ interface SuspectCards {
   second: string
   /** Le lieu de la deuxième version : personne n'y était. Vu quand le suspect est honnête ou coupable. */
   nobody: { title: string; text: string; type: ClashType; explain: string }
-  /** Où était l'innocent qui ment, loin de l'écluse. */
+  /** Où était l'innocent qui ment, loin de l'écluse. Contredit ses deux déclarations. */
   elsewhere: { title: string; text: string; type: ClashType; explain: string }
+  secret: string
 }
 
 const suspects: SuspectCards[] = [
   {
     id: 'odile',
-    says: '« Firmin m\'avait prêté de quoi garder ma péniche. Dès la panne, j\'ai vidé l\'eau de la cale, à la lampe, jusqu\'à minuit. Mon fils Théo n\'a rien à voir là-dedans. »',
+    says: '« Firmin m\'a prêté de quoi garder ma péniche. J\'ai encore des draps à rincer. Après la panne, j\'ai vidé la cale, seau après seau, jusqu\'à minuit. Laissez mon fils Théo tranquille. »',
     witness: {
-      by: 'raymond', fits: '« Juste après la panne, j\'ai regardé la péniche d\'Odile. Une lampe allait et venait dans la cale. »',
-      breaks: '« Juste après la panne, j\'ai regardé la péniche d\'Odile. Tout était noir, même la cale. »',
-      type: 'spatiale', explain: 'Pas de lampe dans la cale : Odile n\'y était pas.',
+      by: 'denis', fits: '« Juste après la panne, l\'eau clapotait autour de la péniche d\'Odile. De petits coups, sans arrêt. J\'ai regardé les ronds sur l\'eau. »',
+      breaks: '« Juste après la panne, l\'eau était lisse autour de la péniche d\'Odile. Un miroir. J\'ai regardé la lune dedans. »',
+      type: 'spatiale', explain: 'Odile dit qu\'elle vidait la cale, seau après seau. L\'eau n\'aurait pas été lisse.',
     },
-    second: '« J\'avais peur que vous accusiez Théo. Je n\'étais pas à bord. Je rinçais mes draps au lavoir, de la panne jusqu\'à minuit. »',
-    nobody: { title: 'Le lavoir', text: 'Un lavoir couvert, au bord du chemin. Le bassin est à sec : la pompe est démontée depuis le printemps.', type: 'spatiale', explain: 'Le lavoir n\'a plus d\'eau depuis le printemps. Personne n\'y a rincé de draps.' },
-    elsewhere: { title: 'Le répondeur des gendarmes', text: 'Un message de 23 h 20 : « Ici Odile Wavrin. J\'appelle de la cabine du village. Vous n\'avez pas vu mon fils ? » Le village est à trois kilomètres.', type: 'chronologique', explain: 'À 23 h 20, Odile téléphonait du village. Elle n\'était pas au lavoir.' },
+    second: '« J\'avais peur que vous accusiez Théo, alors j\'ai menti. Après la panne, je suis allée rincer mes draps au lavoir. J\'y étais encore à minuit. »',
+    nobody: { title: 'Le lavoir', text: 'Un vieux lavoir couvert, au bord du chemin. Au fond du bassin, des feuilles mortes craquent sous tes doigts.', type: 'spatiale', explain: 'Des feuilles sèches au fond du bassin : il n\'y a plus d\'eau ici. Personne n\'y a rincé de draps.' },
+    elsewhere: { title: 'Le répondeur du garage', text: 'Un message d\'hier, 23 h 22, passé de la cabine du village, à trois kilomètres : « Prenez mon fils à l\'essai. Il mérite mieux que le canal. »', type: 'chronologique', explain: 'La mère de Théo, c\'est Odile. À 23 h 22, elle téléphonait du village, à trois kilomètres. Elle n\'était pas là où elle dit.' },
+    secret: 'Odile Wavrin appelait un garage depuis la cabine du village. Elle cherchait une place pour Théo, loin du canal, et n\'osait pas le lui dire. Au matin, elle a eu peur qu\'on l\'accuse, lui. Elle a menti deux fois pour qu\'on ne regarde qu\'elle.',
   },
   {
     id: 'theo',
-    says: '« Firmin n\'aimait pas mes livraisons de nuit. Hier, je n\'ai pas bougé. Dès la panne, j\'ai réparé ma mobylette dans le hangar. Le moteur a toussé jusqu\'à minuit. »',
+    says: '« Firmin n\'aimait pas mes livraisons de nuit. Avant l\'orage, j\'ai posé des nasses au vieux ponton. Après la panne, j\'ai réparé ma mobylette au hangar. Le moteur a toussé jusqu\'à minuit. »',
     witness: {
-      by: 'denis', fits: '« Juste après la panne, on entendait tout. Dans le hangar, une mobylette toussait sans démarrer. »',
-      breaks: '« Juste après la panne, on entendait tout. Dans le hangar, rien. Pas un bruit de moteur. »',
-      type: 'spatiale', explain: 'Aucun moteur ne tournait dans le hangar. Théo n\'y réparait rien.',
+      by: 'raymond', fits: '« Juste après la panne, un chat a filé du hangar comme une flèche. Ça pétaradait, là-dedans. »',
+      breaks: '« Juste après la panne, un chat s\'est roulé en boule contre la porte du hangar. Il s\'est endormi. »',
+      type: 'spatiale', explain: 'Un chat ne s\'endort pas à côté d\'un moteur qui tousse. Théo ne réparait pas sa mobylette.',
     },
-    second: '« J\'avais peur pour ma mère. Je n\'étais pas au hangar. Je pêchais l\'anguille au vieux ponton, de la panne jusqu\'à minuit. »',
-    nobody: { title: 'Le vieux ponton', text: 'On n\'y va que par un passage de vase. L\'orage l\'a rendue toute lisse. Personne n\'y a marché depuis.', type: 'chronologique', explain: 'La vase est lisse depuis l\'orage. Personne n\'est allé au ponton après la panne.' },
-    elsewhere: { title: 'Le poignet de Théo', text: 'Un tampon à l\'encre bleue, sous sa manche : « Bal des pompiers, entré à 23 h 15 ». Le bal était à huit kilomètres d\'ici.', type: 'chronologique', explain: 'À 23 h 15, Théo entrait au bal, à huit kilomètres. Il n\'était pas au ponton.' },
+    second: '« J\'avais peur pour ma mère, Odile. J\'ai inventé la mobylette. Après la panne, je suis allé relever mes nasses au vieux ponton. J\'y étais encore à minuit. »',
+    nobody: { title: 'Le vieux ponton', text: 'On n\'y va que par un passage de vase. L\'orage l\'a lissée comme une crème. Dessus, tu vois les pattes d\'un héron, et rien d\'autre.', type: 'chronologique', explain: 'La vase est lisse depuis l\'orage, et seul un héron y a marché. Personne n\'est allé au ponton après la panne.' },
+    elsewhere: { title: 'Le poignet de Théo', text: 'Sous sa manche, un tampon à l\'encre bleue : « Pompiers, 13 juillet, entrée 23 h 15 ». Leur bal était à huit kilomètres d\'ici.', type: 'chronologique', explain: 'À 23 h 15, Théo entrait au bal des pompiers, à huit kilomètres. Il n\'était pas là où il dit.' },
+    secret: 'Théo Wavrin dansait au bal des pompiers. Il avait promis à sa mère de ne pas la laisser seule ce soir-là. Quand il a su, pour Firmin, il a pensé à l\'argent qu\'elle lui devait. Il a menti pour attirer les soupçons sur lui.',
   },
   {
     id: 'raymond',
-    says: '« Je tiens le café d\'en face. Firmin m\'avait avancé l\'argent du toit. Dès la panne, j\'ai allumé une bougie au comptoir et j\'ai fait mes comptes, jusqu\'à minuit. »',
+    says: '« Je tiens le café d\'en face. Firmin m\'a avancé l\'argent du toit. Après la panne, j\'ai fait mes comptes au comptoir, à la bougie, jusqu\'à minuit. Tant pis pour mes tomates, sous l\'orage. »',
     witness: {
-      by: 'helene', fits: '« Juste après la panne, j\'ai cherché une lumière. Il y avait une bougie au café, sur le comptoir. »',
-      breaks: '« Juste après la panne, j\'ai cherché une lumière. Le café était noir, et la porte fermée à clé. »',
-      type: 'spatiale', explain: 'Pas de bougie au café, et la porte était fermée. Raymond n\'y faisait pas ses comptes.',
+      by: 'helene', fits: '« Juste après la panne, je cherchais du feu pour ma lampe. J\'ai frappé au café. Raymond m\'a tendu sa bougie sans lever le nez de ses papiers. »',
+      breaks: '« Juste après la panne, je cherchais du feu pour ma lampe. J\'ai frappé longtemps au café. J\'ai fini par craquer ma dernière allumette. »',
+      type: 'spatiale', explain: 'Hélène a frappé longtemps, et personne n\'a ouvert. Raymond n\'était pas au comptoir.',
     },
-    second: '« Je voulais protéger Odile. Le café était fermé, c\'est vrai. J\'étais au potager, à tendre une bâche sur mes tomates, de la panne jusqu\'à minuit. »',
-    nobody: { title: 'Le potager', text: 'Derrière le café. L\'orage a couché les tomates. La bâche est encore pliée sur son étagère, avec l\'étiquette du magasin.', type: 'spatiale', explain: 'La bâche n\'a jamais servi. Personne ne l\'a tendue sur les tomates.' },
-    elsewhere: { title: 'Le tablier de Raymond', text: 'Dans la poche, un ticket de banque : « Retrait, 23 h 18 ». Le distributeur est en ville, à douze kilomètres. Au dos, au crayon : « Pour Odile ».', type: 'chronologique', explain: 'À 23 h 18, Raymond retirait de l\'argent en ville, à douze kilomètres. Il n\'était pas au potager.' },
+    second: '« Je voulais protéger Odile. Je n\'étais pas au café, c\'est vrai. J\'étais derrière, au potager, à tendre une bâche sur mes tomates. J\'y étais encore à minuit. »',
+    nobody: { title: 'Le potager', text: 'Derrière le café. L\'orage a couché les tomates. Sur une étagère, une bâche neuve, encore tenue par la ficelle du magasin.', type: 'spatiale', explain: 'La bâche n\'a jamais été dépliée. Personne ne l\'a tendue sur les tomates.' },
+    elsewhere: { title: 'Le tablier de Raymond', text: 'Dans la poche, un ticket de banque : « 13 juillet, retrait, 23 h 18 ». Le distributeur est en ville, à douze kilomètres. Au dos, au crayon : « Pour Odile ».', type: 'chronologique', explain: 'À 23 h 18, Raymond retirait de l\'argent en ville, à douze kilomètres. Il n\'était pas là où il dit.' },
+    secret: 'Raymond Cazaud vidait son compte en ville, pour aider Odile à garder sa péniche. Il l\'aime depuis des années et ne le lui a jamais dit. Il a préféré passer pour un coupable que pour un amoureux.',
   },
   {
     id: 'helene',
-    says: '« Je suis l\'ingénieure. Je viens rendre l\'écluse automatique, et Firmin critiquait mon chantier. Dès la panne, j\'ai travaillé dans ma cabane, groupe électrogène allumé, jusqu\'à minuit. »',
+    says: '« Je suis l\'ingénieure. Firmin n\'aimait pas mon chantier. Après la panne, j\'ai lancé le groupe électrogène et travaillé dans ma cabane, jusqu\'à minuit. Mes vieux plans dorment dans ma voiture. »',
     witness: {
-      by: 'theo', fits: '« Juste après la panne, le chantier faisait un boucan. C\'était le groupe électrogène d\'Hélène. »',
-      breaks: '« Juste après la panne, plus un bruit au chantier. Le groupe électrogène d\'Hélène ne tournait pas. »',
-      type: 'spatiale', explain: 'Le groupe électrogène ne tournait pas. Hélène ne travaillait pas dans sa cabane.',
+      by: 'theo', fits: '« Juste après la panne, des papillons de nuit se cognaient à la fenêtre d\'Hélène, sur le chantier. Il y en avait des dizaines. »',
+      breaks: '« Juste après la panne, des lucioles brillaient devant la fenêtre d\'Hélène, sur le chantier. On ne voyait qu\'elles. »',
+      type: 'spatiale', explain: 'Avec du courant, la fenêtre d\'Hélène aurait été éclairée. On n\'y voyait que des lucioles : elle ne travaillait pas là.',
     },
-    second: '« Je pensais à Denis, j\'ai voulu l\'aider. La cabane était vide. J\'étais dans ma voiture, à relire mes plans, de la panne jusqu\'à minuit. »',
-    nobody: { title: 'La voiture d\'Hélène', text: 'Elle est garée sous un tilleul. L\'orage a collé des feuilles en travers de chaque portière. Aucune n\'est déchirée.', type: 'chronologique', explain: 'Les feuilles collées par l\'orage sont intactes. Personne n\'a ouvert la voiture depuis.' },
-    elsewhere: { title: 'Le sac d\'Hélène', text: 'Un ticket de péage : « Entrée, 23 h 21 ». L\'autoroute est à vingt kilomètres. Au dos, une adresse : celle de l\'avocat de Denis.', type: 'chronologique', explain: 'À 23 h 21, Hélène passait un péage, à vingt kilomètres. Elle ne relisait pas ses plans dans sa voiture garée.' },
+    second: '« J\'avais peur pour Denis, alors j\'ai menti. Je n\'étais pas dans la cabane. Je suis allée relire mes plans dans ma voiture. J\'y étais encore à minuit. »',
+    nobody: { title: 'La voiture d\'Hélène', text: 'Elle est garée sous un tilleul. L\'orage a collé de larges feuilles en travers des portières, comme des timbres. Elles sont entières.', type: 'chronologique', explain: 'Ouvrir une portière aurait déchiré ou décollé les feuilles. Personne n\'est monté dans la voiture depuis l\'orage.' },
+    elsewhere: { title: 'Le sac d\'Hélène', text: 'Un ticket de péage : « 13 juillet, entrée, 23 h 21 ». L\'autoroute est à vingt kilomètres. Au dos, une adresse : celle de l\'avocat de Denis.', type: 'chronologique', explain: 'À 23 h 21, Hélène passait un péage, à vingt kilomètres. Elle n\'était pas là où elle dit.' },
+    secret: 'Hélène Sorbier roulait vers la ville, pour parler à l\'avocat de Denis. Depuis des semaines, Denis répétait que quelqu\'un paierait pour Julien. Au matin, elle a cru qu\'il l\'avait fait. Elle a menti pour lui laisser du temps.',
   },
   {
     id: 'denis',
-    says: '« Je suis en vacances. Hélène est mon ex-femme. Notre fils Julien s\'est noyé ici en 1986. Dès la panne, j\'ai joué de l\'harmonica sur mon bateau, jusqu\'à minuit. »',
+    says: '« Je suis en vacances. Hélène est mon ex-femme. Notre fils Julien s\'est noyé ici en 1986. J\'ai des bougies pour sa croix. Après la panne, j\'ai joué de l\'harmonica à bord, jusqu\'à minuit. »',
     witness: {
-      by: 'odile', fits: '« Juste après la panne, il y avait les grenouilles, et l\'harmonica sur le bateau de Denis. »',
-      breaks: '« Juste après la panne, il n\'y avait que les grenouilles. Pas d\'harmonica sur le bateau de Denis. »',
-      type: 'spatiale', explain: 'Personne ne jouait de l\'harmonica. Denis n\'était pas sur son bateau.',
+      by: 'odile', fits: '« Juste après la panne, j\'ai reconnu la chanson, sur le bateau de Denis. Il la jouait déjà à son petit. »',
+      breaks: '« Juste après la panne, les grenouilles chantaient tout contre le bateau de Denis. Elles se taisent au moindre bruit. »',
+      type: 'spatiale', explain: 'Les grenouilles se taisent au moindre bruit, et elles chantaient. Personne ne jouait de l\'harmonica sur le bateau.',
     },
-    second: '« J\'ai voulu couvrir Hélène. Je n\'ai pas joué. J\'étais devant la croix de Julien. J\'y ai fait brûler une bougie, de la panne jusqu\'à minuit. »',
-    nobody: { title: 'La croix de Julien', text: 'Une croix de bois, à l\'abri sous un arbre creux. Trois bougies sont posées au pied. Leurs mèches sont encore blanches.', type: 'spatiale', explain: 'Aucune bougie n\'a brûlé devant la croix : les mèches sont blanches.' },
-    elsewhere: { title: 'La photo de Denis', text: 'Une photo instantanée, prise à bout de bras. Denis est devant l\'église du village, à trois kilomètres. L\'horloge marque 23 h 20, et le sol est trempé.', type: 'chronologique', explain: 'À 23 h 20, Denis était devant l\'église du village. Il n\'était pas près de la croix.' },
+    second: '« J\'ai voulu couvrir Hélène. Je n\'ai pas joué. Je suis allé devant la croix de Julien, et j\'ai allumé une bougie. J\'y étais encore à minuit. »',
+    nobody: { title: 'La croix de Julien', text: 'Une croix de bois, à l\'abri dans un arbre creux. Au pied, trois bougies neuves. Leurs mèches sont toutes blanches.', type: 'spatiale', explain: 'Aucune bougie n\'a brûlé devant la croix : les mèches sont blanches.' },
+    elsewhere: { title: 'La photo de Denis', text: 'Une photo instantanée, prise à bout de bras. Denis est devant l\'église du village, à trois kilomètres. L\'horloge marque 23 h 17, et le sol est trempé.', type: 'chronologique', explain: 'À 23 h 17, après l\'orage, Denis était devant l\'église du village. Il n\'était pas là où il dit.' },
+    secret: 'Denis Lavergne était devant l\'église où Julien a été baptisé. Il s\'y prend en photo chaque été, la nuit, pour que personne ne le voie. Au matin, il a cru Hélène coupable. Il a menti pour elle, sans le lui dire.',
   },
 ]
 
@@ -101,37 +109,37 @@ interface OptionCards {
 const options: OptionCards[] = [
   {
     axis: 'methode', id: 'passerelle', others: ['somnifere', 'vannes'], key: 'boulons',
-    paperTitle: 'La fiche de sécurité', paper: 'Remplie hier matin : « Passerelle au-dessus du sas. Quatre boulons, serrés à fond. Rien ne bouge. »',
+    paperTitle: 'La fiche de sécurité', paper: 'Remplie par Firmin après l\'orage : « 23 h 10. J\'ai fait le tour du sas. La passerelle ne bouge pas, j\'ai resserré les quatre boulons. »',
     traceTitle: 'La passerelle', text: 'Quelques planches de fer au-dessus de l\'eau. Firmin la traversait chaque soir. Tu essaies les boulons.',
-    fits: 'Ils sont quatre. Aucun ne tourne, même avec une clé.', breaks: 'Ils sont quatre. Deux tournent entre tes doigts.',
-    type: 'spatiale', explain: 'Les boulons étaient serrés hier matin. Depuis, on en a desserré deux.',
+    fits: 'Tu forces avec une clé. Aucun ne tourne.', breaks: 'Tu forces un peu. Deux tournent entre tes doigts.',
+    type: 'spatiale', explain: 'Firmin a resserré les boulons à 23 h 10. Il est tombé à 23 h 20. Quelqu\'un en a desserré deux entre-temps.',
   },
   {
     axis: 'methode', id: 'somnifere', others: ['passerelle', 'vannes'], key: 'comprimes',
     paperTitle: 'L\'ordonnance de Firmin', paper: 'Datée d\'avant-hier : « Somnifère, une boîte de trente. Un seul comprimé chaque soir, au coucher. »',
     traceTitle: 'La boîte de somnifères', text: 'Sur la table de nuit de Firmin, à côté de sa bouteille à café. La boîte est entamée.',
     fits: 'Tu comptes les comprimés. Il en reste vingt-neuf.', breaks: 'Tu comptes les comprimés. Il en reste dix-neuf.',
-    type: 'chronologique', explain: 'En deux jours, il devait manquer un ou deux comprimés. Il en manque onze.',
+    type: 'chronologique', explain: 'Il devait manquer un comprimé, deux au plus. Il en manque onze, de quoi l\'endormir au bord de l\'eau. À 23 h 20, quelqu\'un était là pour le pousser.',
   },
   {
     axis: 'methode', id: 'vannes', others: ['passerelle', 'somnifere'], key: 'manivelle',
     paperTitle: 'Le mot sur la porte', paper: 'De la main de Firmin : « 22 h 45. Panne. Vannes fermées. J\'ai remis la manivelle sous clé. Attendez le matin. »',
-    traceTitle: 'La manivelle des vannes', text: 'Sans courant, il faut cette barre de fer pour ouvrir les vannes et vider l\'écluse.',
-    fits: 'Elle est au mur, dans son armoire. Le cadenas est fermé.', breaks: 'L\'armoire est ouverte. La barre est restée sur une vanne.',
-    type: 'spatiale', explain: 'Firmin avait rangé la manivelle. Quelqu\'un l\'a reprise pour ouvrir les vannes.',
+    traceTitle: 'La manivelle des vannes', text: 'Sans courant, il faut cette barre de fer pour ouvrir les vannes. En bas de l\'échelle du sas, une branche coince encore la porte.',
+    fits: 'Tu trouves la barre dans son armoire. Le cadenas est fermé.', breaks: 'Tu trouves la barre dehors, encore posée sur une vanne.',
+    type: 'spatiale', explain: 'Firmin avait mis la manivelle sous clé. Quelqu\'un l\'a reprise, et a ouvert les vannes quand il était en bas de l\'échelle.',
   },
   {
     axis: 'mobile', id: 'dette', others: ['silence', 'vengeance'], key: 'dettes',
     paperTitle: 'Le carnet de Firmin', paper: 'La dernière page : « Ce qu\'on me doit, je l\'efface. Je pars à la retraite, je ne réclame rien à personne. »',
     traceTitle: 'La boîte à biscuits', text: 'Firmin y rangeait les papiers signés par ceux à qui il prêtait de l\'argent.',
-    fits: 'Il a barré chaque papier, et écrit dessous : « Oublié. »', breaks: 'Sur chaque papier, une lettre d\'huissier : « Payez lundi. »',
-    type: 'motif', explain: 'Firmin n\'effaçait rien. Il réclamait tout son argent pour lundi.',
+    fits: 'Chaque papier est barré d\'un grand trait. Le crayon est encore dans la boîte.', breaks: 'Sur chaque papier, il a entouré une date en rouge : lundi. Un huissier a signé dessous.',
+    type: 'motif', explain: 'Firmin n\'effaçait rien. Un huissier allait tout réclamer lundi.',
   },
   {
     axis: 'mobile', id: 'silence', others: ['dette', 'vengeance'], key: 'registre',
-    paperTitle: 'Le registre de l\'écluse', paper: 'Pour tout le mois de juillet, Firmin a noté : « Nuits calmes. Chantier sans défaut. Rien à signaler. »',
+    paperTitle: 'Le registre de l\'écluse', paper: 'Juillet, une ligne par jour, toujours la même écriture : « Rien à signaler. » La dernière ligne date d\'hier.',
     traceTitle: 'La veste de Firmin', text: 'Dans la poche, une enveloppe déjà timbrée, prête à partir. Tu l\'ouvres.',
-    fits: 'Une carte pour sa sœur : « Il fait chaud. Viens en août. »', breaks: 'Pour le juge : une liste de nuits, et un plan annoté « danger ».',
+    fits: 'Une carte pour sa sœur : « Viens en août. J\'ai des choses à te dire. »', breaks: 'Pour le juge : une liste de nuits, et un plan annoté « danger ».',
     type: 'motif', explain: 'Firmin avait bien des choses à signaler, et il allait tout envoyer au juge.',
   },
   {
@@ -158,7 +166,7 @@ const suspectCards = suspects.flatMap(({ id, says, witness, second, nobody, else
   { id: `trace-${id}`, kind: 'constat', title: nobody.title, pile: 2, versions: [
     { id: 'seule', when: roles(id, ['honnete', 'coupable']), text: nobody.text, facts: [{ key: `lieu-${id}`, ...NIGHT, value: 'personne' }] }] },
   { id: `loin-${id}`, kind: 'constat', title: elsewhere.title, pile: 2, versions: [
-    { id: 'seule', when: roles(id, ['menteur']), text: elsewhere.text, facts: [{ key: `lieu-${id}`, from: '23:10', to: '23:30', value: 'ailleurs' }] }] },
+    { id: 'seule', when: roles(id, ['menteur']), text: elsewhere.text, facts: [`alibi-${id}`, `lieu-${id}`].map((key) => ({ key, from: '23:10', to: '23:30', value: 'ailleurs' })) }] },
 ])
 
 const optionCards = options.flatMap(({ axis, id, others, key, paperTitle, paper, traceTitle, text, fits, breaks }): Card[] => [
@@ -171,23 +179,20 @@ const optionCards = options.flatMap(({ axis, id, others, key, paperTitle, paper,
 const contradictions: Contradiction[] = [
   ...suspects.flatMap(({ id, witness, nobody, elsewhere }): Contradiction[] => [
     { cards: [`dit-${id}`, `temoin-${id}`], type: witness.type, explain: witness.explain, opens: `aveu-${id}` },
+    { cards: [`dit-${id}`, `loin-${id}`], type: elsewhere.type, explain: elsewhere.explain, opens: `aveu-${id}` },
     { cards: [`aveu-${id}`, `trace-${id}`], type: nobody.type, explain: nobody.explain, proves: 'qui' },
     { cards: [`aveu-${id}`, `loin-${id}`], type: elsewhere.type, explain: elsewhere.explain }]),
   ...options.map(({ axis, id, type, explain }): Contradiction => (
     { cards: [`ecrit-${id}`, `constat-${id}`], type, explain, proves: axis === 'methode' ? 'comment' : 'pourquoi' })),
 ]
 
+const NAMES = [['odile', 'Odile Wavrin'], ['theo', 'Théo Wavrin'], ['raymond', 'Raymond Cazaud'], ['helene', 'Hélène Sorbier'], ['denis', 'Denis Lavergne']] as const
+
 export const ecluse: Case = {
   id: 'ecluse', version: 1, title: 'Le bief', liars: 2,
   intro: 'La nuit du 13 au 14 juillet 1994, au bord d\'un bief : un bout de canal fermé par deux écluses. Il fait trop chaud pour dormir. À onze heures moins vingt, un orage bref coupe le courant et bloque l\'écluse du bas. Deux bateaux restent à quai. À l\'aube, on repêche Firmin Quesnoy, l\'éclusier. Il prenait sa retraite dans trois semaines. Sa montre s\'est arrêtée quand il est tombé à l\'eau : 23 h 20. Cinq personnes étaient là hier soir. Bastiac les a gardées au café.',
-  advice: 'Ici, on ment aussi pour protéger quelqu\'un. Une personne prise deux fois en défaut n\'a pas forcément tué. Demande-toi où elle était à 23 h 20.',
-  suspects: [
-    { id: 'odile', name: 'Odile Wavrin' },
-    { id: 'theo', name: 'Théo Wavrin' },
-    { id: 'raymond', name: 'Raymond Cazaud' },
-    { id: 'helene', name: 'Hélène Sorbier' },
-    { id: 'denis', name: 'Denis Lavergne' },
-  ],
+  advice: 'Ici, on ment aussi pour protéger quelqu\'un. Une personne prise deux fois en défaut n\'a pas forcément tué. Mais quand un suspect parle d\'un autre, il dit vrai.',
+  suspects: NAMES.map(([id, name]) => ({ id, name, secret: suspects.find((x) => x.id === id)!.secret })),
   methods: [{ id: 'passerelle', name: 'Une passerelle sabotée' }, { id: 'somnifere', name: 'Un somnifère dans son café' }, { id: 'vannes', name: 'Les vannes ouvertes sur lui' }],
   motives: [{ id: 'dette', name: 'Pour effacer une dette' }, { id: 'silence', name: 'Pour le faire taire' }, { id: 'vengeance', name: 'Pour venger un mort' }],
   cards: [...suspectCards, ...optionCards],
@@ -196,14 +201,14 @@ export const ecluse: Case = {
     { id: 'saisie', culprit: 'odile', method: 'vannes', motive: 'dette',
       story: 'Odile Wavrin devait à Firmin le prix de sa péniche. Il voulait tout, lundi, et l\'huissier allait saisir le bateau. Après la panne, Firmin est descendu à l\'échelle de l\'écluse, pour dégager une branche. Odile a pris la manivelle dans l\'armoire et elle a ouvert les vannes. Le courant l\'a emporté. Elle connaît l\'eau depuis toujours.' },
     { id: 'livraisons', culprit: 'theo', method: 'passerelle', motive: 'silence',
-      story: 'Les livraisons de nuit de Théo Wavrin n\'avaient pas de papiers. Firmin avait noté chaque date, et sa lettre au juge était prête. Théo a desserré deux boulons de la passerelle avec la clé de sa mobylette. Il savait que Firmin la traversait chaque soir. Il a attendu dans le noir. Il espérait encore, dit-il, que Firmin resterait chez lui.' },
+      story: 'Les livraisons de nuit de Théo Wavrin n\'avaient pas de papiers. Firmin avait noté chaque date, et sa lettre au juge était prête. Après la dernière ronde, Théo a desserré deux boulons de la passerelle avec la clé de sa mobylette. Il savait que Firmin la traversait chaque soir pour rentrer. Il a attendu dans le noir. Il espérait encore, dit-il, que Firmin resterait chez lui.' },
     { id: 'toit', culprit: 'raymond', method: 'somnifere', motive: 'dette',
-      story: 'Raymond Cazaud remplissait chaque soir la bouteille à café de Firmin. Ils étaient amis depuis trente ans. Puis la lettre de l\'huissier est arrivée : le toit, à payer lundi, ou le café serait vendu. Raymond a pris dix comprimés sur la table de nuit et les a fait fondre dans le café. Firmin s\'est endormi au bord de l\'eau. Raymond n\'a eu qu\'à le pousser.' },
+      story: 'Raymond Cazaud remplissait chaque soir la bouteille à café de Firmin. Ils étaient amis depuis trente ans. Puis la lettre de l\'huissier est arrivée : le toit, à payer lundi, ou le café serait vendu. Raymond a pris dix comprimés sur la table de nuit et les a fait fondre dans le café du soir. Firmin s\'est endormi au bord de l\'eau. Raymond n\'a eu qu\'à le pousser.' },
     { id: 'plan', culprit: 'helene', method: 'somnifere', motive: 'silence',
-      story: 'Les nouvelles portes de l\'écluse étaient dangereuses. Hélène Sorbier le savait, et elle avait signé quand même. Firmin avait trouvé l\'erreur sur le plan et il allait prévenir le juge. Elle est passée le voir, comme pour s\'excuser, et elle a mis dix comprimés dans son café. Quand il a vacillé au bord du sas, elle n\'a pas tendu la main.' },
+      story: 'Les nouvelles portes de l\'écluse étaient dangereuses. Hélène Sorbier le savait, et elle avait signé quand même. Firmin avait trouvé l\'erreur sur le plan et il allait prévenir le juge. Elle est passée le voir, comme pour s\'excuser, et elle a mis dix comprimés dans son café. Quand il a vacillé au bord du sas, elle l\'a poussé d\'une main.' },
     { id: 'garde', culprit: 'helene', method: 'vannes', motive: 'vengeance',
-      story: 'Hélène Sorbier avait demandé ce chantier pour une seule raison : lire les archives de l\'écluse. Le 9 août 1986, Firmin était de garde. Il avait bu, et il n\'a pas entendu Julien appeler. Cette nuit, il était en bas de l\'échelle quand elle a ouvert les vannes. Elle lui a laissé le temps de comprendre pourquoi.' },
+      story: 'Hélène Sorbier avait demandé ce chantier pour une seule raison : lire les archives de l\'écluse. Le 9 août 1986, Firmin était de garde. Il avait bu, et il n\'a pas entendu Julien appeler. Cette nuit, il dégageait une branche en bas de l\'échelle quand elle a ouvert les vannes. Elle lui a laissé le temps de comprendre pourquoi.' },
     { id: 'aout', culprit: 'denis', method: 'passerelle', motive: 'vengeance',
-      story: 'Chaque été, Denis Lavergne revenait photographier l\'écluse. Cette année, il a photographié un vieux planning, derrière une armoire. Firmin était de garde le jour où Julien s\'est noyé, et il avait menti à tout le monde. Denis a desserré deux boulons de la passerelle. Puis il a appelé Firmin depuis l\'autre rive, avec le prénom de son fils.' },
+      story: 'Chaque été, Denis Lavergne revenait photographier l\'écluse. Cette année, il a photographié un vieux planning, derrière une armoire. Firmin était de garde le jour où Julien s\'est noyé, et il avait menti à tout le monde. Après la dernière ronde, Denis a desserré deux boulons de la passerelle. Puis il a appelé Firmin depuis l\'autre rive, avec le prénom de son fils.' },
   ],
 }

@@ -335,9 +335,10 @@ function settle(a: string, b: string): void {
   note = ''
   play()
   if (o.result === 'juste') {
-    const { explain, opens, type } = contradictionOf(c, a, b)!
+    const { explain, opens: opened, type } = contradictionOf(c, a, b)!
+    const opens = s.pile[0] === opened ? opened : undefined
     dialog('Contradiction trouvée', [
-      h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. Les cartes qui ont tout dit sont rangées.`),
+      h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. Les cartes devenues inutiles vont aux archives.`),
       opens !== undefined && h('p', {}, `${speakerOf(card(opens))} change de version. Sa nouvelle déclaration est sur le dessus de la pile.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'faux') {
@@ -359,7 +360,7 @@ function archives(): void {
     ...[...s.archive].reverse().map((id) => {
       const box = full(id)
       const row = h('div', { class: 'row' },
-        finished(c, s, id) ? h('p', { class: 'small' }, 'Contradiction trouvée : cette carte a tout dit.')
+        finished(c, s, id) ? h('p', { class: 'small' }, 'Cette carte a tout dit.')
           : !s.over && button('Reprendre (−1)', () => { close(); takeBack(id) }, { 'aria-label': `Reprendre pour 1 point : ${label(card(id))}` }))
       box.append(row)
       return box
@@ -426,7 +427,7 @@ function end(answer: Answer): void {
         h('td', {}, nameOf(axis, truth[axis])), h('td', {}, proven.includes(axis) ? 'oui' : 'non')))),
     heading('h2', 'Ce qui s\'est passé'),
     h('p', {}, c.intrigues.find((i) => i.id === party.intrigue)!.story),
-    h('p', {}, `${party.liars.map((id) => nameOf('qui', id)).join(' et ')} mentaient aussi, mais n'ont tué personne.`),
+    ...liarsEnd(party.liars),
     heading('h2', `Contradictions trouvées (${s.found.length})`),
     s.found.length > 0 ? foundList(s.found) : h('p', {}, 'Aucune.'),
     heading('h2', `Contradictions manquées (${missed.length})`),
@@ -440,6 +441,13 @@ function end(answer: Answer): void {
     feedback(VERDICT_TITLES[verdict])))
   app.querySelector<HTMLElement>('h1')!.focus()
   scrollTo(0, 0)
+}
+
+/** Ce que cachaient les menteurs innocents, si l'enquête le raconte. */
+function liarsEnd(ids: string[]): HTMLElement[] {
+  const liars = c.suspects.filter(({ id }) => ids.includes(id))
+  if (liars.some(({ secret }) => secret === undefined)) return [h('p', {}, `${liars.map(({ name }) => name).join(' et ')} mentaient aussi, mais n'ont tué personne.`)]
+  return [heading('h2', 'Ils ont menti, mais pas tué'), ...liars.map(({ secret }) => h('p', {}, secret))]
 }
 
 function feedback(result: string): HTMLElement {
