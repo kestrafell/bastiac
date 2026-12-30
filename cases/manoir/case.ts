@@ -179,8 +179,8 @@ const suspectCards = suspects.flatMap(({ id, says, first, confession, second, pi
   { id: `dit-${id}`, kind: 'dit', title: 'Déclaration', speaker: id, pile: 1, versions: [
     { id: 'seule', text: says, facts: [{ key: first.key, from: first.from, to: first.to, value: first.claim }] }] },
   { id: `lieu-${id}`, kind: 'constat', title: first.title, pile, versions: [
-    { id: 'a', when: roles(id, ['honnete']), text: first.text, detail: first.fits, facts: [{ key: first.key, from: first.from, to: first.to, value: first.claim, needsDetail: true }] },
-    { id: 'b', when: roles(id, LIES), text: first.text, detail: first.breaks, facts: [{ key: first.key, from: first.from, to: first.to, value: first.real, needsDetail: true }] }] },
+    { id: 'a', when: roles(id, ['honnete']), text: first.text, detail: first.fits, facts: [{ key: first.key, from: first.from, to: first.to, value: first.claim }] },
+    { id: 'b', when: roles(id, LIES), text: first.text, detail: first.breaks, facts: [{ key: first.key, from: first.from, to: first.to, value: first.real }] }] },
   { id: `aveu-${id}`, kind: 'dit', title: 'Aveu', speaker: id, pile: 'aveu', versions: [
     { id: 'seule', when: roles(id, LIES), text: confession, facts: [{ key: second.key, from: second.from, to: second.to, value: 'quelqu-un' }] }] },
   { id: `trace-${id}`, kind: 'constat', title: second.title, pile: 2, versions: [

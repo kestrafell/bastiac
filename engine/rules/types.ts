@@ -7,7 +7,7 @@ export type ClashType = 'chronologique' | 'spatiale' | 'linguistique' | 'motif'
 export interface Named { id: string; name: string }
 
 /** Ce qu'une carte affirme. Sans heure, le fait vaut toute la soirée. Après minuit, on compte 24:30. */
-export interface Fact { key: string; value: string; from?: string; to?: string; needsDetail?: boolean }
+export interface Fact { key: string; value: string; from?: string; to?: string }
 
 /** Toutes les lignes doivent être vraies. Une liste veut dire « l'un de ceux-là ». */
 export interface When { roles?: Record<string, Role[]>; methode?: string[]; mobile?: string[] }

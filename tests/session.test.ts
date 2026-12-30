@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { partyCode } from '../engine/rules/party'
-import { archive, canAccuse, confront, observe, pin, restore, start, type Session } from '../engine/rules/session'
+import { archive, canAccuse, confront, LATER, later, pin, restore, start, type Session } from '../engine/rules/session'
 import { seeded, smallCase as c } from './small-case'
 
 /** s0 coupable, s1 et s2 mentent. */
@@ -29,7 +29,7 @@ test('une confrontation fausse coûte 3, une seule fois, dans les deux sens', ()
   expect(confront(c, once.state, 'd0', 'f1')).toEqual({ state: once.state, result: 'deja' })
   const twice = confront(c, { ...once.state, credibility: 3 }, 'd0', 'em0')
   expect([twice.state.credibility, twice.state.over]).toEqual([0, true])
-  for (const o of [pin(twice.state), archive(twice.state), observe(c, twice.state, 'd0'), confront(c, twice.state, 'f1', 'em0')]) expect(o.result).toBe('interdit')
+  for (const o of [pin(twice.state), archive(twice.state), later(twice.state), confront(c, twice.state, 'f1', 'em0')]) expect(o.result).toBe('interdit')
   expect(canAccuse(twice.state)).toBe(true)
 })
 test('une confrontation juste ouvre l’aveu une seule fois', () => {
@@ -44,16 +44,6 @@ test('il faut une carte épinglée, et l’autre en main ou épinglée', () => {
   expect(confront(c, s, 'd3', 'd0').result).toBe('interdit')
   expect(confront(c, s, 'd0', 'd0').result).toBe('interdit')
   expect(confront(c, s, 'd0', 'f1').result).toBe('faux')
-})
-test('regarder de plus près ne coûte rien et ne compte pas', () => {
-  const hidden = structuredClone(c)
-  const version = hidden.cards.find((x) => x.id === 'f0')!.versions[1]
-  version.detail = 'Une rayure.'
-  version.facts[0].needsDetail = true
-  const s = fresh({ pile: ['f0'], board: ['d0'] })
-  const o = confront(hidden, s, 'f0', 'd0')
-  expect(o).toEqual({ state: s, result: 'observer' })
-  expect(confront(hidden, observe(hidden, s, 'f0').state, 'f0', 'd0').result).toBe('juste')
 })
 test('reprendre aux archives coûte 1, jusqu’à zéro', () => {
   const s = fresh({ board: ['d0'], archive: ['d1', 'd2'] })
@@ -74,16 +64,23 @@ test('la seconde pile suit la première, et permet d’accuser', () => {
 })
 test('aucun geste ne change l’état reçu', () => {
   const s = frozen(fresh({ pile: ['f0', 'd3'], board: ['d0', 'f1'], archive: ['d1'] }))
-  pin(s); archive(s); observe(c, s, 'f0'); confront(c, s, 'f0', 'd0'); confront(c, s, 'f0', 'f1'); restore(s, 'd1')
-})
-test('le jeu demande de regarder, que la paire soit juste ou non', () => {
-  const hidden = structuredClone(c)
-  hidden.cards.find((x) => x.id === 'em0')!.versions[0].detail = 'Une tache.'
-  const s = fresh({ pile: ['em0'], board: ['d0'] })
-  expect(confront(hidden, s, 'em0', 'd0')).toEqual({ state: s, result: 'observer' })
-  expect(confront(hidden, observe(hidden, s, 'em0').state, 'em0', 'd0').result).toBe('faux')
+  pin(s); archive(s); later(s); confront(c, s, 'f0', 'd0'); confront(c, s, 'f0', 'f1'); restore(s, 'd1')
 })
 test('la même personne : elle a déjà changé de version, cela ne coûte rien', () => {
   const s = fresh({ pile: ['v0'], board: ['d0'] })
   expect(confront(c, s, 'v0', 'd0')).toEqual({ state: s, result: 'personne' })
+})
+test('plus tard : sous la pile, trois fois par partie', () => {
+  let s = fresh({ pile: ['d0', 'em0', 'f1'] })
+  for (const next of ['em0', 'f1', 'd0']) {
+    const o = later(s)
+    expect([o.result, o.state.pile[0], o.state.credibility]).toEqual(['fait', next, s.credibility])
+    s = o.state
+  }
+  expect([LATER, s.later, s.pile]).toEqual([3, 0, ['d0', 'em0', 'f1']])
+  expect(later(s)).toEqual({ state: s, result: 'interdit' })
+})
+test('plus tard ne sert à rien sur la dernière carte de la pile', () => {
+  const s = fresh({ pile: ['d0'] })
+  expect(later(s)).toEqual({ state: s, result: 'interdit' })
 })

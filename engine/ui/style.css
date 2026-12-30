@@ -30,7 +30,6 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 
 .detail { padding-top: .4rem; border-top: 1px dotted #666; }
 /* Texte agrandi : la carte doit pouvoir défiler. Les gestes verticaux passent alors par les boutons. */
 .card.tall { touch-action: pan-y; }
-.mark { font-weight: 600; }
 .note { min-height: 1.4em; font-size: .9rem; text-align: center; }
 .moves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
 .moves.one { grid-template-columns: 1fr; }
