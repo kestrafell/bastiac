@@ -43,7 +43,10 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ?
 function score(key: string): HTMLElement {
   const all = scoreOf(votes(), key)
   const mine = readStars(key)
-  return h('span', { class: 'score', 'data-score': key }, h('span', { class: all ? 'got' : 'small' }, all ? scoreText(all) : 'Pas encore de vote reçu'),
+  // Une invitation, sauf pour qui a déjà noté.
+  const none = mine > 0 ? 'Pas encore de vote reçu'
+    : key.startsWith('idee:') ? 'Pas encore de vote. Elle te plaît ? Note-la !' : 'Pas encore de vote. Essaie cette enquête et note-la !'
+  return h('span', { class: 'score', 'data-score': key }, h('span', { class: all ? 'got' : 'small' }, all ? scoreText(all) : none),
     mine > 0 && h('span', { class: 'small' }, `Ta note : ${plural(mine, 'étoile', 'étoiles')}`))
 }
 

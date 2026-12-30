@@ -296,7 +296,7 @@ const scenarios = (base) => ({
     await g.press('Commencer')
     await g.press('Étagère')
     await g.press('Catalogue')
-    assert.equal(await g.page.getByText('Pas encore de vote reçu').count(), 3)
+    assert.equal(await g.page.getByText('Essaie cette enquête et note-la').count(), 3)
     await g.page.getByLabel('Les mieux notées').check()
     await g.press('Retirer : Le manoir')
     // Sans note, on en demande une. Ici on renonce, puis on note.
