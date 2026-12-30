@@ -12,16 +12,28 @@ export interface Skill {
   strays: number
   /** Une fois tout trié, il essaie les paires qu'il n'a pas osé confronter. */
   tries: boolean
+  /** Part des cartes archivées dont il se souvient encore. Sans valeur : toutes. */
+  recalls?: number
 }
 
+export interface Played { verdict: Verdict; session: Session; proven: number; moves: number }
+
 /** Joue une partie. Il oppose surtout des cartes qui parlent du même sujet, et relit ses archives sans payer. */
-export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdict {
+export const play = (c: Case, p: Party, skill: Skill, rng: () => number): Verdict => playFully(c, p, skill, rng).verdict
+
+export function playFully(c: Case, p: Party, skill: Skill, rng: () => number): Played {
+  let moves = 0
   let s: Session = start(c, p, rng)
   const cards = cardsOf(c, s)
   const beliefs = new Map<string, boolean>()
-  const step = (o: Outcome): boolean => { s = o.state; return o.result !== 'interdit' && o.result !== 'plein' }
+  const step = (o: Outcome): boolean => { s = o.state; moves++; return o.result !== 'interdit' && o.result !== 'plein' }
   const related = (a: ShownCard, b: ShownCard) => a.kind !== b.kind && a.facts.some((x) => b.facts.some((y) => x.key === y.key))
-  const partners = (id: string) => [...s.board, ...s.archive].filter((x) => related(cards.get(id)!, cards.get(x)!))
+  const memory = new Map<string, boolean>()
+  const recalled = (): string[] => skill.recalls === undefined ? s.archive : s.archive.filter((id) => {
+    if (!memory.has(id)) memory.set(id, rng() < skill.recalls!)
+    return memory.get(id)!
+  })
+  const partners = (id: string) => [...s.board, ...recalled()].filter((x) => related(cards.get(id)!, cards.get(x)!))
   /** Le jeu refuse cette paire sans rien coûter. */
   const samePerson = (a: string, b: string) => cards.get(a)!.speaker !== undefined && cards.get(a)!.speaker === cards.get(b)!.speaker
   const believes = (a: string, b: string): boolean => {
@@ -47,7 +59,7 @@ export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdic
   const sort = (): void => {
     while (!s.over && s.pile.length > 0) {
       const top = s.pile[0]
-      const target = [...partners(top), ...[...s.board, ...s.archive].filter((x) => !related(cards.get(top)!, cards.get(x)!) && !samePerson(top, x))].find((x) => !s.tried.includes(pairKey(top, x)) && believes(top, x))
+      const target = [...partners(top), ...[...s.board, ...recalled()].filter((x) => !related(cards.get(top)!, cards.get(x)!) && !samePerson(top, x))].find((x) => !s.tried.includes(pairKey(top, x)) && believes(top, x))
       if (target) {
         oppose(top, target)
         // Un aveu peut être arrivé dessus : la boucle le prend d'abord.
@@ -65,7 +77,7 @@ export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdic
     for (;;) {
       const missing = AXES.filter((axis) => !proven(axis))
       if (s.over || missing.length === 0) break
-      const held = [...s.board, ...s.archive]
+      const held = [...s.board, ...recalled()]
       const left = held.flatMap((a, i) => held.slice(i + 1).map((b) => [a, b] as const))
         .filter(([a, b]) => related(cards.get(a)!, cards.get(b)!) && !s.tried.includes(pairKey(a, b)))
         .filter(([a, b]) => {
@@ -80,7 +92,7 @@ export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdic
 
   // Il donne ce qu'il a prouvé, et devine le reste.
   const answer = Object.fromEntries(AXES.map((axis) => [axis, guess(c, p, axis, proven(axis), rng)])) as unknown as Answer
-  return judge(c, s, answer).verdict
+  return { verdict: judge(c, s, answer).verdict, session: s, proven: AXES.filter(proven).length, moves }
 }
 
 function guess(c: Case, p: Party, axis: (typeof AXES)[number], proven: boolean, rng: () => number): string {

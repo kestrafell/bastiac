@@ -27,6 +27,7 @@ npm run dev
 | `npm run check` | les types |
 | `npm test` | les règles, la logique de l'enquête sur ses 36 parties, l'équilibre |
 | `npm run e2e` | de vraies parties au doigt et au clavier (après `npm run build`) |
+| `npm run arene` | la difficulté, avec sept profils de joueurs simulés |
 
 Les tests dans le navigateur demandent Playwright, installé à part : `npm install -g playwright`.
 
