@@ -74,7 +74,7 @@ function shelf(): void {
   const total = c.intrigues.length
   show(h('main', { class: 'page' },
     heading('h1', 'Bastiac'),
-    h('p', { class: 'small' }, 'Choisis une enquête.'),
+    h('p', { class: 'small' }, 'Première enquête'),
     h('button', { type: 'button', class: 'cover', 'data-key': `enquete-${c.id}`, click: () => { casePage(); enter() } },
       h('img', { src: image('couverture'), alt: c.title, width: '900', height: '1200', draggable: 'false' }),
       h('span', { class: 'under' },
