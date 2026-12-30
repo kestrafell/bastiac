@@ -308,7 +308,7 @@ const scenarios = (base) => ({
 
   async 'la mini-affaire se joue dès le premier lancement, sans essai'(browser) {
     const g = await open(browser, base, { id: 'galette', shelf: true, empty: true, fresh: true })
-    await g.press('Une petite affaire')
+    await g.press('Une petite affaire, en')
     await g.press('Commencer')
     const pairs = [['temoin-marius', 'dit-marius'], ['poubelles', 'dit-odette'], ['feve', 'dit-feve'], ['chaufferie', 'aveu-odette'], ['chaufferie', 'cahier']]
     for (let turn = 0; turn < 40; turn++) {
@@ -340,6 +340,38 @@ const scenarios = (base) => ({
     await g.page.locator('[data-key="enquete-ecluse"]').click()
     await g.press('Commencer')
     await g.page.locator('article.card[data-card]').waitFor()
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
+  async 'la deuxième mini-affaire pose trois questions, et ne donne pas de conseil'(browser) {
+    const g = await open(browser, base, { id: 'faute', shelf: true, empty: true })
+    await g.press('Une petite affaire plus difficile')
+    await g.page.getByText('Bord en pointillé').first().waitFor()
+    await g.press('Commencer')
+    const pairs = [['cle', 'dit-armand'], ['cafe', 'dit-octave'], ['cantine', 'dit-suzanne'], ['buvard', 'dit-raoul'], ['buvard', 'aveu-armand'], ['fiches', 'bordereau'], ['cahier', 'aveu-suzanne']]
+    for (let turn = 0; turn < 40; turn++) {
+      const s = await g.state()
+      const [top] = s.pile
+      if (top === undefined) break
+      assert.equal(await g.page.locator('.play > .rule').count(), 0)
+      const pair = pairs.find(([a, b]) => a === top && s.board.includes(b))
+      if (!pair) { await g.drag(...(pairs.some((x) => x[1] === top) ? SWIPES.droite : SWIPES.gauche)); continue }
+      await g.drag(...SWIPES.haut)
+      await g.page.locator(`[data-key="carte-${pair[1]}"]`).click()
+      await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
+      await g.page.getByRole('heading', { name: 'Contradiction trouvée' }).waitFor()
+      await g.press('Continuer')
+    }
+    assert.equal((await g.state()).credibility, 9)
+    await g.press('Accuser')
+    assert.deepEqual(await g.page.locator('dialog legend').allInnerTexts().then((x) => x.map((y) => y.replace(/\u00a0/g, ' '))), ['Qui a ouvert l\'enveloppe ?', 'Qui a écrit le billet ?', 'Pourquoi ouvrir l\'enveloppe ?'])
+    // Elle est plus difficile : rien ne dit quelle réponse a sa preuve.
+    assert.equal(await g.page.getByText('dans ton carnet.', { exact: false }).count(), 1)
+    for (const [axis, id] of [['qui', 'suzanne'], ['comment', 'armand'], ['pourquoi', 'papier']]) await g.page.locator(`dialog input[name="${axis}"][value="${id}"]`).check()
+    await g.press('J\'accuse')
+    await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
+    await g.press('Jouer « La part du pauvre »')
+    await g.page.getByRole('heading', { level: 1, name: 'La part du pauvre' }).waitFor()
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 

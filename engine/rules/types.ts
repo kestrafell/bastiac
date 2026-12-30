@@ -2,8 +2,8 @@
 /** L'allure d'une enquête : papier, trait, texte discret, bords, cartes, couleur forte. */
 export interface Look {
   paper: string; lead: string; soft: string; edge: string; white: string; accent: string
-  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé. */
-  style?: 'roman' | 'affiche' | 'papier'
+  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé ; « ecole », un cahier et un tableau noir. */
+  style?: 'roman' | 'affiche' | 'papier' | 'ecole'
 }
 
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
@@ -62,12 +62,18 @@ export interface Leads { free: number; list: Lead[] }
 /** Une mini-affaire : quelques cartes, toujours dans le même ordre, une seule solution. Les premières cartes apprennent les gestes. */
 export interface Mini {
   minutes: number
+  /** Comment on appelle ces gens : « voisins », « suspects ». */
+  people: string
+  /** Plus difficile : l'écran d'accusation ne dit pas quelle réponse a sa preuve. */
+  hard?: true
+  /** Les questions de la fin, si elles ne sont pas « Qui ? », « Comment ? », « Pourquoi ? ». */
+  questions?: Partial<Record<Axis, string>>
   /** Ce que dit Bastiac au début. */
   hello: string
   role: string
   /** Combien mentent, et ce qu'il faut trouver. */
   rule: string
-  /** Un conseil au-dessus d'une carte, tant qu'elle attend d'être triée. */
+  /** Un conseil au-dessus d'une carte, tant qu'elle attend d'être triée. Sans conseil, les gestes sont rappelés avant de jouer. */
   coach: Record<string, string>
   /** Ce que dit Bastiac à la fin : la personne accusée n'y est pour rien, c'est juste mais sans preuve, tout est prouvé. */
   ending: { erreur: string; intuition: string; resolue: string }

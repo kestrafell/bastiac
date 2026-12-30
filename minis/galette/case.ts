@@ -12,7 +12,7 @@ export const galette: Case = {
   id: 'galette', version: 2, title: 'La part du pauvre', liars: 1,
   summary: 'Un immeuble, un soir de galette, janvier 1979',
   mini: {
-    minutes: 5,
+    minutes: 5, people: 'voisins',
     hello: '« Personne n\'est mort. Mais quelqu\'un me ment, et chez moi. »',
     role: 'Tu secondes Judith Bastiac. Ce soir, tu es à sa table. Elle interroge ses voisins, et tu tries ce qui en sort.',
     rule: 'Des trois voisins, un seul dit toute la vérité. Un autre ment pour une raison qui ne regarde que lui. Le dernier a pris la part. Trouve qui, et pourquoi.',

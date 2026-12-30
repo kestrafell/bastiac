@@ -422,4 +422,5 @@ Une scène, trois suspects, une dizaine de cartes, une seule solution, environ c
 - Deux suspects doivent rester possibles jusqu'aux deux dernières cartes. Une carte ne donne jamais à la fois la personne et la raison avant la dernière.
 - L'écran d'accusation dit quelle réponse a sa preuve. Une grande enquête ne le dit pas : ce serait désigner la personne qu'on vient de confondre.
 - `tools/case-linter` ne les contrôle pas encore : ses règles supposent plusieurs coupables. `tests/galette.test.ts` vérifie la première.
+- Une mini-affaire peut être plus difficile (`hard`) : elle ne dit pas combien mentent, ne donne pas de conseil, et des cartes vraies y ont l'air de s'opposer. Elle peut aussi poser ses propres questions (`questions`).
 - À valider avec cinq vraies personnes, sans rien leur expliquer, avant d'ouvrir le format aux contributeurs.

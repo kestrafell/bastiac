@@ -3,6 +3,7 @@ import './style.css'
 import { ecluse } from '../../cases/ecluse/case'
 import { levant } from '../../cases/levant/case'
 import { manoir } from '../../cases/manoir/case'
+import { faute } from '../../minis/faute/case'
 import { galette } from '../../minis/galette/case'
 import { drawParty, parseCode } from '../rules/party'
 import { follow, freeLeads, LEAD, leadsLeft,
@@ -10,7 +11,7 @@ import { follow, freeLeads, LEAD, leadsLeft,
   type Outcome, type Session,
 } from '../rules/session'
 import { otherTime } from '../rules/clash'
-import type { Lead, Case, ClashType, Look, Party, ShownCard } from '../rules/types'
+import type { Axis, Lead, Case, ClashType, Look, Party, ShownCard } from '../rules/types'
 import { axesOf, judge, truthOf, type Answer } from '../rules/verdict'
 import { HELLO, OVER_LINE, TIME_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
 import { h } from './dom'
@@ -27,7 +28,7 @@ import { trial } from './trial'
 
 const CASES: Case[] = [manoir, ecluse, levant]
 /** Les mini-affaires. Elles ne sont ni sur l'étagère, ni au catalogue : ce n'est encore qu'un essai. */
-const MINIS: Case[] = [galette]
+const MINIS: Case[] = [galette, faute]
 /** L'enquête ouverte. */
 let c = manoir
 /** Une enquête range ses images par nom : « couverture », puis l'identifiant de chaque suspect. */
@@ -134,12 +135,12 @@ function shelf(): void {
       // Une place vide sur la planche mène au catalogue.
       : h('div', { class: 'stage' }, h('button', { type: 'button', class: 'vacant', 'data-key': 'catalogue', click: () => catalogue() },
         h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), h('b', {}, 'Choisir une enquête'), h('span', { class: 'small' }, `${CASES.length} t'attendent dans le catalogue${news && `, dont ${news}`}`))),
-    mine.length === 0 && miniButton(),
+    ...mine.length === 0 ? MINIS.map(miniButton) : [],
     mine.length > 1 && h('div', { class: 'turn' },
       button('←', turn(-1), { 'aria-label': 'Enquête précédente', 'data-key': 'avant' }), place,
       button('→', turn(1), { 'aria-label': 'Enquête suivante', 'data-key': 'apres' })),
     mine.length > 0 && button(`Catalogue (${CASES.length} enquêtes${news && `, ${news}`})`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
-    mine.length > 0 && miniButton(),
+    ...mine.length > 0 ? MINIS.map(miniButton) : [],
     button(`Voter pour la prochaine enquête (${ideaCount()} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
     h('p', { class: 'small free' }, `Gratuit et sans pub. Tu joues dans ton navigateur, sans rien installer.${SERVICE === '' ? '' : ' Seules les étoiles et les idées que tu envoies sont partagées.'}`),
     h('div', { class: 'maker' }, logo(),
@@ -152,11 +153,10 @@ function shelf(): void {
   }
 }
 
-const miniButton = (): HTMLElement => {
-  const [x] = MINIS
+const miniButton = (x: Case): HTMLElement => {
   return h('button', { type: 'button', class: 'taster', 'data-key': `mini-${x.id}`, click: () => openCase(x) },
     h('img', { src: image('couverture', x), alt: '', width: '900', height: '1200' }),
-    h('span', {}, h('b', {}, `Une petite affaire, en ${x.mini!.minutes} minutes`), h('span', { class: 'small' }, `${x.title}. ${solved(x).length > 0 ? 'Affaire résolue.' : 'Les gestes s\'apprennent en jouant.'}`)))
+    h('span', {}, h('b', {}, `Une petite affaire${x.mini!.hard ? ' plus difficile' : ''}, en ${x.mini!.minutes} minutes`), h('span', { class: 'small' }, `${x.title}. ${solved(x).length > 0 ? 'Affaire résolue.' : x.mini!.hard ? `${x.summary}.` : 'Les gestes s\'apprennent en jouant.'}`)))
 }
 
 /** Des codes à copier d'un appareil et à coller sur un autre. Ni compte, ni envoi. */
@@ -248,14 +248,14 @@ function casePage(): void {
       h('div', { class: 'top' }, button('← Étagère', toShelf, { class: 'plain' })),
       h('div', { class: 'head' },
         h('img', { src: image('couverture'), alt: '', width: '900', height: '1200' }),
-        h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, c.mini ? `${c.suspects.length} voisins, une dizaine de cartes, ${c.mini.minutes} minutes.` : `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
+        h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, c.mini ? `${c.suspects.length} ${c.mini.people}, ${c.cards.filter((x) => x.pile !== 'aveu').length} cartes, ${c.mini.minutes} minutes.` : `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
       code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une nouvelle partie.'),
       h('p', { class: 'intro' }, c.intro),
       bastiac(c.mini?.hello ?? HELLO, true),
       heading('h2', 'Ton rôle'),
       h('p', {}, c.mini?.role ?? 'Tu secondes Judith Bastiac. Elle interroge les suspects et fouille les lieux avec toi. À toi de trier ce qui en sort, et de trouver ce qui se contredit.'),
       h('p', {}, c.mini?.rule ?? `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. Une personne prise en défaut change de version : vérifie aussi la nouvelle. À la fin, dis qui, comment et pourquoi.`),
-      !c.mini && h('p', { class: 'rule' }, `Bord en pointillé : une déclaration ou un écrit, cela peut être faux. Bord plein : un constat${c.cards.some((x) => x.sure) ? ' ou un témoignage' : ''}, c'est toujours vrai.`),
+      !coached() && h('p', { class: 'rule' }, `Bord en pointillé : une déclaration ou un écrit, cela peut être faux. Bord plein : un constat${c.cards.some((x) => x.sure) ? ' ou un témoignage' : ''}, c'est toujours vrai.`),
       c.advice !== undefined && h('p', { class: 'rule' }, c.advice),
       c.twist !== undefined && heading('h2', c.twist.title),
       c.twist !== undefined && h('p', {}, c.twist.text),
@@ -263,10 +263,10 @@ function casePage(): void {
         sent && button('Jouer la partie reçue', () => ready(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
         button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => ready(drawParty(c, Math.random, lastOf(c))), { class: saved || sent ? '' : 'main' })),
-      heading('h2', c.mini ? 'Les voisins' : 'Les suspects'),
+      heading('h2', `Les ${c.mini?.people ?? 'suspects'}`),
       h('div', { class: 'cast' }, ...c.suspects.map(({ id, name, who }) => h('div', { class: 'who' }, face(image(id)!), h('div', {}, h('p', { class: 'speaker' }, name), h('p', { class: 'small' }, who))))),
       // Une mini-affaire apprend ses gestes carte après carte.
-      ...c.mini ? [] : [heading('h2', 'Les gestes'),
+      ...coached() ? [] : [heading('h2', 'Les gestes'),
       h('ul', {},
         h('li', {}, h('b', {}, '→ Droite'), ` : épingler la carte au tableau, pour la garder sous les yeux. Il a ${PLACES} places.`),
         h('li', {}, h('b', {}, '← Gauche'), ' : ranger la carte aux archives. Tu peux la relire, mais la remettre au tableau est gratuit la première fois, puis coûte 1 point. Le geste marche aussi sur une carte épinglée.'),
@@ -274,7 +274,7 @@ function casePage(): void {
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter la carte à une autre, déjà épinglée. Si elles ne se contredisent pas, tu perds 3 points.')),
       h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut accuser.`),
       button('Essayer les gestes', () => practise(casePage), { 'data-key': 'essai' }),
-      rating()],
+      !c.mini && rating()],
       colophon(c)))
 }
 
@@ -282,8 +282,10 @@ const rating = (): HTMLElement => h('section', {},
   heading('h2', 'Ta note'),
   vote(`enquete:${c.id}`, c.title))
 
+/** Cette affaire apprend les gestes carte après carte. */
+const coached = (): boolean => c.mini !== undefined && Object.keys(c.mini.coach).length > 0
 /** La toute première partie commence par l'essai. */
-const ready = (p: Party): void => trialDone() || c.mini ? begin(p) : practise(() => begin(p))
+const ready = (p: Party): void => trialDone() || coached() ? begin(p) : practise(() => begin(p))
 
 function practise(then: () => void): void {
   document.querySelector('dialog')?.remove()
@@ -555,6 +557,7 @@ function notebook(): void {
 // ---------- Accusation et fin ----------
 
 const QUESTIONS = { qui: 'Qui ?', comment: 'Comment ?', pourquoi: 'Pourquoi ?' }
+const question = (axis: Axis): string => c.mini?.questions?.[axis] ?? QUESTIONS[axis]
 const lists = () => ({ qui: c.suspects, comment: c.methods, pourquoi: c.motives })
 
 function accuse(): void {
@@ -571,9 +574,9 @@ function accuse(): void {
     close()
     end(answer)
   } },
-  ...axesOf(c).map((axis) => h('fieldset', {}, h('legend', {}, QUESTIONS[axis]),
+  ...axesOf(c).map((axis) => h('fieldset', {}, h('legend', {}, question(axis)),
     // Dans une grande enquête, le dire désignerait la personne qu'on vient de confondre.
-    c.mini && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
+    c.mini && !c.mini.hard && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
     ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name, axis === 'qui' && h('span', { class: 'small job' }, c.suspects.find((x) => x.id === id)!.who)))))),
   h('button', { type: 'submit', class: 'main' }, 'J\'accuse'))
   dialog('Ton accusation', [
@@ -602,7 +605,7 @@ function end(answer: Answer): void {
     bastiac((verdict === 'fragile' ? undefined : c.mini?.ending[verdict]) ?? VERDICT_LINES[verdict], verdict === 'resolue'),
     h('table', {},
       h('tr', {}, h('td', {}), h('th', { scope: 'col' }, 'Ta réponse'), h('th', { scope: 'col' }, 'La vérité'), h('th', { scope: 'col' }, 'Preuve')),
-      ...axes.map((axis) => h('tr', {}, h('th', { scope: 'row' }, QUESTIONS[axis]),
+      ...axes.map((axis) => h('tr', {}, h('th', { scope: 'row' }, question(axis)),
         h('td', {}, `${answer[axis] === truth[axis] ? '✓' : '✗'} ${nameOf(axis, answer[axis])}`),
         h('td', {}, nameOf(axis, truth[axis])), h('td', {}, proven.includes(axis) ? 'oui' : 'non')))),
     heading('h2', 'Ce qui s\'est passé'),
@@ -625,6 +628,7 @@ function end(answer: Answer): void {
     unseen.length > 0 && foundList(unseen.map((x) => x.cards.join('|'))),
     h('p', {}, `Crédibilité restante : ${s.credibility} sur ${CREDIBILITY}.`),
     h('div', { class: 'stack' },
+      ...MINIS.filter((x) => c.mini && x !== c && solved(x).length === 0).map((x) => button(`Jouer « ${x.title} »`, () => openCase(x))),
       ...c.mini ? [button('Jouer une grande enquête', () => { wear(); catalogue(); enter() }, { class: 'main' }), button('Rejouer', () => begin(drawParty(c, Math.random, lastOf(c))))]
         : [button('Nouvelle partie', () => begin(drawParty(c, Math.random, lastOf(c))), { class: 'main' })],
       button('Étagère', toShelf)),

@@ -31,6 +31,8 @@ const fontFace = (name, file, more = '') => `@font-face{font-family:${name};${mo
   const { ROMAN } = await import('./roman.mjs')
   const { AFFICHE } = await import('./affiche.mjs')
   const { PAPIER } = await import('./papier.mjs')
+  const { CRAIE } = await import('./craie.mjs')
+  const craieFonts = fontFace('Titre', '../engine/ui/fonts/playwrite-fr-moderne-latin-400-normal.woff2') + fontFace('Texte', '../engine/ui/fonts/atkinson-hyperlegible-latin-700-normal.woff2')
   const papierFonts = fontFace('Titre', '../engine/ui/fonts/caprasimo-latin-400-normal.woff2') + fontFace('Texte', '../engine/ui/fonts/atkinson-hyperlegible-latin-700-normal.woff2')
   const afficheFonts = fontFace('Titre', '../engine/ui/fonts/limelight-latin-400-normal.woff2') + fontFace('Texte', '../engine/ui/fonts/jost-latin-600-normal.woff2')
   const romanFonts = fontFace('Titre', '../engine/ui/fonts/playfair-display-latin-900-normal.woff2', 'font-weight:900;')
@@ -49,7 +51,7 @@ const fontFace = (name, file, more = '') => `@font-face{font-family:${name};${mo
       writeFileSync(`${folder}/${name}.webp`, await webp(page, undefined, out, .8), 'base64')
     })
   }
-  const painted = [...paint('cases/ecluse', romanFonts, ROMAN), ...paint('cases/levant', afficheFonts, AFFICHE), ...paint('minis/galette', papierFonts, PAPIER)]
+  const painted = [...paint('cases/ecluse', romanFonts, ROMAN), ...paint('cases/levant', afficheFonts, AFFICHE), ...paint('minis/galette', papierFonts, PAPIER), ...paint('minis/faute', craieFonts, CRAIE)]
   await Promise.all(Object.entries(DRAWINGS).map(async ([name, draw]) => {
     const page = await browser.newPage({ viewport: { width: 600, height: 800 }, deviceScaleFactor: 1.5 })
     // Le grain du papier mange un peu le trait, comme sous une vraie mine.
