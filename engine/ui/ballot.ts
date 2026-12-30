@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { NAMES, type Idea } from '../rules/ideas'
 import { isIdea, readJson, SENT, writeJson } from './save'
-import { scoreOf, type Votes } from '../rules/votes'
+import { reasonText, scoreOf, type Votes } from '../rules/votes'
 import bundled from '../../votes/votes.json'
 
 /** L'adresse qui reçoit les votes, écrite dans index.html. Vide : le jeu n'envoie et ne demande rien. */
@@ -10,7 +10,7 @@ export const SERVICE = document.querySelector<HTMLMetaElement>('meta[name="votes
 const RECEIVED = 'bastiac.votes'
 const ONLINE = 'bastiac.idees-en-ligne'
 const IDEAS_URL = SERVICE && new URL('idees.php', SERVICE).href
-interface Sent { token: string; note: number }
+interface Sent { token: string; note: number; why?: string }
 
 const clean = (x: unknown): Votes => !x || typeof x !== 'object' ? {}
   : Object.fromEntries(Object.entries(x as Votes).filter(([key]) => scoreOf(x as Votes, key)))
@@ -25,8 +25,12 @@ function sentAll(): Record<string, Sent> {
   const all = readJson(SENT)
   return all && typeof all === 'object' ? all as Record<string, Sent> : {}
 }
+/** Ce qu'on dit d'une enquête ou d'une idée, le plus cité d'abord. */
+export const opinion = (key: string): string => reasonText((readJson(RECEIVED) as { avis?: unknown } | null ?? bundled as { avis?: unknown }).avis, key)
+
 /** La note que les autres voient déjà. Zéro : aucune. */
 export const sentNote = (key: string): number => Number(sentAll()[key]?.note) || 0
+export const sentWhy = (key: string): string => sentAll()[key]?.why ?? ''
 
 const reach = (url: string, body?: URLSearchParams): Promise<Response> =>
   fetch(url, { method: body ? 'POST' : 'GET', body, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: AbortSignal.timeout(10_000) })
@@ -40,7 +44,8 @@ async function ask(body?: URLSearchParams): Promise<boolean> {
   try {
     const answer = await reach(SERVICE, body)
     if (!answer.ok) return false
-    const totals = clean(await answer.json())
+    const got = await answer.json() as { avis?: unknown }
+    const totals = { ...clean(got), avis: got?.avis }
     if (body) posted++
     if (body || posted === before) writeJson(RECEIVED, totals)
     return true
@@ -49,14 +54,14 @@ async function ask(body?: URLSearchParams): Promise<boolean> {
   }
 }
 
-
 /** Le numéro est gardé avant l'envoi : une note envoyée deux fois ne compte qu'une fois. */
-export async function send(key: string, note: number): Promise<boolean> {
+export async function send(key: string, note: number, reasons: string[] = []): Promise<boolean> {
   const before = sentAll()[key]
+  const why = [...reasons].sort().join()
   const token = /^[0-9a-f]{32}$/.test(before?.token) ? before.token : newToken()
-  writeJson(SENT, { ...sentAll(), [key]: { token, note: sentNote(key) } })
-  const ok = await ask(new URLSearchParams({ k: key, n: String(note), t: token }))
-  if (ok) writeJson(SENT, { ...sentAll(), [key]: { token, note } })
+  writeJson(SENT, { ...sentAll(), [key]: { token, note: sentNote(key), why: sentWhy(key) } })
+  const ok = await ask(new URLSearchParams({ k: key, n: String(note), t: token, r: why }))
+  if (ok) writeJson(SENT, { ...sentAll(), [key]: { token, note, why } })
   return ok
 }
 

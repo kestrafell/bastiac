@@ -24,3 +24,25 @@ export const byScore = <T>(list: T[], votes: Votes, key: (x: T) => string): T[] 
 
 export const scoreText = ({ average, count }: Score): string =>
   `★ ${average.toFixed(1).replace('.', ',')} sur 5, ${count} vote${count > 1 ? 's' : ''}`
+
+/** Pourquoi cette note : des raisons toutes faites, pour qu'il n'y ait ni spam ni message à trier. Autant de bien que de mal. La même liste est dans `etoiles/commun.php`, sur le site. */
+export const REASONS: Record<string, Record<string, string>> = {
+  enquete: { histoire: 'Histoire prenante', indices: 'Indices malins', ambiance: 'Belle ambiance', rythme: 'Bon rythme',
+    difficile: 'Trop difficile', facile: 'Trop facile', confus: 'Textes peu clairs', repetitif: 'Trop répétitif' },
+  idee: { envie: 'Envie d\'y jouer', original: 'Original', vu: 'Déjà vu', flou: 'Pas assez clair' },
+}
+export const MOST_REASONS = 3
+export const reasonsFor = (key: string): Record<string, string> => REASONS[key.split(':')[0]] ?? {}
+
+/** Ne garde que des raisons connues, trois au plus. */
+export const cleanReasons = (key: string, x: unknown): string[] =>
+  Array.isArray(x) ? [...new Set(x)].filter((y): y is string => typeof y === 'string' && Object.hasOwn(reasonsFor(key), y)).slice(0, MOST_REASONS) : []
+
+/** Les raisons les plus citées. `all` vient du site : tout ce qui est inconnu ou abîmé est ignoré. */
+export function reasonText(all: unknown, key: string): string {
+  const mine = (all as Record<string, Record<string, unknown>> | null | undefined)?.[key]
+  if (!mine || typeof mine !== 'object') return ''
+  const count = (id: string): number => Object.hasOwn(mine, id) && Number.isInteger(mine[id]) ? mine[id] as number : 0
+  return Object.entries(reasonsFor(key)).filter(([id]) => count(id) > 0).sort(([a], [b]) => count(b) - count(a)).slice(0, MOST_REASONS)
+    .map(([id, text]) => `${text} (${count(id)})`).join(', ')
+}

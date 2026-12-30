@@ -81,6 +81,10 @@ body { transition: background-color .4s; }
 .score { display: grid; }
 .got { font-weight: 600; }
 .vote { display: grid; gap: .3rem; justify-items: start; }
+.why { display: flex; flex-wrap: wrap; gap: .35rem; }
+.why p { flex: 1 0 100%; }
+.why button { font-size: .85rem; }
+.why [aria-pressed=true] { background: var(--lead); color: var(--white); border-color: var(--lead); }
 [aria-disabled] { color: var(--soft); }
 [hidden] { display: none !important; }
 .stars { display: flex; flex-wrap: wrap; }

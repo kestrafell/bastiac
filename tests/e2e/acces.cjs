@@ -109,6 +109,8 @@ main({
     await check(page, 'catalogue')
     await g.press('Retirer : Le manoir')
     await check(page, 'retirer')
+    await g.press('2 étoiles sur 5')
+    await check(page, 'retirer, raisons')
     await g.press('Garder')
     await g.press('Idées (')
     await check(page, 'idées')

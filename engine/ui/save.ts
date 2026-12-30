@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { cleanReasons } from '../rules/votes'
 import { NAMES, type Idea } from '../rules/ideas'
 import { parseCode } from '../rules/party'
 import { cardsOf, CREDIBILITY, LATER, leadsLeft, type Session } from '../rules/session'
@@ -86,6 +87,7 @@ export const SHELF = 'bastiac.etagere'
 export const STARS = 'bastiac.etoiles'
 export const IDEAS = 'bastiac.idees'
 export const SENT = 'bastiac.envoyees'
+export const WHY = 'bastiac.avis'
 
 export function readJson(key: string): unknown {
   try { return JSON.parse(localStorage.getItem(key) ?? 'null') } catch { return null }
@@ -117,6 +119,13 @@ export function readStars(key: string): number {
 export function writeStars(key: string, n: number): void {
   const { [key]: _, ...others } = allStars()
   writeJson(STARS, n === 0 ? others : { ...others, [key]: n })
+}
+
+/** Pourquoi cette note. */
+export const readWhy = (key: string): string[] => cleanReasons(key, (readJson(WHY) as Record<string, unknown> | null)?.[key])
+export function writeWhy(key: string, why: string[]): void {
+  const { [key]: _, ...others } = (readJson(WHY) ?? {}) as Record<string, unknown>
+  writeJson(WHY, why.length === 0 ? others : { ...others, [key]: why })
 }
 
 export type MyIdea = Idea & {

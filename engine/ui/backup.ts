@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Session } from '../rules/session'
 import type { Case } from '../rules/types'
-import { IDEAS, isIdea, isWhole, load, markTrial, onShelf, putOnShelf, readJson, readStars, save, SENT, SHELF, SOLVED, STARS, trialDone, writeJson } from './save'
+import { IDEAS, isIdea, isWhole, load, markTrial, onShelf, putOnShelf, readJson, readStars, save, SENT, SHELF, SOLVED, STARS, trialDone, WHY, writeJson } from './save'
 
 /** Le premier mot dit quel jeu et quelle version du code. */
 const HEAD = 'BASTIAC1'
@@ -12,7 +12,7 @@ const words = (x: unknown): string[] => Array.isArray(x) ? x.filter((y): y is st
 /** Tout ce que le jeu garde ici, en un texte sans espace. Le point final dit qu'il est entier. */
 export function backup(cases: Case[]): string {
   const games = Object.fromEntries(cases.flatMap((c) => { const s = load(c); return s ? [[c.id, s]] : [] }))
-  const all = { shelf: readJson(SHELF) ?? onShelf(cases).map((c) => c.id), solved: readJson(SOLVED), stars: readJson(STARS), sent: readJson(SENT), ideas: readJson(IDEAS), trial: trialDone(), games }
+  const all = { shelf: readJson(SHELF) ?? onShelf(cases).map((c) => c.id), solved: readJson(SOLVED), stars: readJson(STARS), sent: readJson(SENT), why: readJson(WHY), ideas: readJson(IDEAS), trial: trialDone(), games }
   const bytes = new TextEncoder().encode(JSON.stringify(all))
   return `${HEAD}.${btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}.`
 }
@@ -46,7 +46,7 @@ export function restore(cases: Case[], text: string): 'tout' | 'etagere' | undef
   const mine = bag(readJson(SOLVED))
   const theirs = bag(all.solved)
   writeJson(SOLVED, Object.fromEntries([...new Set([...Object.keys(mine), ...Object.keys(theirs)])].map((id) => [id, [...new Set([...words(mine[id]), ...words(theirs[id])])]])))
-  for (const [key, value] of [[STARS, all.stars], [SENT, all.sent]] as const) writeJson(key, { ...bag(readJson(key)), ...bag(value) })
+  for (const [key, value] of [[STARS, all.stars], [SENT, all.sent], [WHY, all.why]] as const) writeJson(key, { ...bag(readJson(key)), ...bag(value) })
   const ideas = [readJson(IDEAS), all.ideas].flatMap((x) => Array.isArray(x) ? x.filter(isIdea) : [])
   writeJson(IDEAS, ideas.filter((x, i) => ideas.findIndex((y) => y.id === x.id) === i))
   if (all.trial === true) markTrial()

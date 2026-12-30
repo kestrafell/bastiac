@@ -2,11 +2,11 @@
 import { emptyIdea, FIELDS, ideaToText, longest, NAMES, notReady, textToIdea, type Idea } from '../rules/ideas'
 import { searchCases } from '../rules/search'
 import type { Case } from '../rules/types'
-import { byScore, scoreOf, scoreText } from '../rules/votes'
-import { newToken, onlineIdeas, propose, send, sentNote, SERVICE, sync, votes, type Shared } from './ballot'
+import { byScore, MOST_REASONS, reasonsFor, scoreOf, scoreText } from '../rules/votes'
+import { newToken, onlineIdeas, opinion, propose, send, sentNote, sentWhy, SERVICE, sync, votes, type Shared } from './ballot'
 import { h } from './dom'
 import type { Share } from './share'
-import { load, onShelf, putOnShelf, readIdeas, readStars, writeIdeas, writeStars, type MyIdea } from './save'
+import { load, onShelf, putOnShelf, readIdeas, readStars, readWhy, writeIdeas, writeStars, writeWhy, type MyIdea } from './save'
 
 /** Ce que l'écran principal prête au catalogue. */
 export interface Tools {
@@ -46,13 +46,27 @@ function score(key: string): HTMLElement {
   // Une invitation, sauf pour qui a déjà noté.
   const none = mine > 0 ? 'Pas encore de vote reçu'
     : key.startsWith('idee:') ? 'Pas encore de vote. Elle te plaît ? Note-la !' : 'Pas encore de vote. Essaie cette enquête et note-la !'
+  const why = all && opinion(key)
   return h('span', { class: 'score', 'data-score': key }, h('span', { class: all ? 'got' : 'small' }, all ? scoreText(all) : none),
+    why && h('span', { class: 'small' }, why),
     mine > 0 && h('span', { class: 'small' }, `Ta note : ${plural(mine, 'étoile', 'étoiles')}`))
 }
 
-/** Cinq étoiles. Toucher sa propre note l'efface. */
-export const stars = (key: string, title: string, changed: () => void = () => {}): HTMLElement =>
-  starRow(title, () => readStars(key), (n) => { writeStars(key, n); changed() })
+/** Pourquoi cette note. Rien à écrire, et rien d'obligatoire. */
+function whyRow(key: string, get: () => string[], set: (why: string[]) => void): HTMLElement {
+  const box = h('div', { class: 'why', role: 'group', 'aria-label': 'Pourquoi cette note' })
+  const draw = (focus?: string): void => {
+    const mine = get()
+    box.replaceChildren(h('p', { class: 'small' }, `Pourquoi ? ${MOST_REASONS} raisons au plus, si tu veux.`), ...Object.entries(reasonsFor(key)).map(([id, text]) => {
+      const on = mine.includes(id)
+      return h('button', { type: 'button', 'data-why': id, 'aria-pressed': String(on), disabled: !on && mine.length >= MOST_REASONS,
+        click: () => { set(on ? mine.filter((x) => x !== id) : [...mine, id]); draw(id) } }, text)
+    }))
+    if (focus) box.querySelector<HTMLElement>(`[data-why="${focus}"]`)!.focus()
+  }
+  draw()
+  return box
+}
 
 function starRow(title: string, get: () => number, set: (n: number) => void): HTMLElement {
   const row = h('div', { class: 'stars', role: 'group', 'aria-label': `Ta note pour ${title}` })
@@ -76,7 +90,7 @@ export function vote(key: string, title: string, received: () => void = () => {}
     const note = readStars(key)
     button.setAttribute('aria-disabled', 'true')
     said.textContent = 'Envoi…'
-    const ok = await send(key, note)
+    const ok = await send(key, note, readWhy(key))
     button.removeAttribute('aria-disabled')
     said.textContent = !ok ? 'La note n\'est pas partie. Vérifie ta connexion, puis réessaie.' : note === 0 ? 'Ta note est retirée.' : 'Note envoyée. Merci !'
     draw()
@@ -85,12 +99,17 @@ export function vote(key: string, title: string, received: () => void = () => {}
   const draw = (): void => {
     const mine = readStars(key)
     const sent = sentNote(key)
-    button.hidden = mine === sent
+    button.hidden = mine === sent && (mine === 0 || [...readWhy(key)].sort().join() === sentWhy(key))
+    // On ne demande pourquoi qu'une fois la note donnée.
+    const asked = why.childElementCount > 0
+    if (mine > 0 && !asked) why.replaceChildren(whyRow(key, () => readWhy(key), (x) => { writeWhy(key, x); said.textContent = ''; draw() }))
+    else if (mine === 0) why.replaceChildren()
     button.textContent = mine === 0 ? 'Retirer ma note envoyée' : sent === 0 ? 'Envoyer ma note' : 'Envoyer ma nouvelle note'
   }
-  const row = stars(key, title, () => { said.textContent = ''; draw() })
+  const why = h('div', {})
+  const row = starRow(title, () => readStars(key), (n) => { writeStars(key, n); if (n === 0) writeWhy(key, []); said.textContent = ''; draw() })
   draw()
-  return SERVICE === '' ? row : h('div', { class: 'vote' }, row, button, said)
+  return h('div', { class: 'vote' }, row, why, ...(SERVICE === '' ? [] : [button, said]))
 }
 
 /** Le nombre d'idées ouvertes au vote. */
@@ -164,19 +183,27 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
     function farewell(c: Case, move: () => void): void {
       const key = `enquete:${c.id}`
       let note = 0
+      let why: string[] = []
+      const reasons = h('div', {})
       const leave = (): void => { t.close(); move() }
       const valid = t.button(SERVICE === '' ? 'Valider ma note et retirer' : 'Envoyer ma note et retirer', async () => {
         writeStars(key, note)
+        writeWhy(key, why)
         leave()
         if (SERVICE === '') return
-        const ok = await send(key, note)
+        const ok = await send(key, note, why)
         draw()
         t.say(ok ? 'Note envoyée. Merci !' : 'La note n\'est pas partie. Tu pourras la renvoyer depuis la page de l\'enquête.')
       }, { class: 'main' })
       valid.disabled = true
       t.dialog(`Retirer « ${c.title} » ?`, [
         h('p', {}, 'Avant de la ranger, combien d\'étoiles lui donnes-tu ?'),
-        starRow(c.title, () => note, (n) => { note = n; valid.disabled = n === 0 }),
+        starRow(c.title, () => note, (n) => {
+          note = n
+          valid.disabled = n === 0
+          if (n === 0) { why = []; reasons.replaceChildren() } else if (reasons.childElementCount === 0) reasons.append(whyRow(key, () => why, (x) => { why = x }))
+        }),
+        reasons,
       ], valid, t.button('Retirer sans noter', leave), t.button('Garder sur l\'étagère', t.close))
     }
 
@@ -275,7 +302,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       t.heading('h1', 'Ton idée'),
       h('p', { class: 'small', role: 'status' }, idea.sent ? `Proposée le ${idea.sent}. Elle paraîtra après relecture, si elle est retenue. Ce que tu changes maintenant reste ici.` : 'Elle s\'enregistre toute seule. Laisse vide ce que tu ne sais pas encore.'),
       ...lines,
-      h('div', {}, h('p', {}, 'Ta note'), stars(`idee:${idea.id}`, nameOf(idea))),
+      h('div', {}, h('p', {}, 'Ta note'), starRow(nameOf(idea), () => readStars(`idee:${idea.id}`), (n) => writeStars(`idee:${idea.id}`, n))),
       h('div', { class: 'stack' },
         SERVICE !== '' && !idea.sent && t.button('Proposer mon idée', () => offer(idea), { class: 'main', 'data-key': 'proposer' }),
         t.button('Partager cette idée', () => t.offer({
