@@ -226,7 +226,8 @@ function play(): void {
 
   show(
     h('header', {},
-      h('span', {}, c.title),
+      // La partie est enregistrée à chaque geste : on peut sortir sans rien demander.
+      button('← Étagère', toShelf, { class: 'plain', title: c.title, 'data-key': 'etagere' }),
       h('span', { class: 'cred', role: 'img', 'aria-label': `Crédibilité : ${s.credibility} sur ${CREDIBILITY}` },
         `${'■'.repeat(s.credibility)}${'□'.repeat(CREDIBILITY - s.credibility)}`)),
     h('main', { class: 'play' },

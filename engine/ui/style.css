@@ -48,7 +48,7 @@ button.plain { padding: 0 .3rem 0 0; border: 0; background: none; text-decoratio
 .alert { padding: .6rem; background: var(--white); border: 2px solid var(--lead); }
 .stack { display: grid; gap: .5rem; margin-top: .3rem; }
 .stack > div { display: grid; gap: .4rem; }
-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; padding: .35rem 0; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 .5rem; }
 .cred { letter-spacing: .1em; }
 .play { flex: 1; display: flex; flex-direction: column; gap: .45rem; }
 .card { flex: 1; min-height: 13rem; padding: .75rem; display: flex; flex-direction: column; gap: .4rem; background: var(--white); border: 1px solid var(--edge); border-radius: .75rem; touch-action: none; user-select: none; -webkit-user-select: none; }
