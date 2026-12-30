@@ -2,7 +2,7 @@
 
 Un jeu d'enquête pour téléphone, libre, gratuit, sans publicité et jouable sans connexion. Tu tries des cartes, tu confrontes celles qui se contredisent, puis tu dis qui, comment et pourquoi.
 
-Ceci est un **prototype**. Il sert à savoir si les gestes et les déductions donnent envie de refaire une partie. Une seule enquête, « Le manoir », avec des textes provisoires et des dessins au crayon.
+Ceci est un **prototype**. Il sert à savoir si les gestes et les déductions donnent envie de refaire une partie. Trois enquêtes : « Le manoir », « Le bief » et « L'heure de trop ». Les textes sont provisoires.
 
 **Attention : `cases/` contient les solutions.** Joue avant de l'ouvrir.
 
@@ -25,7 +25,7 @@ npm run dev
 | Commande | Ce qu'elle vérifie |
 |---|---|
 | `npm run check` | les types |
-| `npm test` | les règles, la logique des deux enquêtes, sur leurs 36 parties chacune, l'équilibre |
+| `npm test` | les règles, la logique des trois enquêtes, sur leurs 36 parties chacune, l'équilibre |
 | `npm run e2e` | de vraies parties au doigt et au clavier (après `npm run build`) |
 | `npm run arene` | la difficulté, avec sept profils de joueurs simulés |
 
@@ -37,6 +37,7 @@ Les tests dans le navigateur demandent Playwright, installé à part : `npm inst
 - `engine/ui` : l'écran.
 - `engine/ui/kestrafell` : le logo du studio, à garder tel quel. Une version modifiée du jeu doit le retirer.
 - `cases` : les enquêtes, et donc les solutions. `images/` contient une couverture et un portrait par suspect.
+- `ideas` : les idées de prochaines enquêtes, un fichier texte chacune.
 - `maquettes` : les dessins, tracés par du code. `node maquettes/render.cjs` refait les images du jeu.
 - `tools/case-linter` : le contrôle de la logique d'une enquête.
 - `docs/superpowers` : la conception et le plan.

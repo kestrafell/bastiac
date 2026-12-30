@@ -5,8 +5,8 @@ import type { Card, Case, Contradiction, Role } from '../../engine/rules/types'
 
 /*
  * Une heure n'est pas une heure. La gare avance d'une heure sur le train, et chaque montre a la sienne.
- * Edgar Morvane tombe à 1 h 15 à la gare, 0 h 15 au train. Les faits sont tous comptés à l'heure du train.
- * « Une heure et quart » veut donc dire l'heure du crime, ou une heure plus tard : c'est là que sont les pièges.
+ * Edgar Morvane tombe à 1 h 20 à la gare, 0 h 20 au train. Les faits sont tous comptés à l'heure du train.
+ * « Une heure vingt » veut donc dire l'heure du crime, ou une heure plus tard : c'est là que sont les pièges.
  * L'écart est historique (base IANA, avril 1934) : Belgrade à UTC+1, Sofia à UTC+2, sans heure d'été ni l'une ni l'autre.
  * La Roumanie, elle, passe à l'heure d'été le 8 avril 1934 (UTC+3) : le « Levant » n'y passe pas.
  * Un suspect ment sur lui-même, jamais sur un autre. La deuxième version d'un innocent tient, celle du coupable tombe.
@@ -37,49 +37,49 @@ const suspects: SuspectCards[] = [
     says: '« Morvane m\'envoyait des roses, jadis. D\'une heure à une heure et demie, à ma montre, j\'ai passé mes vieux disques au salon du train. Le gramophone n\'a pas arrêté. »',
     witness: { by: 'ada', saw: 'le gramophone du salon est resté muet. Quand il joue, on l\'entend de toute la gare.',
       explain: 'La montre d\'Ada retarde d\'une heure sur celle d\'Irma. Elles parlent du même moment, et le gramophone était muet.' },
-    second: '« Bon. Je n\'ai pas passé de disques. À une heure et quart, à ma montre, j\'étais au fourgon à bagages. J\'ouvrais une malle que je ne montre à personne. »',
+    second: '« Bon. Je n\'ai pas passé de disques. À une heure vingt, à ma montre, j\'étais au fourgon à bagages. J\'ouvrais une malle que je ne montre à personne. »',
     machine: { title: 'Le fourgon à bagages', shut: ['de minuit à une heure', 'd\'une heure à deux heures'], at: ['24:00', '25:00'], text: (h) => `Une seule porte. Un enregistreur note chaque tour de clé, à l'heure du train. Cette nuit, elle est restée fermée ${h}.`,
-      explain: 'Une heure et quart à la montre d\'Irma, c\'est minuit et quart au train. Le fourgon était fermé à clé.' },
-    secret: 'Irma Vasko était au fourgon, devant la malle de ses costumes. Elle ne chante plus. Mais chaque nuit, elle en met un, une minute, puis elle le range. Elle a préféré le mensonge à la pitié.',
+      explain: 'Une heure vingt à la montre d\'Irma, c\'est minuit vingt au train. Le fourgon était fermé à clé.' },
+    secret: 'Irma Vasko était au fourgon, devant la malle de ses costumes. Elle ne chante plus. Mais chaque nuit, elle en enfile un, juste une minute, puis elle le range. Elle a préféré le mensonge à la pitié.',
   },
   {
     id: 'lucien', watch: 'gare',
     says: '« J\'ai vu Morvane perdre une fortune sans ciller. D\'une heure à une heure et demie, à ma montre, j\'ai fait des patiences sous la lampe du quai. J\'ai perdu, moi aussi. »',
     witness: { by: 'gaspard', saw: 'la lampe du quai était éteinte. Même les papillons étaient partis.',
       explain: 'La montre de Gaspard retarde d\'une heure sur celle de Lucien. Elles parlent du même moment. On ne joue pas aux cartes sous une lampe éteinte.' },
-    second: '« D\'accord, pas de patiences. À une heure et quart, à ma montre, j\'étais à la salle de bains du train, dans l\'eau brûlante. On y réfléchit mieux. »',
-    machine: { title: 'La salle de bains du train', shut: ['de minuit cinq à minuit et demi', 'd\'une heure cinq à une heure et demie'], at: ['24:05', '24:30'], text: (h) => `Carrelage blanc, baignoire de cuivre. Le cadran de la chaudière note tout, à l'heure du train : en panne ${h}, eau glacée.`,
-      explain: 'Une heure et quart à la montre de Lucien, c\'est minuit et quart au train. La chaudière était en panne : personne ne prenait de bain brûlant.' },
+    second: '« D\'accord, pas de patiences. À une heure vingt, à ma montre, j\'étais à la salle de bains du train, dans l\'eau brûlante. On y réfléchit mieux. »',
+    machine: { title: 'La salle de bains du train', shut: ['de minuit cinq à minuit et demi', 'd\'une heure cinq à une heure et demie'], at: ['24:05', '24:30'], text: (h) => `Carrelage blanc, baignoire de cuivre. Un cadran note la chaleur du bain, à l'heure du train : eau glacée ${h}.`,
+      explain: 'Une heure vingt à la montre de Lucien, c\'est minuit vingt au train. Le bain était glacé : personne ne trempait dans l\'eau brûlante.' },
     secret: 'Lucien Cassard trempait ses mains dans l\'eau brûlante. Elles tremblent depuis l\'hiver, et la chaleur les calme pour quelques heures. Un croupier dont les mains tremblent est un croupier fini.',
   },
   {
     id: 'nora', watch: 'gare',
     says: '« Nora Kessel, c\'est mon nom de voyage. D\'une heure à une heure et demie, à ma montre, j\'ai fait les cent pas dans la salle d\'attente. Je prépare une partie difficile. »',
-    witness: { by: 'irma', saw: 'le chien du chef de gare ronflait dans la salle d\'attente. Il aboie dès qu\'on y entre.',
-      explain: 'Les montres d\'Irma et de Nora ont la même heure. Le chien dormait : personne ne marchait dans la salle d\'attente.' },
-    second: '« J\'ai menti. À une heure et quart, à ma montre, j\'étais au télégraphe de la gare. J\'envoyais un coup à un adversaire, très loin d\'ici. Gardez cela pour vous. »',
+    witness: { by: 'irma', saw: 'le chien du chef de gare n\'a pas aboyé. Il dort dans la salle d\'attente, et il réveille tout le train dès qu\'on y fait un pas.',
+      explain: 'Les montres d\'Irma et de Nora ont la même heure. Le chien n\'a pas aboyé : personne ne marchait dans la salle d\'attente.' },
+    second: '« J\'ai menti. À une heure vingt, à ma montre, j\'étais au télégraphe de la gare. J\'envoyais un coup à un adversaire, très loin d\'ici. Gardez cela pour vous. »',
     machine: { title: 'Le télégraphe de la gare', shut: ['d\'une heure à deux heures', 'de deux heures à trois heures'], at: ['24:00', '25:00'], text: (h) => `Une bande de papier sort de la machine, avec l'heure de la gare. Au milieu, un long blanc : ligne coupée ${h}.`,
-      explain: 'La montre de Nora est à l\'heure de la gare. À une heure et quart, la ligne était coupée : elle n\'a rien envoyé.' },
+      explain: 'La montre de Nora est à l\'heure de la gare. À une heure vingt, la ligne était coupée : elle n\'a rien envoyé.' },
     secret: 'Nora Kessel jouait aux échecs avec son frère, resté dans le pays qu\'elle a fui. S\'il lui écrivait, on l\'arrêterait. Alors ils s\'envoient des coups, sous de faux noms. Tant qu\'il joue, elle sait qu\'il est vivant.',
   },
   {
     id: 'ada', watch: 'train',
-    says: '« Je photographie les guerres que Morvane fournit. De minuit à minuit et demi, à ma montre, j\'ai pris le pont effondré au magnésium. Un éclair toutes les deux minutes. »',
+    says: '« Je photographie les guerres que Morvane a armées. De minuit à minuit et demi, à ma montre, j\'ai pris le pont effondré au magnésium. Un éclair toutes les deux minutes. »',
     witness: { by: 'lucien', saw: 'il faisait un noir d\'encre du côté du pont. Pas un éclair, pas une étincelle.',
       explain: 'La montre de Lucien avance d\'une heure sur celle d\'Ada. Elles parlent du même moment, et il n\'y a pas eu un seul éclair.' },
-    second: '« Je n\'ai pas pris de photos. À minuit et quart, à ma montre, j\'étais au buffet de la gare, devant un café. J\'attendais quelqu\'un qui n\'est pas venu. »',
-    machine: { title: 'Le buffet de la gare', shut: ['d\'une heure dix à deux heures moins dix', 'de deux heures dix à trois heures moins dix'], at: ['24:10', '24:50'], text: (h) => `Un cadran, à l'heure de la gare, enregistre les mouvements du rideau de fer. Cette nuit, il est resté baissé ${h}.`,
-      explain: 'Minuit et quart à la montre d\'Ada, c\'est une heure et quart à la gare. Le buffet était fermé.' },
+    second: '« Je n\'ai pas pris de photos. À minuit vingt, à ma montre, j\'étais au buffet de la gare, devant un café. J\'attendais quelqu\'un qui n\'est pas venu. »',
+    machine: { title: 'Le buffet de la gare', shut: ['d\'une heure dix à deux heures moins dix', 'de deux heures dix à trois heures moins dix'], at: ['24:10', '24:50'], text: (h) => `Le patron vide la salle, puis baisse le rideau de fer. Un cadran note l'heure de la gare. Cette nuit, rideau baissé ${h}.`,
+      explain: 'Minuit vingt à la montre d\'Ada, c\'est une heure vingt à la gare. Le buffet était fermé.' },
     secret: 'Ada Marin attendait sa mère, qui vit de ce côté de la frontière. Elles ne se sont pas vues depuis douze ans. La vieille dame avait écrit qu\'elle viendrait. Ada a eu honte d\'avoir attendu pour rien.',
   },
   {
     id: 'gaspard', watch: 'train',
     says: '« Je nourris tout ce train, et Morvane renvoyait mes plats. De minuit à minuit et demi, à ma montre, j\'ai cuit le pain du matin. La cheminée de la cuisine fumait. »',
-    witness: { by: 'nora', saw: 'une chouette hululait, perchée sur la cheminée de la cuisine. Elle n\'a pas fait une pause.',
+    witness: { by: 'nora', saw: 'une chouette a hululé sans arrêt, perchée sur la cheminée de la cuisine.',
       explain: 'La montre de Nora avance d\'une heure sur celle de Gaspard. Elles parlent du même moment. Une chouette ne se pose pas sur une cheminée qui fume.' },
-    second: '« Le pain a cuit plus tard, voilà. À minuit et quart, à ma montre, je remplissais mes bidons à la pompe de la gare. Un chef sans eau, ça ne s\'avoue pas. »',
-    machine: { title: 'La pompe de la gare', shut: ['d\'une heure cinq à une heure vingt', 'de deux heures cinq à deux heures vingt'], at: ['24:05', '24:20'], text: (h) => `Une pompe de fonte, avec un compteur qui trace une courbe à l'heure de la gare. Pas une goutte n'est sortie ${h}.`,
-      explain: 'Minuit et quart à la montre de Gaspard, c\'est une heure et quart à la gare. La pompe n\'a pas donné une goutte.' },
+    second: '« Le pain a cuit plus tard, voilà. À minuit vingt, à ma montre, je remplissais mes bidons à la pompe de la gare. Un chef sans eau, ça ne s\'avoue pas. »',
+    machine: { title: 'La pompe de la gare', shut: ['d\'une heure dix à une heure et demie', 'de deux heures dix à deux heures et demie'], at: ['24:10', '24:30'], text: (h) => `Une pompe de fonte, avec un compteur qui trace une courbe à l'heure de la gare. Pas une goutte n'est sortie ${h}.`,
+      explain: 'Minuit vingt à la montre de Gaspard, c\'est une heure vingt à la gare. La pompe n\'a pas donné une goutte.' },
     secret: 'L\'eau de Gaspard Thiry n\'était pas pour la cuisine. Une famille sans papiers se cache dans le wagon de queue. Il la nourrit depuis Paris, et il n\'a rien dit pour ne pas la faire descendre.',
   },
 ]
@@ -110,7 +110,7 @@ const options: OptionCards[] = [
   {
     axis: 'methode', id: 'aiguille', others: ['oreiller', 'coup'], key: 'ampoules',
     paperTitle: 'Le registre de la trousse', paper: 'Signé par le service, à l\'arrivée en gare : « Trousse de secours vérifiée. Trois ampoules de digitaline, pour le cœur. Trois seringues. Tout est neuf. »',
-    traceTitle: 'La trousse de secours', text: 'Une boîte de fer, au bout du couloir. La digitaline soigne le cœur. À forte dose, elle l\'arrête.',
+    traceTitle: 'La trousse de secours', text: 'Une boîte de fer, au bout du couloir. La digitaline soigne le cœur. À forte dose, elle l\'arrête aussitôt.',
     fits: 'Trois ampoules pleines. Trois seringues dans leur papier, bien scellé.', breaks: 'Trois ampoules, toutes vides. Deux seringues dans leur papier, bien scellé.',
     type: 'spatiale', explain: 'À l\'arrivée en gare, rien ne manquait. Depuis, quelqu\'un a vidé les ampoules et pris une seringue.',
   },
@@ -118,7 +118,7 @@ const options: OptionCards[] = [
     axis: 'methode', id: 'coup', others: ['oreiller', 'aiguille'], key: 'bronze',
     paperTitle: 'L\'inventaire du couloir', paper: 'Fait au départ de Belgrade : « Un Mercure de bronze, dix kilos, vissé sur son socle. Astiqué ce soir, il brille comme un sou neuf. »',
     traceTitle: 'Le Mercure de bronze', text: 'Dans le couloir des cabines, le dieu des voyageurs, haut comme une bouteille. Tu l\'attrapes par la taille et tu tires.',
-    fits: 'Il tient bon. Les quatre vis sont serrées, et tu te vois dans le bronze.', breaks: 'Il vient tout seul. Les quatre vis manquent, et un cheveu gris colle au pied.',
+    fits: 'Il tient bon. Les quatre vis sont serrées, et tu te vois dans le bronze.', breaks: 'Il vient tout seul. Les quatre vis manquent. Un cheveu gris de Morvane colle au pied.',
     type: 'spatiale', explain: 'Le Mercure était vissé et astiqué. Quelqu\'un l\'a pris, puis l\'a remis avec un cheveu gris au pied.',
   },
   {
@@ -130,9 +130,9 @@ const options: OptionCards[] = [
   },
   {
     axis: 'mobile', id: 'chantage', others: ['vente', 'vol'], key: 'revenus',
-    paperTitle: 'Le livre de comptes', paper: 'De la main de Morvane, une ligne par mois : « Reçu : les loyers de mes deux immeubles. Rien d\'autre. » Chaque ligne est soulignée deux fois.',
+    paperTitle: 'Le livre de comptes', paper: 'De la main de Morvane, en tête : « Ce qu\'on me verse chaque mois. » Dessous : « Les loyers de mes deux immeubles. Rien d\'autre. » C\'est souligné deux fois.',
     traceTitle: 'Le chapeau de Morvane', text: 'Un haut-de-forme, posé à l\'envers. La doublure de soie a été recousue avec du fil d\'une autre couleur.',
-    fits: 'Dedans, un journal plié en quatre. Le chapeau était trop grand pour lui.', breaks: 'Dedans, des photos volées. Au dos de chacune, une somme par mois.',
+    fits: 'Dedans, un journal plié en quatre. Le chapeau était trop grand pour lui.', breaks: 'Dedans, des lettres volées. Au dos de chacune, une somme par mois.',
     type: 'motif', explain: 'Morvane touchait bien autre chose que des loyers : on le payait chaque mois pour qu\'il se taise.',
   },
   {
@@ -140,7 +140,7 @@ const options: OptionCards[] = [
     paperTitle: 'Le papier de la douane', paper: 'Tamponné à une heure, heure de la gare : « Vu : une bague dans son écrin, un diamant de douze carats. Le voyageur la garde avec lui. »',
     traceTitle: 'L\'écrin de velours', text: 'Il est au fond de la poche de Morvane, sous un mouchoir. Le ressort claque quand tu l\'ouvres.',
     fits: 'Le diamant est là. Tu le passes sur la vitre : il laisse une rayure.', breaks: 'Le velours garde la marque d\'un anneau. Il n\'y a plus de bague.',
-    type: 'motif', explain: 'Le douanier avait vu la bague à une heure. Un quart d\'heure plus tard, Morvane était mort, et la bague partie.',
+    type: 'motif', explain: 'Le douanier avait vu la bague à une heure. Vingt minutes plus tard, Morvane était mort, et la bague partie.',
   },
 ]
 
@@ -163,7 +163,7 @@ const suspectCards = suspects.flatMap(({ id, says, witness, second, machine }, i
       { id: 'a', when: roles(id, ['honnete']), text: `« ${later}, à ma montre, ${witness.saw} »`, facts: [{ key: `alibi-${id}`, ...LATER, value: 'faux' }] },
       { id: 'b', when: roles(id, LIES), text: `« ${now}, à ma montre, ${witness.saw} »`, facts: [{ key: `alibi-${id}`, ...NOW, value: 'faux' }] }] },
     { id: `aveu-${id}`, kind: 'dit', title: 'Nouvelle version', speaker: id, pile: 'aveu', versions: [
-      { id: 'seule', when: roles(id, LIES), text: second, facts: [{ key: `lieu-${id}`, from: '24:10', to: '24:20', value: 'ouvert' }] }] },
+      { id: 'seule', when: roles(id, LIES), text: second, facts: [{ key: `lieu-${id}`, from: '24:15', to: '24:25', value: 'ouvert' }] }] },
     { id: `trace-${id}`, kind: 'constat', title: machine.title, pile: 2, versions: [
       { id: 'a', when: roles(id, ['menteur']), text: machine.text(closedLater), facts: [{ key: `lieu-${id}`, from: anHourLater(from), to: anHourLater(to), value: 'ferme' }] },
       { id: 'b', when: roles(id, ['honnete', 'coupable']), text: machine.text(closed), facts: [{ key: `lieu-${id}`, from, to, value: 'ferme' }] }] },
@@ -201,8 +201,9 @@ export const levant: Case = {
   },
   // Une affiche de voyage des années 30 : crème, noir et vermillon.
   look: { paper: '#f3e6c8', lead: '#17130f', soft: '#584a3a', edge: '#8a7048', white: '#fffaec', accent: '#a82a17', style: 'affiche' },
-  intro: 'Avril 1934. Le « Levant », train de luxe, roule de Paris vers Istanbul. Il s\'arrête à la frontière bulgare : la crue a emporté le pont. Ici, on change d\'heure. Quand le train dit minuit, la gare dit une heure. À une heure et quart à la gare, la vitre de la cabine 7 éclate. Quand on ouvre, Edgar Morvane, marchand d\'armes, est au sol sous la fenêtre. Il est seul. Il est mort, et personne ne voit de quoi. Le premier médecin est de l\'autre côté du pont. Cinq personnes ne dormaient pas. La compagnie du train a deux enquêteurs à bord : Judith Bastiac, et toi, qui la secondes. Elle réunit les cinq au wagon-restaurant.',
-  advice: 'Minuit et quart au train, c\'est une heure et quart à la gare. Chaque montre suit l\'un ou l\'autre : ta première carte dit laquelle. Une déclaration peut mentir. Un témoignage est toujours vrai.',
+  summary: 'Un train de luxe arrêté à la frontière, avril 1934',
+  intro: 'Avril 1934. Le « Levant », train de luxe, roule de Paris vers Istanbul. Il s\'arrête à la frontière bulgare : la crue a emporté le pont. Ici, on change d\'heure. Quand le train dit minuit, la gare dit une heure. À une heure vingt à la gare, la vitre de la cabine 7 éclate. Quand on ouvre, Edgar Morvane, marchand d\'armes, est au sol, au pied du lit. Il est seul, et il est mort. De quoi ? Le premier médecin est de l\'autre côté du pont. Cinq personnes ne dormaient pas. La compagnie du train a deux enquêteurs à bord : Judith Bastiac, et toi, qui la secondes. Elle réunit les cinq au wagon-restaurant.',
+  advice: 'Minuit vingt au train, c\'est une heure vingt à la gare. Chaque montre suit l\'un ou l\'autre : ta première carte dit laquelle. Une déclaration peut mentir. Un témoignage est toujours vrai.',
   suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret })),
   methods: [{ id: 'oreiller', name: 'Étouffé sous un oreiller' }, { id: 'aiguille', name: 'Piqué à la digitaline' }, { id: 'coup', name: 'Frappé à la nuque' }],
   motives: [{ id: 'vente', name: 'Pour empêcher une vente d\'armes' }, { id: 'chantage', name: 'Pour ne plus payer un chantage' }, { id: 'vol', name: 'Pour prendre un diamant' }],

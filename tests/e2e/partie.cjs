@@ -229,6 +229,54 @@ const scenarios = (base) => ({
     assert.equal(await g.page.locator('article.card').evaluate((x) => x.style.transform), '')
   },
 
+  async 'catalogue : chercher, retirer, remettre'(browser) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    await g.press('Étagère')
+    await g.press('Catalogue')
+    await g.press('Retirer : Le manoir')
+    await g.page.getByRole('searchbox').fill('PENICHE orage')
+    assert.equal(await g.page.locator('.book').count(), 0)
+    await g.page.getByRole('searchbox').fill('canal')
+    assert.equal(await g.page.locator('.book').count(), 1)
+    await g.press('Étagère')
+    assert.deepEqual(await g.page.locator('.cover').evaluateAll((x) => x.map((y) => y.dataset.key)), ['enquete-ecluse', 'enquete-levant'])
+    // La partie est gardée, et la reprendre passe par le catalogue.
+    await g.press('Catalogue')
+    await g.page.getByRole('searchbox').fill('')
+    await g.page.locator('[data-key="catalogue-manoir"]').click()
+    await g.page.getByRole('button', { name: 'Reprendre ma partie' }).waitFor()
+    await g.press('Commencer une nouvelle partie')
+    await g.press('Étagère')
+    assert.equal(await g.page.locator('.cover').count(), 3)
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
+  async 'une idée se tire, se complète, se note et se transmet'(browser) {
+    const g = await open(browser, base, { shelf: true })
+    const mine = () => g.page.evaluate(() => JSON.parse(localStorage.getItem('bastiac.idees') ?? '[]'))
+    await g.press('Catalogue')
+    await g.press('boîte à idées')
+    await g.press('Tirer une idée')
+    await g.page.getByLabel('Titre', { exact: true }).fill('Le phare <b>')
+    const [before] = await mine()
+    await g.press('Tirer au sort : La victime')
+    assert.notEqual((await mine())[0].victim, before.victim)
+    await g.press('4 étoiles sur 5')
+    assert.equal(await g.page.locator('[aria-pressed="true"]').getAttribute('aria-label'), '4 étoiles sur 5')
+    await g.press('Boîte à idées')
+    await g.page.getByLabel('Colle ici').fill('rien')
+    await g.press('Ajouter cette idée')
+    await g.page.getByText('Je ne reconnais pas').waitFor()
+    await g.page.getByLabel('Colle ici').fill('Tiens !\nTitre : Reçue\nLe mensonge : une clé')
+    await g.press('Ajouter cette idée')
+    assert.equal(await g.page.getByLabel('Titre', { exact: true }).inputValue(), 'Reçue')
+    await g.press('Supprimer cette idée')
+    await g.press('Supprimer', true)
+    await g.page.getByText('Le phare <b>').waitFor()
+    assert.deepEqual([(await mine()).length, g.errors, g.outside], [1, [], []])
+  },
+
   async 'lien de partie, bon puis abîmé'(browser, r) {
     const code = r.partyCode(r.c, r.allParties(r.c)[7])
     const g = await open(browser, `${base}#partie=${code}`)

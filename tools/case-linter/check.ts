@@ -117,6 +117,7 @@ function checkWriting(c: Case): Problem[] {
   unique(c.motives.map((x) => x.id), 'mobiles')
   unique(c.intrigues.map((x) => x.id), 'intrigues')
   text(c.title, 'le titre')
+  text(c.summary, 'le résumé du catalogue', undefined, 80)
   text(c.colophon.making, 'la fabrication, dans le colophon', undefined, 300)
   text(c.colophon.date, 'la date, dans le colophon', undefined, 40)
   if (c.colophon.credits.length === 0) add('Le colophon ne cite personne. Ajoute au moins un rôle et un nom.')

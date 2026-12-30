@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { NAMES, type Idea } from '../rules/ideas'
 import { parseCode } from '../rules/party'
 import { cardsOf, CREDIBILITY, LATER, type Session } from '../rules/session'
 import type { Case } from '../rules/types'
@@ -74,3 +75,49 @@ function isWhole(c: Case, s: Session): boolean {
   return new Set(held).size === held.length && held.every((id) => cards.has(id))
     && [...cards.values()].every((card) => card.pile === 'aveu' || held.includes(card.id))
 }
+
+// ---------- Étagère, notes et idées ----------
+
+const SHELF = 'bastiac.etagere'
+const STARS = 'bastiac.etoiles'
+const IDEAS = 'bastiac.idees'
+/** Avant tout choix, les premières enquêtes de la série. */
+const FIRST = 3
+
+function readJson(key: string): unknown {
+  try { return JSON.parse(localStorage.getItem(key) ?? 'null') } catch { return null }
+}
+function writeJson(key: string, value: unknown): void {
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* Navigation privée. */ }
+}
+
+export function onShelf(cases: Case[]): Case[] {
+  const ids = readJson(SHELF)
+  return Array.isArray(ids) ? cases.filter((c) => ids.includes(c.id)) : cases.slice(0, FIRST)
+}
+
+export function putOnShelf(cases: Case[], c: Case, here: boolean): void {
+  const ids = onShelf(cases).map((x) => x.id).filter((id) => id !== c.id)
+  writeJson(SHELF, here ? [...ids, c.id] : ids)
+}
+
+const allStars = (): Record<string, unknown> => {
+  const all = readJson(STARS)
+  return all && typeof all === 'object' ? all as Record<string, unknown> : {}
+}
+/** De 1 à 5. Zéro : pas de note. */
+export function readStars(key: string): number {
+  const n = allStars()[key]
+  return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0
+}
+export function writeStars(key: string, n: number): void {
+  const { [key]: _, ...others } = allStars()
+  writeJson(STARS, n === 0 ? others : { ...others, [key]: n })
+}
+
+export type MyIdea = Idea & { id: string }
+export function readIdeas(): MyIdea[] {
+  const all = readJson(IDEAS)
+  return Array.isArray(all) ? all.filter((x): x is MyIdea => !!x && ['id', ...NAMES].every((name) => typeof x[name] === 'string')) : []
+}
+export const writeIdeas = (ideas: MyIdea[]): void => writeJson(IDEAS, ideas)

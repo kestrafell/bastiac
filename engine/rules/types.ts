@@ -54,6 +54,8 @@ export interface Case {
   id: string
   version: number
   title: string
+  /** Où et quand, en une ligne. Écrit dans le catalogue. */
+  summary: string
   intro: string
   colophon: Colophon
   /** Ce que cette enquête a de particulier, s'il faut le savoir avant de jouer. */

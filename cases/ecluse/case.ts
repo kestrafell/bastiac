@@ -197,6 +197,7 @@ export const ecluse: Case = {
   },
   // Un poche policier des années 90 : papier jauni, encre noire, rouge de couverture.
   look: { paper: '#efdfba', lead: '#1e1316', soft: '#5c4338', edge: '#8a6a4c', white: '#fbf2da', accent: '#8f1a22', style: 'roman' },
+  summary: 'Un canal, une nuit d\'orage, juillet 1994',
   intro: 'La nuit du 13 au 14 juillet 1994, au bord d\'un bief : un bout de canal fermé par deux écluses. Il fait trop chaud pour dormir. À onze heures moins vingt, un orage bref coupe le courant et bloque l\'écluse du bas. Deux bateaux restent à quai. À l\'aube, on repêche Firmin Quesnoy, l\'éclusier. Il prenait sa retraite dans trois semaines. Sa montre s\'est arrêtée quand il est tombé à l\'eau : 23 h 20. Cinq personnes étaient là hier soir. La commissaire Bastiac les a gardées au café. Tu la secondes : tu es là depuis l\'aube, à ses côtés.',
   advice: 'Ici, on ment aussi pour protéger quelqu\'un. Une personne prise deux fois en défaut n\'a pas forcément tué. Une déclaration peut mentir. Un témoignage est toujours vrai.',
   suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret })),

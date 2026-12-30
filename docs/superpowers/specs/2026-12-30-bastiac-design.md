@@ -267,6 +267,23 @@ Un dépôt public `kestrafell/bastiac` sert de base de travail. Chaque enquête 
 
 Tout peut se faire depuis le site de GitHub. Pour ceux qui n'ont pas de compte, un mainteneur peut déposer un dossier reçu autrement, avec l'accord écrit de l'auteur sur la licence. L'éditeur léger de l'étape 4 simplifiera ce cas.
 
+### Les idées, à plusieurs
+
+Fait : une idée tient en cinq lignes (`Titre`, `Où et quand`, `La victime`, `Les suspects`, `Le mensonge`). Le jeu en tire au sort, relit celle qu'on a reçue et copie le tout en texte. Ce texte est aussi le fichier rangé dans `ideas/`. Une ligne vide est une invitation à compléter.
+
+Le chemin d'une idée vers une enquête (proposé), une fois le dépôt ouvert :
+
+1. **Proposer.** Chaque idée a sa discussion sur GitHub. Un formulaire reprend les cinq lignes. Qui n'a pas de compte envoie son texte à Kestrafell, qui le dépose.
+2. **Compléter.** On répond dans la discussion. L'auteur garde ce qui lui plaît, et chaque apport retenu est crédité au colophon. Les solutions, elles, se préparent dans une proposition de modification marquée « dévoile tout ».
+3. **Choisir.** Les votes donnent un ordre, pas une décision. Une idée s'écrit quand quelqu'un se propose pour les textes et quelqu'un d'autre pour la relecture.
+4. **Écrire.** Un brouillon d'enquête, le linter, puis des parties à l'aveugle.
+
+### Les étoiles
+
+Fait : une note de 1 à 5 par enquête et par idée, gardée sur le téléphone. Rien n'est envoyé.
+
+Le vote commun sans compte (proposé) : kestrafell.com reçoit la note seulement quand on touche « Envoyer ma note ». Le serveur garde l'objet noté, la note et le jour, sans nom ni cookie. Sans compte, une personne peut voter plusieurs fois : une limite par adresse freine les abus sans les empêcher. Ces étoiles restent donc un avis. Les moyennes sont recopiées dans le dépôt à chaque version, et le jeu les affiche hors ligne. Il reste entièrement jouable sans ce service, qui doit être décrit dans la page « À propos » avant sa mise en route.
+
 ### Les fiches de contributeur
 
 Chacun remplit une fois `contributors/<pseudo>.yaml`. Ses crédits y renvoient dans toutes ses enquêtes.

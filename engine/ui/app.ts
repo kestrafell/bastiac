@@ -16,7 +16,8 @@ import { h } from './dom'
 import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
-import { addSolved, forget, load, markTrial, save, solved, trialDone } from './save'
+import { addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
+import { library, stars } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { trial } from './trial'
 
@@ -86,18 +87,26 @@ function shelf(): void {
   document.querySelector('dialog')?.remove()
   trying = undefined
   picking = undefined
+  const mine = onShelf(CASES)
   show(h('main', { class: 'page' },
     heading('h1', 'Bastiac'),
-    h('p', { class: 'small' }, 'Choisis une enquête'),
-    h('div', { class: 'shelf' }, ...CASES.map(cover)),
+    h('p', { class: 'small' }, mine.length > 0 ? 'Choisis une enquête' : 'Ton étagère est vide. Le catalogue garde toutes les enquêtes.'),
+    h('div', { class: 'shelf' }, ...mine.map(cover)),
+    button(`Catalogue (${CASES.length} enquêtes)`, catalogue, { 'data-key': 'catalogue' }),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }))))
+}
+
+function openCase(x: Case): void {
+  c = x
+  casePage()
+  enter()
 }
 
 function cover(x: Case): HTMLElement {
   const count = solved(x).length
   const total = x.intrigues.length
-  return h('button', { type: 'button', class: 'cover', 'data-key': `enquete-${x.id}`, click: () => { c = x; casePage(); enter() } },
+  return h('button', { type: 'button', class: 'cover', 'data-key': `enquete-${x.id}`, click: () => openCase(x) },
     h('img', { src: image('couverture', x), alt: x.title, width: '900', height: '1200', draggable: 'false' }),
     h('span', { class: 'under' },
       h('span', {}, count === 0 ? `${total} solutions possibles, une par partie` : `${count} solution${count > 1 ? 's' : ''} trouvée${count > 1 ? 's' : ''} sur ${total}`),
@@ -173,8 +182,14 @@ function casePage(): void {
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter la carte à une autre, déjà épinglée. Si elles ne se contredisent pas, tu perds 3 points.')),
       h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut accuser.`),
       button('Essayer les gestes', () => practise(casePage), { 'data-key': 'essai' }),
+      rating(),
       colophon(c)))
 }
+
+const rating = (): HTMLElement => h('section', {},
+  heading('h2', 'Ta note'),
+  stars(`enquete:${c.id}`, c.title),
+  h('p', { class: 'small' }, 'Elle reste sur ce téléphone.'))
 
 /** La toute première partie commence par l'essai. */
 const ready = (p: Party): void => trialDone() ? begin(p) : practise(() => begin(p))
@@ -188,6 +203,8 @@ function practise(then: () => void): void {
 function begin(p: Party): void {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   s = start(c, p, Math.random)
+  // Une partie en cours doit se retrouver sur l'étagère.
+  if (!onShelf(CASES).includes(c)) putOnShelf(CASES, c, true)
   opened = false
   picking = undefined
   save(c, s)
@@ -474,6 +491,7 @@ function end(answer: Answer): void {
       button('Étagère', toShelf),
       // Le chemin d'un fichier ouvert sur un téléphone ne dirait rien à quelqu'un d'autre.
       location.protocol.startsWith('http') && copyButton('Copier le lien de cette partie', () => link)),
+    rating(),
     feedback(VERDICT_TITLES[verdict])))
   app.querySelector<HTMLElement>('h1')!.focus()
   scrollTo(0, 0)
@@ -494,7 +512,7 @@ function feedback(result: string): HTMLElement {
     h('p', { class: 'small' }, 'Facultatif. Rien n\'est envoyé : copie tes réponses, puis colle-les où tu veux.'),
     ...fields.map(({ question, field }) => h('label', { class: 'ask' }, question, field)),
     h('div', { class: 'stack' }, copyButton('Copier mes réponses', () =>
-      [`Bastiac, prototype, ${c.title}. ${result}, crédibilité ${s.credibility}/${CREDIBILITY}`, ...fields.map(({ question, field }) => `${question} ${field.value.trim() || '(vide)'}`)].join('\n'))))
+      [`Bastiac, prototype, ${c.title}. ${result}, crédibilité ${s.credibility}/${CREDIBILITY}`, `Étoiles : ${readStars(`enquete:${c.id}`) || 'pas de note'}`, ...fields.map(({ question, field }) => `${question} ${field.value.trim() || '(vide)'}`)].join('\n'))))
 }
 
 function copyButton(text: string, content: () => string): HTMLElement {
@@ -531,6 +549,7 @@ addEventListener('keydown', (e) => {
   if (trying) trying(d)
   else act(d)
 })
+const { catalogue } = library({ cases: CASES, show, enter, toShelf, openCase, cover: (x) => image('couverture', x)!, button, heading, dialog, close, copyButton, say })
 addEventListener('hashchange', home)
 
 home()
