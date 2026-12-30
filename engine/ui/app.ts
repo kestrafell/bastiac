@@ -17,7 +17,7 @@ import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
 import { addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
-import { library, stars } from './library'
+import { library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { trial } from './trial'
 
@@ -222,7 +222,7 @@ function casePage(): void {
 
 const rating = (): HTMLElement => h('section', {},
   heading('h2', 'Ta note'),
-  stars(`enquete:${c.id}`, c.title))
+  vote(`enquete:${c.id}`, c.title))
 
 /** La toute première partie commence par l'essai. */
 const ready = (p: Party): void => trialDone() ? begin(p) : practise(() => begin(p))

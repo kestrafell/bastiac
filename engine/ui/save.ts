@@ -84,10 +84,10 @@ const IDEAS = 'bastiac.idees'
 /** Avant tout choix, les premières enquêtes de la série. */
 const FIRST = 3
 
-function readJson(key: string): unknown {
+export function readJson(key: string): unknown {
   try { return JSON.parse(localStorage.getItem(key) ?? 'null') } catch { return null }
 }
-function writeJson(key: string, value: unknown): void {
+export function writeJson(key: string, value: unknown): void {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* Navigation privée. */ }
 }
 

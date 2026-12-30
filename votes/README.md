@@ -6,4 +6,6 @@
 { "enquete:manoir": [0, 1, 2, 5, 4], "idee:mortes-eaux": [0, 0, 1, 3, 2] }
 ```
 
+Les votes arrivent sur kestrafell.com, dans `etoiles/` du dépôt du site. L'adresse s'écrit dans `index.html`, à la ligne `<meta name="votes">`. Vide, le jeu n'envoie et ne demande rien. Avant chaque version, on recopie ici la réponse de cette adresse, et chaque nouvelle enquête ou idée s'ajoute à la liste du site.
+
 Le jeu lit ce fichier et affiche la moyenne dans le catalogue. Il ne contient que des votes reçus : jamais de nombre inventé, ni d'exemple.

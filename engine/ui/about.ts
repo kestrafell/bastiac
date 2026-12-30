@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { SERVICE } from './ballot'
 import { h } from './dom'
 import logotype from './kestrafell/logotype.svg'
 
@@ -11,7 +12,9 @@ export const link = (href: string, text: string): HTMLElement => h('a', { href, 
 export const about = (): HTMLElement[] => [
   logo(),
   h('p', {}, 'Bastiac est une série d\'enquêtes. Tu tries des cartes, tu confrontes celles qui se contredisent, puis tu dis qui, comment et pourquoi. L\'histoire et les personnages sont inventés.'),
-  h('p', {}, 'Aucune publicité, aucun achat. Rien n\'est envoyé : ta partie et tes solutions trouvées restent dans ce navigateur.'),
+  h('p', {}, SERVICE === ''
+    ? 'Aucune publicité, aucun achat. Rien n\'est envoyé : ta partie et tes solutions trouvées restent dans ce navigateur.'
+    : 'Aucune publicité, aucun achat. Ta partie et tes solutions trouvées restent dans ce navigateur. Le jeu ne va en ligne que pour les étoiles, quand tu touches « Envoyer ma note » ou « Voir les dernières étoiles ». Ta note part vers kestrafell.com avec un numéro tiré au sort, sans ton nom. Pour freiner les abus, le site compte les votes du jour par adresse internet, sous une forme brouillée, effacée au premier vote du lendemain.'),
   h('p', {}, 'C\'est un jeu libre, sans garantie : tu peux le copier, le modifier et le partager, dessins et textes compris. Seuls le nom et le logo Kestrafell n\'en font pas partie.'),
   h('p', {}, 'Licence : ', link('https://www.gnu.org/licenses/gpl-3.0.html', 'GPL 3 ou ultérieure'), h('br'),
     'Polices Gloock, Atkinson Hyperlegible, Playfair Display, Libre Baskerville, Limelight et Jost : ', link('https://openfontlicense.org/', 'OFL 1.1')),

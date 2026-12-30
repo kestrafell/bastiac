@@ -259,6 +259,21 @@ const scenarios = (base) => ({
     assert.equal(await g.page.getByText('Pas encore de vote reçu').count(), 3)
     await g.page.getByLabel('Les mieux notées').check()
     await g.press('Retirer : Le manoir')
+    // Sans note, on en demande une. Ici on renonce, puis on note.
+    await g.press('Garder sur l\'étagère')
+    await g.press('Retirer : Le manoir')
+    const valid = g.page.getByRole('button', { name: 'Valider ma note et retirer' })
+    assert.equal(await valid.isDisabled(), true)
+    await g.press('4 étoiles sur 5')
+    await valid.click()
+    await g.page.getByText('Ta note : 4 étoiles').waitFor()
+    // Une enquête déjà notée se retire tout de suite, et une autre peut partir sans note.
+    await g.press('Ajouter : Le manoir')
+    await g.press('Retirer : Le manoir')
+    assert.equal(await g.page.locator('dialog[open]').count(), 0)
+    await g.press('Retirer : L\'heure de trop')
+    await g.press('Retirer sans noter')
+    await g.press('Ajouter : L\'heure de trop')
     await g.page.getByRole('searchbox').fill('PENICHE orage')
     assert.equal(await g.page.locator('.book').count(), 0)
     await g.page.getByRole('searchbox').fill('canal')
@@ -299,6 +314,51 @@ const scenarios = (base) => ({
     await g.press('Supprimer', true)
     await g.page.getByText('Le phare <b>').waitFor()
     assert.deepEqual([(await mine()).length, g.errors, g.outside], [1, [], []])
+  },
+
+  async 'étoiles : rien ne part sans le bouton, et une note se change'(browser) {
+    // Le service est fermé dans cette version : pas de bouton.
+    const closed = await open(browser, base)
+    await closed.press('5 étoiles sur 5')
+    assert.equal(await closed.page.getByRole('button', { name: /Envoyer/ }).count(), 0)
+
+    const g = await open(browser, 'about:blank#', {})
+    const calls = []
+    let up = true
+    await g.context.route('https://votes.test/', (route) => {
+      const q = route.request()
+      calls.push([q.method(), q.postData()])
+      if (!up) return route.abort()
+      const n = Number(new URLSearchParams(q.postData() ?? '').get('n'))
+      return route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { 'enquete:manoir': [1, 0, 0, 0, 0].map((x, i) => x + (i + 1 === n ? 1 : 0)), 'enquete:levant': ['<b>'] } })
+    })
+    await g.page.addInitScript(() => new MutationObserver((_, me) => {
+      const meta = document.querySelector('meta[name="votes"]')
+      if (meta) { meta.content = 'https://votes.test/'; me.disconnect() }
+    }).observe(document, { childList: true, subtree: true }))
+    await g.page.goto(base)
+    await g.page.locator('[data-key="enquete-manoir"]').click()
+    await g.press('5 étoiles sur 5')
+    assert.equal(calls.length, 0)
+    up = false
+    await g.press('Envoyer ma note')
+    await g.page.getByText('pas partie').waitFor()
+    up = true
+    await g.press('Envoyer ma note')
+    await g.page.getByText('Note envoyée').waitFor()
+    assert.equal(await g.page.getByRole('button', { name: /Envoyer/ }).count(), 0)
+    await g.press('3 étoiles sur 5')
+    await g.press('Envoyer ma nouvelle note')
+    await g.page.getByText('Note envoyée').waitFor()
+    const sent = calls.map(([, x]) => new URLSearchParams(x))
+    assert.deepEqual(sent.map((x) => [x.get('k'), x.get('n')]), [['enquete:manoir', '5'], ['enquete:manoir', '5'], ['enquete:manoir', '3']])
+    assert.equal(new Set(sent.map((x) => x.get('t'))).size, 1)
+    await g.press('Étagère')
+    await g.press('Catalogue')
+    await g.page.getByText('★ 2,0 sur 5, 2 votes').waitFor()
+    await g.press('Voir les dernières étoiles')
+    await g.page.getByText('★ 1,0 sur 5, 1 vote', { exact: false }).waitFor()
+    assert.deepEqual(calls.at(-1), ['GET', null])
   },
 
   async 'lien de partie, bon puis abîmé'(browser, r) {

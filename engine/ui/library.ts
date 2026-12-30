@@ -2,8 +2,8 @@
 import { canDraw, drawField, drawIdea, emptyIdea, FIELDS, ideaToText, LONGEST, NAMES, textToIdea, type Idea } from '../rules/ideas'
 import { searchCases } from '../rules/search'
 import type { Case } from '../rules/types'
-import { byScore, scoreOf, scoreText, type Votes } from '../rules/votes'
-import received from '../../votes/votes.json'
+import { byScore, scoreOf, scoreText } from '../rules/votes'
+import { refresh, send, sentNote, SERVICE, votes } from './ballot'
 import { h } from './dom'
 import { load, onShelf, putOnShelf, readIdeas, readStars, writeIdeas, writeStars, type MyIdea } from './save'
 
@@ -32,28 +32,55 @@ const SHARED = Object.entries(FILES).flatMap(([path, text]) => {
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ? many : one}`
 
-const VOTES: Votes = received
 /** Les étoiles reçues de tous, puis la sienne. */
 function score(key: string): HTMLElement {
-  const all = scoreOf(VOTES, key)
+  const all = scoreOf(votes(), key)
   const mine = readStars(key)
   return h('span', { class: 'score' }, h('span', { class: all ? 'got' : 'small' }, all ? scoreText(all) : 'Pas encore de vote reçu'),
     mine > 0 && h('span', { class: 'small' }, `Ta note : ${plural(mine, 'étoile', 'étoiles')}`))
 }
 
 /** Cinq étoiles. Toucher sa propre note l'efface. */
-export function stars(key: string, title: string): HTMLElement {
+export const stars = (key: string, title: string, changed: () => void = () => {}): HTMLElement =>
+  starRow(title, () => readStars(key), (n) => { writeStars(key, n); changed() })
+
+function starRow(title: string, get: () => number, set: (n: number) => void): HTMLElement {
   const row = h('div', { class: 'stars', role: 'group', 'aria-label': `Ta note pour ${title}` })
   const draw = (focus?: number): void => {
-    const mine = readStars(key)
+    const mine = get()
     row.replaceChildren(...[1, 2, 3, 4, 5].map((n) => h('button', {
       type: 'button', 'aria-label': plural(n, 'étoile sur 5', 'étoiles sur 5'), 'aria-pressed': String(n === mine),
-      click: () => { writeStars(key, n === mine ? 0 : n); draw(n) },
+      click: () => { set(n === mine ? 0 : n); draw(n) },
     }, n <= mine ? '★' : '☆')))
     if (focus) (row.children[focus - 1] as HTMLElement).focus()
   }
   draw()
   return row
+}
+
+/** Les étoiles, et de quoi les envoyer. Rien ne part sans ce bouton. */
+export function vote(key: string, title: string, received: () => void = () => {}): HTMLElement {
+  const said = h('p', { class: 'small', role: 'status' })
+  const button = h('button', { type: 'button', click: async () => {
+    if (button.getAttribute('aria-disabled')) return
+    const note = readStars(key)
+    button.setAttribute('aria-disabled', 'true')
+    said.textContent = 'Envoi…'
+    const ok = await send(key, note)
+    button.removeAttribute('aria-disabled')
+    said.textContent = !ok ? 'La note n\'est pas partie. Vérifie ta connexion, puis réessaie.' : note === 0 ? 'Ta note est retirée.' : 'Note envoyée. Merci !'
+    draw()
+    if (ok) received()
+  } })
+  const draw = (): void => {
+    const mine = readStars(key)
+    const sent = sentNote(key)
+    button.hidden = mine === sent
+    button.textContent = mine === 0 ? 'Retirer ma note envoyée' : sent === 0 ? 'Envoyer ma note' : 'Envoyer ma nouvelle note'
+  }
+  const row = stars(key, title, () => { said.textContent = ''; draw() })
+  draw()
+  return SERVICE === '' ? row : h('div', { class: 'vote' }, row, button, said)
 }
 
 export function library(t: Tools): { catalogue: () => void } {
@@ -71,17 +98,21 @@ export function library(t: Tools): { catalogue: () => void } {
 
     function draw(): void {
       const some = searchCases(t.cases, query)
-      const found = best ? byScore(some, VOTES, (c) => `enquete:${c.id}`) : some
+      const found = best ? byScore(some, votes(), (c) => `enquete:${c.id}`) : some
       count.textContent = found.length === 0 ? 'Aucune enquête ne correspond. Essaie un lieu, une année ou un métier.' : plural(found.length, 'enquête', 'enquêtes')
       list.replaceChildren(...found.map(row))
     }
     function row(c: Case): HTMLElement {
       const here = onShelf(t.cases).includes(c)
       const toggle = t.button(here ? 'Retirer de l\'étagère' : 'Ajouter à l\'étagère', () => {
-        putOnShelf(t.cases, c, !here)
-        draw()
-        t.say(here ? `${c.title} n'est plus sur ton étagère. Tes parties sont gardées.` : `${c.title} est sur ton étagère.`)
-        list.querySelector<HTMLElement>(`[data-key="ranger-${c.id}"]`)?.focus()
+        const move = (): void => {
+          putOnShelf(t.cases, c, !here)
+          draw()
+          t.say(here ? `${c.title} n'est plus sur ton étagère. Tes parties sont gardées.` : `${c.title} est sur ton étagère.`)
+          list.querySelector<HTMLElement>(`[data-key="ranger-${c.id}"]`)?.focus()
+        }
+        if (here && readStars(`enquete:${c.id}`) === 0) farewell(c, move)
+        else move()
       }, { 'data-key': `ranger-${c.id}`, 'aria-label': `${here ? 'Retirer' : 'Ajouter'} : ${c.title}` })
       return h('div', { class: 'book' },
         h('button', { type: 'button', class: 'open', 'data-key': `catalogue-${c.id}`, click: () => t.openCase(c) },
@@ -92,6 +123,32 @@ export function library(t: Tools): { catalogue: () => void } {
         toggle)
     }
 
+    /** Avant de quitter l'étagère, une enquête sans note en demande une. On peut refuser. */
+    function farewell(c: Case, move: () => void): void {
+      const key = `enquete:${c.id}`
+      let note = 0
+      const leave = (): void => { t.close(); move() }
+      const valid = t.button(SERVICE === '' ? 'Valider ma note et retirer' : 'Envoyer ma note et retirer', async () => {
+        writeStars(key, note)
+        leave()
+        if (SERVICE === '') return
+        const ok = await send(key, note)
+        draw()
+        t.say(ok ? 'Note envoyée. Merci !' : 'La note n\'est pas partie. Tu pourras la renvoyer depuis la page de l\'enquête.')
+      }, { class: 'main' })
+      valid.disabled = true
+      t.dialog(`Retirer « ${c.title} » ?`, [
+        h('p', {}, 'Avant de la ranger, combien d\'étoiles lui donnes-tu ?'),
+        starRow(c.title, () => note, (n) => { note = n; valid.disabled = n === 0 }),
+      ], valid, t.button('Retirer sans noter', leave), t.button('Garder sur l\'étagère', t.close))
+    }
+
+    const latest = t.button('Voir les dernières étoiles', async () => {
+      count.textContent = 'Un instant…'
+      const ok = await refresh()
+      draw()
+      if (!ok) count.textContent = 'Les étoiles ne répondent pas. Voici les dernières connues.'
+    }, { 'data-key': 'dernieres' })
     draw()
     t.show(h('main', { class: 'page' },
       back('← Étagère', t.toShelf),
@@ -99,7 +156,7 @@ export function library(t: Tools): { catalogue: () => void } {
       h('p', {}, 'Choisis ce qui reste sur ton étagère. Retirer une enquête n\'efface ni ta partie ni tes solutions.'),
       h('label', { class: 'ask' }, 'Chercher', field),
       h('label', { class: 'pick' }, order, h('span', {}, 'Les mieux notées d\'abord')),
-      count, list,
+      SERVICE !== '' && latest, count, list,
       t.heading('h2', 'La prochaine enquête'),
       h('p', {}, 'Tire une idée au sort, écris la tienne, ou complète celle de quelqu\'un.'),
       t.button('Ouvrir la boîte à idées', () => { ideas(); t.enter() }, { 'data-key': 'idees' })))
@@ -122,6 +179,13 @@ export function library(t: Tools): { catalogue: () => void } {
     x.place !== '' && h('p', {}, x.place),
     missing(x).length > 0 && h('p', { class: 'small' }, `À compléter : ${missing(x).join(', ')}.`))
 
+  /** La moyenne se met à jour dès que la note est partie. */
+  function rated(key: string, title: string): HTMLElement {
+    let shown = score(key)
+    const box = h('div', {}, shown, vote(key, title, () => { const now = score(key); shown.replaceWith(now); shown = now }))
+    return box
+  }
+
   function ideas(): void {
     const mine = readIdeas()
     const received = h('textarea', { rows: '4' })
@@ -136,7 +200,7 @@ export function library(t: Tools): { catalogue: () => void } {
       mine.length > 0 && t.heading('h2', 'Tes idées'),
       ...mine.map((x) => h('div', { class: 'idea' }, summary(x), t.button('Ouvrir', () => { edit(x); t.enter() }, { 'data-key': `idee-${x.id}`, 'aria-label': `Ouvrir : ${nameOf(x)}` }))),
       SHARED.length > 0 && t.heading('h2', 'Les idées de la série'),
-      ...byScore(SHARED, VOTES, (x) => `idee:${x.id}`).map((x) => h('div', { class: 'idea' }, summary(x), score(`idee:${x.id}`), stars(`idee:${x.id}`, nameOf(x)),
+      ...byScore(SHARED, votes(), (x) => `idee:${x.id}`).map((x) => h('div', { class: 'idea' }, summary(x), rated(`idee:${x.id}`, nameOf(x)),
         t.button('Lire et compléter', () => create(x), { 'aria-label': `Lire et compléter : ${nameOf(x)}` }))),
       t.heading('h2', 'Une idée reçue'),
       h('label', { class: 'ask' }, 'Colle ici le texte qu\'on t\'a envoyé', received),
