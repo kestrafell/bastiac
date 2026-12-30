@@ -21,6 +21,31 @@ const scenarios = (base) => ({
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
+  async 'le Levant se gagne, et une erreur d\'heure le dit'(browser) {
+    const r = await rules('levant')
+    // Quelqu'un d'honnête : son témoin parle d'une heure plus tard.
+    const party = r.allParties(r.c)[11]
+    const honest = r.c.suspects.find((x) => x.id !== r.intrigueOf(r.c, party).culprit && !party.liars.includes(x.id)).id
+    const link = `${base}#partie=${r.partyCode(r.c, party)}`
+    const g = await open(browser, link, { id: 'levant' })
+    await g.press('Jouer la partie reçue')
+    await win(r, g, (d) => g.drag(...SWIPES[d]))
+    const h = await open(browser, link, { id: 'levant' })
+    await h.press('Jouer la partie reçue')
+    const pair = [`dit-${honest}`, `temoin-${honest}`]
+    for (let i = 0; i < 30; i++) {
+      const s = await h.state()
+      if (pair.includes(s.pile[0]) && s.board.some((x) => pair.includes(x))) break
+      await h.drag(...SWIPES[pair.includes(s.pile[0]) ? 'droite' : 'gauche'])
+    }
+    await h.drag(...SWIPES.haut)
+    await h.page.locator(`[data-key^="carte-"][data-key$="-${honest}"]`).click()
+    await h.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
+    await h.page.locator('dialog').getByText('Tu perds 3 points').waitFor()
+    assert.match(await h.page.locator('dialog').innerText(), /heure|moment/)
+    assert.deepEqual([g.errors, g.outside, h.errors, h.outside], [[], [], [], []])
+  },
+
   async 'l\'écluse se joue aussi, et chaque enquête garde sa partie'(browser) {
     const r = await rules('ecluse')
     const g = await open(browser, base, { id: 'ecluse' })
