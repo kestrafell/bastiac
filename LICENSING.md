@@ -2,6 +2,10 @@
 
 Tout ce que contient ce dépôt est publié sous la licence publique générale GNU, version 3 ou toute version ultérieure (`GPL-3.0-or-later`) : le moteur, les outils, les enquêtes, les textes, les images et les sons. Le texte complet est dans `LICENSE`.
 
+Seule exception : les polices Gloock et Atkinson Hyperlegible, dans `engine/ui/fonts/`, restent sous licence SIL Open Font License 1.1. Leurs licences sont dans le même dossier.
+
+La couverture du manoir et les portraits sont tracés par le code de `maquettes/`, écrit avec l'aide de Claude.
+
 Une image faite avec une IA est acceptée. Elle entre dans le dépôt sous la même licence, et son auteur dit quel outil l'a faite. Là où la loi ne reconnaît aucun droit d'auteur sur une telle image, chacun peut de toute façon s'en servir.
 
 ## Permission supplémentaire

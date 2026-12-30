@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Dessine chaque esquisse en image : node maquettes/render.cjs
+// Dessine chaque esquisse en image, et celles du jeu à leur place : node maquettes/render.cjs
 const { mkdirSync, readFileSync, writeFileSync } = require('node:fs')
+const { dirname } = require('node:path')
 const { chromium } = require('playwright')
+
+/** Les images du jeu : une couverture entière, et des visages cadrés tous pareil. */
+const GAME = { 'loin-manoir': 'cases/manoir/images/couverture', bastiac: 'engine/ui/images/bastiac' }
+for (const id of ['solange', 'victor', 'irene', 'basile', 'nadia']) GAME[id] = `cases/manoir/images/${id}`
+const FACE = { x: 100, y: 112, width: 400, height: 400 }
+
 ;(async () => {
   const { DRAWINGS } = await import('./drawings.mjs')
-  const font = readFileSync(`${__dirname}/fonts/gloock-latin-400-normal.woff2`, 'base64')
+  const font = readFileSync(`${__dirname}/../engine/ui/fonts/gloock-latin-400-normal.woff2`, 'base64')
   mkdirSync(`${__dirname}/images`, { recursive: true })
   const browser = await chromium.launch()
   await Promise.all(Object.entries(DRAWINGS).map(async ([name, draw]) => {
@@ -14,16 +21,25 @@ const { chromium } = require('playwright')
       <filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="t"/><feColorMatrix in="t" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -.42" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>
       <rect width="600" height="800" fill="#f4f0e7"/><g filter="url(#g)" fill="none" stroke-linecap="round" stroke-linejoin="round">${draw()}</g></svg>`)
     await page.evaluate(() => document.fonts.ready)
-    const png = (await page.screenshot()).toString('base64')
-    const webp = await page.evaluate(async (data) => {
-      const image = new Image()
-      image.src = `data:image/png;base64,${data}`
-      await image.decode()
-      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
-      canvas.getContext('2d').drawImage(image, 0, 0)
-      return canvas.toDataURL('image/webp', .68).split(',')[1]
-    }, png)
-    writeFileSync(`${__dirname}/images/${name}.webp`, webp, 'base64')
+    const webp = async (clip, size) => {
+      const png = (await page.screenshot({ clip })).toString('base64')
+      return page.evaluate(async ([data, width]) => {
+        const image = new Image()
+        image.src = `data:image/png;base64,${data}`
+        await image.decode()
+        const canvas = Object.assign(document.createElement('canvas'), { width, height: image.height * width / image.width })
+        const context = canvas.getContext('2d')
+        context.imageSmoothingQuality = 'high'
+        context.drawImage(image, 0, 0, canvas.width, canvas.height)
+        return canvas.toDataURL('image/webp', .68).split(',')[1]
+      }, [png, size])
+    }
+    writeFileSync(`${__dirname}/images/${name}.webp`, await webp(undefined, 900), 'base64')
+    if (GAME[name]) {
+      const path = `${__dirname}/../${GAME[name]}.webp`
+      mkdirSync(dirname(path), { recursive: true })
+      writeFileSync(path, await (name.startsWith('loin') ? webp(undefined, 900) : webp(FACE, 240)), 'base64')
+    }
   }))
   await browser.close()
 })()

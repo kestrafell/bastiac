@@ -12,8 +12,8 @@ async function rules() {
   return { c: manoir, ...party, clash }
 }
 
-/** Ouvre une page de téléphone. `outside` recueille les requêtes hors du jeu, `errors` les erreurs. */
-async function open(browser, base, options = {}) {
+/** Ouvre une page de téléphone, jusqu'à l'enquête si `shelf` est faux. `outside` recueille les requêtes hors du jeu, `errors` les erreurs. */
+async function open(browser, base, { shelf = false, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, ...options })
   const page = await context.newPage()
   const errors = []
@@ -22,6 +22,7 @@ async function open(browser, base, options = {}) {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('request', (r) => { if (!r.url().startsWith(base.split('#')[0].replace(/[^/]*$/, '')) && !r.url().startsWith('data:')) outside.push(r.url()) })
   await page.goto(base)
+  if (!shelf && !base.includes('#')) await page.locator('[data-key="enquete-manoir"]').click()
   const cdp = await context.newCDPSession(page)
   const drag = async (dx, dy, steps = 6) => {
     const box = await page.locator('article.card').boundingBox()

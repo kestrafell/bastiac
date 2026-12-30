@@ -1,7 +1,7 @@
 # Maquette de la bibliothèque
 
-Esquisses au crayon et étagère, pour choisir une direction. Rien ici n'est branché au jeu. Les enquêtes « Le dernier ferry » et « La loge 12 », les noms et les liens sont inventés.
+Dessins au crayon et essai d'étagère. Le jeu reprend la couverture du manoir et les portraits. Les enquêtes « Le dernier ferry » et « La loge 12 », les noms et les liens sont inventés.
 
-- `drawings.mjs` : les dessins, tracés par du code avec l'aide de Claude. `render.cjs` en fait des images.
+- `drawings.mjs` : les dessins, tracés par du code avec l'aide de Claude. `render.cjs` en fait des images, y compris celles du jeu.
 - `build.mjs` range tout dans `bibliotheque.html`.
-- `fonts/` : Gloock et Atkinson Hyperlegible, sous licence SIL OFL 1.1.
+- Les polices sont dans `engine/ui/fonts/`.

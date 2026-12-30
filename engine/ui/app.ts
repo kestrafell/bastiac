@@ -10,10 +10,14 @@ import type { ClashType, Party, ShownCard } from '../rules/types'
 import { AXES, judge, truthOf, type Answer } from '../rules/verdict'
 import { HELLO, OVER_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
 import { h } from './dom'
-import { forget, load, save } from './save'
+import bastiacFace from './images/bastiac.webp'
+import { addSolved, forget, load, save, solved } from './save'
 import { followSwipe, type Direction } from './swipe'
 
 const c = manoir
+/** Une enquête range ses images par nom : « couverture », puis l'identifiant de chaque suspect. */
+const IMAGES = import.meta.glob<string>('../../cases/manoir/images/*.webp', { eager: true, import: 'default' })
+const image = (name: string): string => IMAGES[`../../cases/${c.id}/images/${name}.webp`]
 const app = document.getElementById('app')!
 const live = document.getElementById('live')!
 
@@ -46,34 +50,78 @@ function show(...children: (Node | false | undefined)[]): void {
   else if (key) app.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true })
 }
 
+// Le nom est toujours écrit à côté : un lecteur d'écran n'a pas besoin de l'entendre deux fois.
+const face = (src: string): HTMLElement => h('span', { class: 'face' }, h('img', { src, alt: '', draggable: 'false' }))
+const bastiac = (...text: string[]): HTMLElement =>
+  h('div', { class: 'bastiac' }, face(bastiacFace), h('div', {}, h('p', { class: 'small' }, 'Bastiac'), ...text.map((x) => h('p', {}, x))))
+
 const heading = (tag: 'h1' | 'h2', text: string): HTMLElement => h(tag, { tabindex: '-1' }, text)
 
-// ---------- Accueil ----------
+// ---------- Étagère et enquête ----------
 
+const sentCode = (): string | undefined => /^#partie=(.*)$/.exec(location.hash)?.[1]
+
+/** Un lien de partie mène droit à son enquête. */
 function home(): void {
+  if (sentCode() === undefined) shelf()
+  else casePage()
+}
+
+function shelf(): void {
   document.querySelector('dialog')?.remove()
   picking = undefined
-  const code = /^#partie=(.*)$/.exec(location.hash)?.[1]
+  const count = solved(c).length
+  const total = c.intrigues.length
+  show(h('main', { class: 'page' },
+    heading('h1', 'Bastiac'),
+    h('p', { class: 'small' }, 'Choisis une enquête.'),
+    h('button', { type: 'button', class: 'cover', 'data-key': `enquete-${c.id}`, click: () => { casePage(); enter() } },
+      h('img', { src: image('couverture'), alt: c.title, width: '900', height: '1200', draggable: 'false' }),
+      h('span', { class: 'under' },
+        h('span', {}, `${count || 'Aucune'} affaire${count > 1 ? 's' : ''} résolue${count > 1 ? 's' : ''} sur ${total}`),
+        h('span', { class: 'marks', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => h('i', { class: i < count ? 'on' : '' })))),
+      load(c) && h('span', { class: 'tag' }, 'Partie en cours'))))
+}
+
+/** Sur un nouvel écran, la lecture reprend au titre. */
+function enter(): void {
+  app.querySelector<HTMLElement>('h1, h2')?.focus()
+  scrollTo(0, 0)
+}
+
+function toShelf(): void {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  shelf()
+  enter()
+}
+
+function casePage(): void {
+  document.querySelector('dialog')?.remove()
+  picking = undefined
+  const code = sentCode()
   const sent = code === undefined ? undefined : parseCode(c, code)
   const saved = load(c)
   show(
     h('main', { class: 'page' },
-      h('p', { class: 'small' }, 'Bastiac. Prototype gris'),
-      heading('h1', c.title),
+      h('div', { class: 'top' }, button('← Étagère', toShelf, { class: 'plain' })),
+      h('div', { class: 'head' },
+        h('img', { src: image('couverture'), alt: '', width: '900', height: '1200' }),
+        h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, `${c.suspects.length} suspects, ${c.intrigues.length} intrigues. Prototype.`))),
       code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une partie neuve.'),
       h('p', {}, c.intro),
-      h('p', { class: 'bastiac' }, `Bastiac : ${HELLO}`),
+      bastiac(HELLO),
+      h('div', { class: 'stack' },
+        sent && button('Jouer la partie reçue', () => begin(sent), { class: 'main' }),
+        saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
+        button(saved || sent ? 'Commencer une partie neuve' : 'Commencer', () => begin(drawParty(c, Math.random)), { class: saved || sent ? '' : 'main' })),
+      heading('h2', 'Les gestes'),
       h('p', { class: 'rule' }, 'Ce que quelqu\'un dit ou écrit peut être faux. Ce que tu constates est toujours vrai.'),
       h('ul', {},
         h('li', {}, h('b', {}, '→ Droite'), ` : épingler au tableau. Il y a ${PLACES} places.`),
         h('li', {}, h('b', {}, '← Gauche'), ' : archiver. Tu peux relire, mais reprendre une carte coûte 1 point.'),
         h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte passe sous la pile, ${LATER} fois par partie.`),
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter à une carte épinglée. Si rien ne se contredit, tu perds 3 points.')),
-      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, il faut accuser. Trois personnes mentent, une seule a tué. À la fin, dis qui, comment et pourquoi.`),
-      h('div', { class: 'stack' },
-        sent && button('Jouer la partie reçue', () => begin(sent), { class: 'main' }),
-        saved && button('Reprendre ma partie', () => { s = saved; note = ''; play() }, { class: 'main' }),
-        button(saved || sent ? 'Commencer une partie neuve' : 'Commencer', () => begin(drawParty(c, Math.random)), { class: saved || sent ? '' : 'main' }))))
+      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, il faut accuser. Trois personnes mentent, une seule a tué. À la fin, dis qui, comment et pourquoi.`)))
 }
 
 function begin(p: Party): void {
@@ -100,9 +148,12 @@ function play(): void {
   const choosing = picking !== undefined
   const left = s.pile.length + s.second.length
   const view = x && h('article', { class: `card ${x.kind}`, 'data-card': x.id },
-    h('p', { class: 'kind' }, KINDS[x.kind]),
-    heading('h2', x.title),
-    x.speaker !== undefined && h('p', { class: 'speaker' }, speakerOf(x)!),
+    h('div', { class: 'who' },
+      x.kind === 'dit' && x.speaker !== undefined && face(image(x.speaker)),
+      h('div', {},
+        h('p', { class: 'kind' }, KINDS[x.kind]),
+        heading('h2', x.title),
+        x.speaker !== undefined && h('p', { class: 'speaker' }, speakerOf(x)!))),
     h('p', {}, x.text),
     x.detail !== undefined && h('p', { class: 'detail' }, x.detail))
   if (view && !choosing && !s.over) followSwipe(view, (d) => act(d))
@@ -114,7 +165,7 @@ function play(): void {
         `${'■'.repeat(s.credibility)}${'□'.repeat(CREDIBILITY - s.credibility)}`)),
     h('main', { class: 'play' },
       s.over
-        ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), h('p', { class: 'bastiac' }, `Bastiac : ${OVER_LINE}`), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
+        ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
         : view ?? h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Tu peux encore confronter des cartes du tableau, ou en reprendre aux archives. Sinon, accuse.')),
       h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
       choosing
@@ -246,7 +297,7 @@ function settle(a: string, b: string): void {
   } else if (o.result === 'faux') {
     const wrong = s.tried.length - s.found.length
     dialog('Rien ne se contredit', [
-      h('p', { class: 'bastiac' }, `Bastiac : ${s.over ? OVER_LINE : WRONG_LINES[(wrong - 1) % WRONG_LINES.length]}`),
+      bastiac(s.over ? OVER_LINE : WRONG_LINES[(wrong - 1) % WRONG_LINES.length]),
       h('p', {}, `Tu perds ${cost} point${cost > 1 ? 's' : ''} de crédibilité. Il t'en reste ${s.credibility}.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'personne') {
@@ -300,7 +351,7 @@ function accuse(): void {
     end(answer)
   } },
   ...AXES.map((axis) => h('fieldset', {}, h('legend', {}, QUESTIONS[axis]),
-    ...LISTS[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), ' ', name)))),
+    ...LISTS[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)), h('span', {}, name))))),
   h('button', { type: 'submit', class: 'main' }, 'J\'accuse'))
   dialog('Ton accusation', [form], button('Pas encore', close))
 }
@@ -312,10 +363,11 @@ function end(answer: Answer): void {
   const nameOf = (axis: typeof AXES[number], id: string): string => LISTS[axis].find((x) => x.id === id)!.name
   const link = `${location.href.split('#')[0]}#partie=${s.code}`
   forget()
+  if (AXES.every((axis) => answer[axis] === truth[axis])) addSolved(c, party.intrigue)
   say(VERDICT_TITLES[verdict])
   show(h('main', { class: 'page' },
     heading('h1', VERDICT_TITLES[verdict]),
-    h('p', { class: 'bastiac' }, `Bastiac : ${VERDICT_LINES[verdict]}`),
+    bastiac(VERDICT_LINES[verdict]),
     h('table', {},
       h('tr', {}, h('td', {}), h('th', { scope: 'col' }, 'Ta réponse'), h('th', { scope: 'col' }, 'La vérité'), h('th', { scope: 'col' }, 'Preuve')),
       ...AXES.map((axis) => h('tr', {}, h('th', { scope: 'row' }, QUESTIONS[axis]),
@@ -331,6 +383,7 @@ function end(answer: Answer): void {
     h('p', {}, `Crédibilité restante : ${s.credibility} sur ${CREDIBILITY}.`),
     h('div', { class: 'stack' },
       button('Nouvelle partie', () => begin(drawParty(c, Math.random)), { class: 'main' }),
+      button('Étagère', toShelf),
       // Le chemin d'un fichier ouvert sur un téléphone ne dirait rien à quelqu'un d'autre.
       location.protocol.startsWith('http') && copyButton('Copier le lien de cette partie', () => link)),
     feedback(VERDICT_TITLES[verdict])))

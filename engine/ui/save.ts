@@ -4,6 +4,7 @@ import { cardsOf, CREDIBILITY, LATER, type Session } from '../rules/session'
 import type { Case } from '../rules/types'
 
 const KEY = 'bastiac.partie'
+const SOLVED = 'bastiac.resolues'
 
 export function save(s: Session): void {
   try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* Navigation privée : on joue sans sauvegarde. */ }
@@ -11,6 +12,25 @@ export function save(s: Session): void {
 
 export function forget(): void {
   try { localStorage.removeItem(KEY) } catch { /* Rien à oublier. */ }
+}
+
+/** Les intrigues résolues d'une enquête. Ce qui n'existe pas ou plus ne compte pas. */
+export function solved(c: Case): string[] {
+  const all = readSolved()[c.id]
+  return Array.isArray(all) ? c.intrigues.map((i) => i.id).filter((id) => all.includes(id)) : []
+}
+
+export function addSolved(c: Case, intrigue: string): void {
+  try { localStorage.setItem(SOLVED, JSON.stringify({ ...readSolved(), [c.id]: [...new Set([...solved(c), intrigue])] })) } catch { /* Navigation privée. */ }
+}
+
+function readSolved(): Record<string, unknown> {
+  try {
+    const all: unknown = JSON.parse(localStorage.getItem(SOLVED) ?? '{}')
+    return all && typeof all === 'object' ? all as Record<string, unknown> : {}
+  } catch {
+    return {}
+  }
 }
 
 /** Une sauvegarde abîmée, ou d'une autre version, ne vaut rien. */

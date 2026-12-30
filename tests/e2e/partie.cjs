@@ -11,7 +11,12 @@ const scenarios = (base) => ({
     await g.press('Commencer')
     await win(r, g, (d) => g.drag(...SWIPES[d]))
     assert.equal(await g.state(), null)
-    await g.press('Nouvelle partie')
+    await g.press('Étagère')
+    await g.page.getByText('1 affaire résolue sur 6').waitFor()
+    // Les images viennent du jeu lui-même, et s'affichent.
+    assert.ok(await g.page.locator('[data-key="enquete-manoir"] img').evaluate((x) => x.decode().then(() => x.naturalWidth > 0)))
+    await g.page.locator('[data-key="enquete-manoir"]').click()
+    await g.press('Commencer')
     assert.equal((await g.state()).credibility, 9)
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
@@ -65,13 +70,37 @@ const scenarios = (base) => ({
     await g.drag(...SWIPES.gauche)
     const before = await g.state()
     await g.page.reload()
-    await g.page.getByRole('button', { name: 'Reprendre ma partie' }).click({ timeout: 3000 })
+    await g.page.getByText('Partie en cours').waitFor({ timeout: 3000 })
+    await g.page.locator('[data-key="enquete-manoir"]').click()
+    await g.press('Reprendre ma partie')
     assert.deepEqual(await g.state(), before)
     assert.equal(await g.page.locator('article.card').getAttribute('data-card'), before.pile[0])
     await g.page.evaluate(() => localStorage.setItem('bastiac.partie', '{'))
     await g.page.reload()
+    await g.page.locator('[data-key="enquete-manoir"]').click()
     assert.equal(await g.page.getByRole('button', { name: 'Reprendre ma partie' }).count(), 0)
     await g.press('Commencer')
+    assert.deepEqual(g.errors, [])
+  },
+
+  async 'un portrait accompagne ce que quelqu\'un dit, jamais un constat'(browser, r) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    for (const id of (await g.state()).pile) {
+      const { kind, speaker } = r.c.cards.find((x) => x.id === id)
+      assert.deepEqual([id, await g.page.locator('article.card .face img').count()], [id, kind === 'dit' && speaker ? 1 : 0])
+      await g.drag(...SWIPES.gauche)
+    }
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
+  async 'une mémoire abîmée n\'empêche pas d\'ouvrir l\'étagère'(browser) {
+    const g = await open(browser, base, { shelf: true })
+    for (const bad of ['{', 'null', '{"manoir":3}', '{"manoir":["inconnu","inconnu"]}']) {
+      await g.page.evaluate((x) => localStorage.setItem('bastiac.resolues', x), bad)
+      await g.page.evaluate(() => dispatchEvent(new HashChangeEvent('hashchange')))
+      await g.page.getByText('Aucune affaire résolue sur 6').waitFor()
+    }
     assert.deepEqual(g.errors, [])
   },
 

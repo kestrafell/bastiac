@@ -2,7 +2,7 @@
 
 Un jeu d'enquête pour téléphone, libre, gratuit, sans publicité et jouable sans connexion. Tu tries des cartes, tu opposes celles qui se contredisent, puis tu dis qui, comment et pourquoi.
 
-Ceci est un **prototype gris**. Il sert à savoir si les gestes et les déductions donnent envie de refaire une partie. Une seule enquête, « Le manoir », avec des textes provisoires et aucun dessin.
+Ceci est un **prototype**. Il sert à savoir si les gestes et les déductions donnent envie de refaire une partie. Une seule enquête, « Le manoir », avec des textes provisoires et des dessins au crayon.
 
 **Attention : `cases/` contient les solutions.** Joue avant de l'ouvrir.
 
@@ -34,7 +34,8 @@ Les tests dans le navigateur demandent Playwright, installé à part : `npm inst
 
 - `engine/rules` : les règles, sans écran.
 - `engine/ui` : l'écran.
-- `cases` : les enquêtes, et donc les solutions.
+- `cases` : les enquêtes, et donc les solutions. `images/` contient une couverture et un portrait par suspect.
+- `maquettes` : les dessins, tracés par du code. `node maquettes/render.cjs` refait les images du jeu.
 - `tools/case-linter` : le contrôle de la logique d'une enquête.
 - `docs/superpowers` : la conception et le plan.
 

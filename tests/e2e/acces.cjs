@@ -25,7 +25,9 @@ async function check(page, where) {
 
 main({
   async 'une partie complète au clavier'(browser, r) {
-    const g = await open(browser, base, { hasTouch: false, isMobile: false })
+    const g = await open(browser, base, { hasTouch: false, isMobile: false, shelf: true })
+    await g.page.locator('[data-key="enquete-manoir"]').press('Enter')
+    assert.equal(await g.page.evaluate(() => document.activeElement.textContent), 'Le manoir')
     await g.page.getByRole('button', { name: 'Commencer' }).focus()
     await g.page.keyboard.press('Enter')
     // Les boutons aussi se pressent au clavier.
@@ -70,11 +72,13 @@ main({
   },
 
   ...Object.fromEntries(['100%', '200%'].map((size) => [`rien ne déborde, texte à ${size}`, async (browser) => {
-    const g = await open(browser, base)
+    const g = await open(browser, base, { shelf: true })
     const { page } = g
     const zoom = () => page.addStyleTag({ content: `html { font-size: ${size} }` })
     await zoom()
-    await check(page, 'accueil')
+    await check(page, 'étagère')
+    await page.locator('[data-key="enquete-manoir"]').click()
+    await check(page, 'enquête')
     await g.press('Commencer')
     for (let i = 0; i < 30; i++) {
       const s = await g.state()
