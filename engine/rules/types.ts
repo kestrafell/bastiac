@@ -2,8 +2,8 @@
 /** L'allure d'une enquête : papier, trait, texte discret, bords, cartes, couleur forte. */
 export interface Look {
   paper: string; lead: string; soft: string; edge: string; white: string; accent: string
-  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé ; « ecole », un cahier et un tableau noir. */
-  style?: 'roman' | 'affiche' | 'papier' | 'ecole'
+  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé ; « ecole », un cahier et un tableau noir ; « plaquette », un recueil de poésie. */
+  style?: 'roman' | 'affiche' | 'papier' | 'ecole' | 'plaquette'
 }
 
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
@@ -29,8 +29,8 @@ export interface Card {
   speaker?: string
   /** Un témoignage : quelqu'un le dit, mais c'est toujours vrai. L'écran le montre comme un constat. */
   sure?: true
-  /** Un aveu n'arrive que si une confrontation l'ouvre. */
-  pile: 1 | 2 | 'aveu'
+  /** Un aveu n'arrive que si une confrontation l'ouvre. Un vers du poème est là toute la partie. */
+  pile: 1 | 2 | 'aveu' | 'poeme'
   /** Une carte sans laquelle les autres ne se comprennent pas : elle arrive en tête. */
   first?: boolean
   versions: CardVersion[]
@@ -64,8 +64,8 @@ export interface Mini {
   minutes: number
   /** Comment on appelle ces gens : « voisins », « suspects ». */
   people: string
-  /** Annoncée comme plus difficile. */
-  hard?: true
+  /** Ce qu'on annonce : « plus difficile », « difficile ». Sans valeur : elle apprend à jouer. */
+  level?: string
   /** Les questions de la fin, si elles ne sont pas « Qui ? », « Comment ? », « Pourquoi ? ». */
   questions?: Partial<Record<Axis, string>>
   /** Ce que dit Bastiac au début. */

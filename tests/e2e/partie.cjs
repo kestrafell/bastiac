@@ -374,6 +374,42 @@ const scenarios = (base) => ({
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
+  async 'le poème reste sous les yeux, et un vers se touche'(browser) {
+    const g = await open(browser, base, { id: 'sept', shelf: true, empty: true })
+    await g.press('Une petite affaire difficile')
+    await g.press('Commencer')
+    const pairs = [['dit-leonce', 'v4'], ['critique', 'v5'], ['temoin-jeanne', 'dit-mathilde'], ['cave', 'dit-anselme'], ['epreuve', 'aveu-leonce'], ['registre', 'aveu-anselme'], ['page', 'dit-jeanne']]
+    for (let turn = 0; turn < 40; turn++) {
+      const s = await g.state()
+      const [top] = s.pile
+      if (top === undefined) break
+      assert.equal(await g.page.locator('.poem p').count(), 7)
+      const pair = pairs.find(([a, b]) => a === top && !s.found.includes([a, b].sort().join('|')) && (b.startsWith('v') || s.board.includes(b)))
+      if (!pair) { await g.drag(...(top === 'aveu-mathilde' || pairs.some((x) => x[1] === top) ? SWIPES.droite : SWIPES.gauche)); continue }
+      await g.drag(...SWIPES.haut)
+      await g.page.locator(`[data-key="carte-${pair[1]}"]`).click()
+      await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
+      await g.page.getByRole('heading', { name: 'Contradiction trouvée' }).waitFor()
+      await g.press('Continuer')
+    }
+    // La partie survit à un rechargement.
+    await g.page.reload()
+    await g.press('Une petite affaire difficile')
+    await g.press('Reprendre ma partie')
+    // Une carte du tableau, puis un vers.
+    await g.page.locator('[data-key="carte-aveu-mathilde"]').click()
+    await g.press('Confronter à un vers')
+    await g.page.locator('[data-key="carte-v4"]').click()
+    await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
+    await g.press('Continuer')
+    assert.equal((await g.state()).credibility, 9)
+    await g.press('Accuser')
+    for (const [axis, id] of [['qui', 'mathilde'], ['comment', 'absent'], ['pourquoi', 'lire']]) await g.page.locator(`dialog input[name="${axis}"][value="${id}"]`).check()
+    await g.press('J\'accuse')
+    await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
   async 'au premier lancement, l\'étagère est vide et mène au catalogue'(browser) {
     const g = await open(browser, base, { shelf: true, empty: true })
     await g.page.getByText('Ton étagère est vide').waitFor()
@@ -504,7 +540,7 @@ const scenarios = (base) => ({
       const meta = document.querySelector('meta[name="votes"]')
       if (meta) { meta.content = 'https://votes.test/'; me.disconnect() }
     }).observe(document, { childList: true, subtree: true }))
-    await g.page.goto(base)
+    await g.prepare(base)
     await g.page.getByText('Seules les étoiles et les idées que tu envoies sont partagées').waitFor()
     await g.page.locator('[data-key="enquete-manoir"]').click()
     await g.press('5 étoiles sur 5')

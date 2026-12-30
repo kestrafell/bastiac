@@ -17,7 +17,7 @@ export const faute: Case = {
   id: 'faute', version: 2, title: 'La faute', liars: 2,
   summary: 'Une école de campagne, un matin d\'examen, juin 1962',
   mini: {
-    minutes: 8, people: 'suspects', hard: true,
+    minutes: 8, people: 'suspects', level: 'plus difficile',
     hello: '« Je venais voir ma nièce passer son certificat. Et voilà que je travaille. »',
     role: 'Tu secondes Judith Bastiac. L\'inspecteur arrive dans une heure. Elle interroge, elle fouille, et tu tries ce qui en sort.',
     rule: 'Cette fois, on ne te dit pas combien mentent. Quelqu\'un peut aussi se tromper de bonne foi. Et deux cartes peuvent avoir l\'air de s\'opposer sans se contredire. Trouve qui a ouvert l\'enveloppe, pourquoi, et qui a écrit le billet.',

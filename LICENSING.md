@@ -2,7 +2,7 @@
 
 Tout ce que contient ce dépôt est publié sous la licence publique générale GNU, version 3 ou toute version ultérieure (`GPL-3.0-or-later`) : le moteur, les outils, les enquêtes, les textes, les images et les sons. Le texte complet est dans `LICENSE`.
 
-Seule exception : les polices Gloock, Atkinson Hyperlegible, Playfair Display, Libre Baskerville, Limelight, Jost, Caprasimo et Playwrite France, dans `engine/ui/fonts/` et `maquettes/fonts/`, restent sous licence SIL Open Font License 1.1. Leurs licences sont dans le même dossier.
+Seule exception : les polices Gloock, Atkinson Hyperlegible, Playfair Display, Libre Baskerville, Limelight, Jost, Caprasimo, Playwrite France et EB Garamond, dans `engine/ui/fonts/` et `maquettes/fonts/`, restent sous licence SIL Open Font License 1.1. Leurs licences sont dans le même dossier.
 
 La couverture du manoir et les portraits sont tracés par le code de `maquettes/`, écrit avec l'aide de Claude.
 

@@ -164,10 +164,12 @@ export function finished(c: Case, s: Session, card: string): boolean {
     s.found.includes(pairKey(a, b)) || dropped(c, s, a === card ? b : a)))
 }
 
-const inHand = (s: Session, card: string): boolean => s.pile[0] === card || s.board.includes(card)
+/** Les vers du poème, s'il y en a un. Ils ne quittent jamais la page. */
+export const poem = (c: Case): string[] => c.cards.filter(({ pile }) => pile === 'poeme').map(({ id }) => id)
+const inHand = (c: Case, s: Session, card: string): boolean => s.pile[0] === card || s.board.includes(card) || poem(c).includes(card)
 
 export function confront(c: Case, s: Session, a: string, b: string): Outcome {
-  const allowed = a !== b && inHand(s, a) && inHand(s, b)
+  const allowed = a !== b && inHand(c, s, a) && inHand(c, s, b)
   if (s.over || !allowed) return refuse(s)
   const key = pairKey(a, b)
   if (s.tried.includes(key)) return refuse(s, 'deja')
@@ -181,7 +183,7 @@ export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   const opens = contradictionOf(c, a, b)?.opens
   let state: Session = { ...s, tried, found: [...s.found, key] }
   // Une carte qui a tout dit se range seule, sans rien coûter.
-  for (const card of new Set([a, b, ...s.board].filter((x) => finished(c, state, x)))) {
+  for (const card of new Set([a, b, ...s.board].filter((x) => !poem(c).includes(x) && finished(c, state, x)))) {
     state = { ...state, board: without(state.board, card), archive: [...state.archive, card] }
     if (state.pile[0] === card) state = next(state)
   }

@@ -31,6 +31,8 @@ const fontFace = (name, file, more = '') => `@font-face{font-family:${name};${mo
   const { ROMAN } = await import('./roman.mjs')
   const { AFFICHE } = await import('./affiche.mjs')
   const { PAPIER } = await import('./papier.mjs')
+  const { PLUME } = await import('./plume.mjs')
+  const plumeFonts = fontFace('Titre', '../engine/ui/fonts/eb-garamond-latin-400-italic.woff2', 'font-style:italic;') + fontFace('Texte', '../engine/ui/fonts/eb-garamond-latin-500-normal.woff2')
   const { CRAIE } = await import('./craie.mjs')
   const craieFonts = fontFace('Titre', '../engine/ui/fonts/playwrite-fr-moderne-latin-400-normal.woff2') + fontFace('Texte', '../engine/ui/fonts/atkinson-hyperlegible-latin-700-normal.woff2')
   const papierFonts = fontFace('Titre', '../engine/ui/fonts/caprasimo-latin-400-normal.woff2') + fontFace('Texte', '../engine/ui/fonts/atkinson-hyperlegible-latin-700-normal.woff2')
@@ -51,7 +53,7 @@ const fontFace = (name, file, more = '') => `@font-face{font-family:${name};${mo
       writeFileSync(`${folder}/${name}.webp`, await webp(page, undefined, out, .8), 'base64')
     })
   }
-  const painted = [...paint('cases/ecluse', romanFonts, ROMAN), ...paint('cases/levant', afficheFonts, AFFICHE), ...paint('minis/galette', papierFonts, PAPIER), ...paint('minis/faute', craieFonts, CRAIE)]
+  const painted = [...paint('cases/ecluse', romanFonts, ROMAN), ...paint('cases/levant', afficheFonts, AFFICHE), ...paint('minis/galette', papierFonts, PAPIER), ...paint('minis/faute', craieFonts, CRAIE), ...paint('minis/sept', plumeFonts, PLUME)]
   await Promise.all(Object.entries(DRAWINGS).map(async ([name, draw]) => {
     const page = await browser.newPage({ viewport: { width: 600, height: 800 }, deviceScaleFactor: 1.5 })
     // Le grain du papier mange un peu le trait, comme sous une vraie mine.

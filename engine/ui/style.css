@@ -10,6 +10,9 @@
 @font-face { font-family: Jost; font-weight: 600 700; src: url(./fonts/jost-latin-600-normal.woff2); }
 @font-face { font-family: Caprasimo; src: url(./fonts/caprasimo-latin-400-normal.woff2); }
 @font-face { font-family: Playwrite; src: url(./fonts/playwrite-fr-moderne-latin-400-normal.woff2); }
+@font-face { font-family: Garamond7; src: url(./fonts/eb-garamond-latin-400-normal.woff2); }
+@font-face { font-family: Garamond7; font-weight: 500; src: url(./fonts/eb-garamond-latin-500-normal.woff2); }
+@font-face { font-family: Garamond7; font-style: italic; src: url(./fonts/eb-garamond-latin-400-italic.woff2); }
 /* Une mine de plomb sur du papier : les mêmes teintes que les dessins. */
 :root { --paper: #f4f0e7; --lead: #37363a; --soft: #5a5756; --edge: #837d72; --white: #fbf9f4; --accent: #37363a; }
 * { box-sizing: border-box; }
@@ -130,6 +133,20 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .moves.one { grid-template-columns: 1fr; }
 .moves button { padding: .3rem .1rem; font-size: .8rem; overflow-wrap: anywhere; }
 .moves b { display: block; font-size: 1.1rem; line-height: 1; }
+/* Le poème reste entre la carte et le tableau. */
+.poem { padding: .25rem .5rem; background: var(--white); border-block: 1px solid var(--edge); font-size: .95rem; line-height: 1.22; }
+/* Un vers trop long se replie en retrait : le bord du poème reste net. */
+.poem p, .poem button { padding-left: 1.4em; text-indent: -1.4em; text-align: left; }
+.poem.choosing { display: grid; gap: .25rem; padding: 0; border: 0; background: none; }
+.poem button { width: 100%; font-size: 1rem; line-height: 1.15; padding-left: 2em; }
+/* Le temps du choix, le poème prend la place de la carte. */
+.with-poem.picking .card { display: none; }
+.with-poem.picking { justify-content: space-between; }
+.with-poem.picking + footer { display: none; }
+.with-poem { gap: .3rem; }
+.with-poem .card { min-height: 0; padding: .55rem .7rem; }
+.with-poem .slot { min-height: 2.75rem; }
+.mini.vers { border-left: 6px solid var(--accent); }
 /* Le tableau. Sans autre style : une page de carnet, où les cartes tiennent par un bout d'adhésif. */
 .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem .35rem; margin: 0 -.75rem; padding: .5rem .75rem .45rem; background: linear-gradient(90deg, #0000 .42rem, #b5524a66 .42rem .5rem, #0000 .5rem), repeating-linear-gradient(#0000 0 .82rem, #5b7a9a40 .82rem .88rem) var(--white); box-shadow: 0 0 0 1px var(--edge); }
 .slot { position: relative; min-height: 3.2rem; padding: .35rem .25rem .2rem .3rem; display: block; font-size: .75rem; line-height: 1.15; text-align: left; overflow-wrap: anywhere; border-radius: .1rem; }
@@ -252,3 +269,23 @@ th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertic
 [data-style=ecole] button.slot::before { top: -.3rem; left: calc(50% - .35rem); width: .7rem; height: .7rem; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 2px #0008; }
 [data-style=ecole] span.slot { border: 1px dashed #ffffff99; color: #ffffffcc; }
 [data-style=ecole] .colophon::before { background: var(--accent); }
+
+/* « plaquette » : un recueil sur beau papier. Du blanc, du noir, un seul bleu, et presque pas de traits. */
+[data-style=plaquette] :is(h1, h2, .poem) { font-family: Garamond7, Georgia, serif; }
+[data-style=plaquette] h1 { font-size: 1.95rem; font-style: italic; line-height: 1.05; }
+[data-style=plaquette] h2 { font-size: 1.25rem; font-weight: 500; }
+[data-style=plaquette] .page > h2 { text-align: center; margin-top: .8rem; color: var(--accent); }
+[data-style=plaquette] :is(button, .card, .rule, .mini, dialog) { border-radius: 0; }
+[data-style=plaquette] .head img { width: 8rem; border: 0; border-radius: 0; box-shadow: 0 1px 6px #0003; }
+[data-style=plaquette] .card { border-color: #0000; box-shadow: 0 1px 5px #0002; }
+[data-style=plaquette] .card.dit { border-left-color: var(--edge); }
+[data-style=plaquette] .card:is(.constat, .sur) { border-left-color: var(--lead); }
+[data-style=plaquette] .cred { color: var(--accent); }
+[data-style=plaquette] .card .who > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: .5rem; }
+[data-style=plaquette] .card .who .kind { order: 1; }
+[data-style=plaquette] .card .who > div > :is(.speaker, .small:not(.kind)) { order: 2; width: 100%; }
+/* La table de la librairie : un sous-main bleu, des cartes de visite. */
+[data-style=plaquette] .board { background: #1f3f94; box-shadow: none; }
+[data-style=plaquette] button.slot { rotate: none; border-color: #0000; }
+[data-style=plaquette] button.slot::before { content: none; }
+[data-style=plaquette] span.slot { border: 1px solid #ffffff80; color: #ffffffd0; }

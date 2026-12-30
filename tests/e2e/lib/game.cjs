@@ -15,16 +15,21 @@ async function rules(id = 'manoir') {
 /** Ouvre une page de téléphone, jusqu'à l'enquête si `shelf` est faux. `outside` recueille les requêtes hors du jeu, `errors` les erreurs. */
 async function open(browser, base, { shelf = false, fresh = false, empty = false, id = 'manoir', ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, ...options })
-  if (!fresh) await context.addInitScript(() => { try { localStorage.setItem('bastiac.essai', 'fait') } catch { /* Page vide. */ } })
-  // Un premier lancement (`empty`) commence sans rien sur l'étagère.
-  if (!empty) await context.addInitScript(() => { try { localStorage['bastiac.etagere'] ??= '["manoir","ecluse","levant"]' } catch { /* Page vide. */ } })
   const page = await context.newPage()
   const errors = []
   const outside = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('request', (r) => { if (!r.url().startsWith(base.split('#')[0].replace(/[^/]*$/, '')) && !/^(data|blob):/.test(r.url())) outside.push(r.url()) })
-  await page.goto(base)
+  // On écrit une fois la page chargée : avant, le navigateur peut perdre la suite de la partie au rechargement d'un fichier local.
+  const prepare = async (url) => {
+    await page.goto(url)
+    if ((fresh && empty) || url.startsWith('about:')) return
+    await page.evaluate(([trial, shelf]) => { try { if (trial) localStorage.setItem('bastiac.essai', 'fait'); if (shelf) localStorage.setItem('bastiac.etagere', '["manoir","ecluse","levant"]') } catch { /* Pas de mémoire. */ } }, [!fresh, !empty])
+    await page.goto('about:blank')
+    await page.goto(url)
+  }
+  await prepare(base)
   if (!shelf && !base.includes('#')) await page.locator(`[data-key="enquete-${id}"]`).click()
   const cdp = await context.newCDPSession(page)
   const drag = async (dx, dy, target = 'article.card', steps = 6) => {
@@ -37,7 +42,7 @@ async function open(browser, base, { shelf = false, fresh = false, empty = false
   }
   const state = () => page.evaluate((x) => JSON.parse(localStorage.getItem(`bastiac.partie.${x}`)), id)
   const press = (name, exact = false) => page.getByRole('button', { name, exact }).click()
-  return { context, page, errors, outside, drag, state, press }
+  return { context, page, errors, outside, drag, state, press, prepare }
 }
 
 const SWIPES = { droite: [120, 0], gauche: [-120, 0], haut: [0, -110], bas: [0, 110] }

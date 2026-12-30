@@ -4,10 +4,11 @@ import { ecluse } from '../../cases/ecluse/case'
 import { levant } from '../../cases/levant/case'
 import { manoir } from '../../cases/manoir/case'
 import { faute } from '../../minis/faute/case'
+import { sept } from '../../minis/sept/case'
 import { galette } from '../../minis/galette/case'
 import { drawParty, parseCode } from '../rules/party'
 import { follow, freeLeads, LEAD, leadsLeft,
-  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, restoreCost, start, unpin,
+  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, restoreCost, start, unpin, poem,
   type Outcome, type Session,
 } from '../rules/session'
 import { otherTime } from '../rules/clash'
@@ -28,7 +29,7 @@ import { trial } from './trial'
 
 const CASES: Case[] = [manoir, ecluse, levant]
 /** Les mini-affaires. Elles ne sont ni sur l'étagère, ni au catalogue : ce n'est encore qu'un essai. */
-const MINIS: Case[] = [galette, faute]
+const MINIS: Case[] = [galette, faute, sept]
 /** L'enquête ouverte. */
 let c = manoir
 /** Une enquête range ses images par nom : « couverture », puis l'identifiant de chaque suspect. */
@@ -40,8 +41,8 @@ const live = document.getElementById('live')!
 const TYPES: Record<ClashType, string> = {
   chronologique: '⏱ Chronologie', spatiale: '⌂ Lieu ou objet', linguistique: '✎ Mots', motif: '⚑ Mobile',
 }
-const KINDS = { dit: '❝ Dit ou écrit', sur: '❝ Vu ou entendu, toujours vrai', constat: '◉ Constaté' }
-const sort = (x: ShownCard): keyof typeof KINDS => x.sure ? 'sur' : x.kind
+const KINDS = { dit: '❝ Dit ou écrit', sur: '❝ Vu ou entendu, toujours vrai', constat: '◉ Constaté', vers: '¶ Imprimé' }
+const sort = (x: ShownCard): keyof typeof KINDS => x.pile === 'poeme' ? 'vers' : x.sure ? 'sur' : x.kind
 
 let s: Session
 /** Ce que le prochain toucher sur le tableau veut dire. */
@@ -156,7 +157,7 @@ function shelf(): void {
 const miniButton = (x: Case): HTMLElement => {
   return h('button', { type: 'button', class: 'taster', 'data-key': `mini-${x.id}`, click: () => openCase(x) },
     h('img', { src: image('couverture', x), alt: '', width: '900', height: '1200' }),
-    h('span', {}, h('b', {}, `Une petite affaire${x.mini!.hard ? ' plus difficile' : ''}, en ${x.mini!.minutes} minutes`), h('span', { class: 'small' }, `${x.title}. ${solved(x).length > 0 ? 'Affaire résolue.' : x.mini!.hard ? `${x.summary}.` : 'Les gestes s\'apprennent en jouant.'}`)))
+    h('span', {}, h('b', {}, `Une petite affaire${x.mini!.level ? ` ${x.mini!.level}` : ''}, en ${x.mini!.minutes} minutes`), h('span', { class: 'small' }, `${x.title}. ${solved(x).length > 0 ? 'Affaire résolue.' : x.mini!.level ? `${x.summary}.` : 'Les gestes s\'apprennent en jouant.'}`)))
 }
 
 /** Des codes à copier d'un appareil et à coller sur un autre. Ni compte, ni envoi. */
@@ -248,7 +249,7 @@ function casePage(): void {
       h('div', { class: 'top' }, button('← Étagère', toShelf, { class: 'plain' })),
       h('div', { class: 'head' },
         h('img', { src: image('couverture'), alt: '', width: '900', height: '1200' }),
-        h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, c.mini ? `${c.suspects.length} ${c.mini.people}, ${c.cards.filter((x) => x.pile !== 'aveu').length} cartes, ${c.mini.minutes} minutes.` : `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
+        h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, c.mini ? `${c.suspects.length} ${c.mini.people}, ${c.cards.filter((x) => x.pile === 1 || x.pile === 2).length} cartes, ${c.mini.minutes} minutes.` : `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
       code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une nouvelle partie.'),
       h('p', { class: 'intro' }, c.intro),
       bastiac(c.mini?.hello ?? HELLO, true),
@@ -339,7 +340,7 @@ function play(): void {
       button('← Étagère', toShelf, { class: 'plain', title: c.title, 'data-key': 'etagere' }),
       h('span', { class: 'cred', role: 'img', 'aria-label': `Crédibilité : ${s.credibility} sur ${CREDIBILITY}` },
         `${'■'.repeat(s.credibility)}${'□'.repeat(CREDIBILITY - s.credibility)}`)),
-    h('main', { class: 'play' },
+    h('main', { class: `play${poem(c).length > 0 ? ' with-poem' : ''}${choosing ? ' picking' : ''}` },
       !s.over && !choosing && x && c.mini?.coach[x.id] !== undefined && h('p', { class: 'rule' }, c.mini.coach[x.id]),
       s.over
         ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
@@ -352,6 +353,7 @@ function play(): void {
           move('bas', '↓', `Plus tard (${s.later})`, later(s).result !== 'fait'),
           move('haut', '↑', 'Confronter', !x || s.over),
           move('droite', '→', 'Épingler', !x || s.over)),
+      verses(),
       h('section', { class: `board${choosing ? ' choosing' : ''}`, 'aria-label': 'Tableau' },
         ...Array.from({ length: PLACES }, (_, i) => {
           const id = s.board[i]
@@ -368,6 +370,14 @@ function play(): void {
       button(`Carnet (${s.found.length})`, () => notebook(), { 'data-key': 'carnet', disabled: choosing }),
       button('Accuser', accuse, { 'data-key': 'accuser', disabled: choosing, class: s.over || (!x && leads.length === 0) ? 'main' : canAccuse(s) ? '' : 'wait' })))
   if (view) view.classList.toggle('tall', document.documentElement.scrollHeight > innerHeight + 8)
+}
+
+/** Le poème, sous les yeux toute la partie. Ses vers deviennent des boutons quand on cherche quoi confronter. */
+function verses(): HTMLElement | false {
+  const list = poem(c)
+  if (list.length === 0) return false
+  if (picking?.why !== 'confronter') return h('section', { class: 'poem', 'aria-label': 'Le poème' }, ...list.map((id) => h('p', {}, card(id).text)))
+  return h('section', { class: 'poem choosing', 'aria-label': 'Le poème' }, ...list.map((id) => button(card(id).text, () => touch(id), { 'data-key': `carte-${id}` })))
 }
 
 /** Où aller maintenant : quelqu'un, ou un lieu. */
@@ -418,9 +428,10 @@ function act(d: Direction): void {
 }
 
 function chooseFor(id: string): void {
-  if (s.board.every((x) => x === id)) return say('Épingle d\'abord une carte : tu pourras ensuite lui confronter les autres.')
+  const verse = poem(c).length > 0
+  if (s.board.every((x) => x === id) && !verse) return say('Épingle d\'abord une carte : tu pourras ensuite lui confronter les autres.')
   picking = { why: 'confronter', card: id }
-  say('Confronter à quelle carte du tableau ?')
+  say(verse ? `${label(card(id))} : confronter à quel vers, ou à quelle carte ?` : 'Confronter à quelle carte du tableau ?')
 }
 
 function putAway(id: string): void {
@@ -477,7 +488,7 @@ const full = (id: string): HTMLElement => {
 
 function read(id: string): void {
   dialog('Carte épinglée', [full(id)],
-    ...(s.over ? [] : [button('Confronter à une autre carte épinglée', () => { close(); chooseFor(id); play() }), button('Archiver', () => { close(); putAway(id) })]),
+    ...(s.over ? [] : [button(poem(c).length > 0 ? 'Confronter à un vers ou à une autre carte' : 'Confronter à une autre carte épinglée', () => { close(); chooseFor(id); play() }), button('Archiver', () => { close(); putAway(id) })]),
     button('Fermer', close))
 }
 

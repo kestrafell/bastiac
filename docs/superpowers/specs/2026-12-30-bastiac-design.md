@@ -424,3 +424,5 @@ Une scène, trois suspects, une dizaine de cartes, une seule solution, environ c
 - `tools/case-linter` ne les contrôle pas encore : ses règles supposent plusieurs coupables. `tests/galette.test.ts` vérifie la première.
 - Une mini-affaire peut être plus difficile (`hard`) : elle ne dit pas combien mentent, ne donne pas de conseil, et des cartes vraies y ont l'air de s'opposer. Elle peut aussi poser ses propres questions (`questions`).
 - À valider avec cinq vraies personnes, sans rien leur expliquer, avant d'ouvrir le format aux contributeurs.
+
+**Le poème (« L'exemplaire sept »).** Des cartes `pile: 'poeme'` restent à l'écran toute la partie, hors des six places. Elles sont toujours vraies, ne s'archivent pas, et se confrontent comme les autres. Pendant le choix, le poème prend la place de la carte et ses vers deviennent des boutons. Une explication de contradiction constate, elle ne conclut pas à la place du joueur.

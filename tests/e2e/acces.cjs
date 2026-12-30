@@ -48,7 +48,7 @@ main({
     assert.deepEqual(g.errors, [])
   },
 
-  ...Object.fromEntries(['100%', '200%'].flatMap((size) => [['Une petite affaire, en', 11, ['qui', 'pourquoi']], ['Une petite affaire plus', 14, ['qui', 'comment', 'pourquoi']]].map(([name, count, axes]) => [`rien ne déborde, « ${name} », texte à ${size}`, async (browser) => {
+  ...Object.fromEntries(['100%', '200%'].flatMap((size) => [['Une petite affaire, en', 11, ['qui', 'pourquoi']], ['Une petite affaire plus', 14, ['qui', 'comment', 'pourquoi']], ['Une petite affaire difficile', 13, ['qui', 'comment', 'pourquoi']]].map(([name, count, axes]) => [`rien ne déborde, « ${name} », texte à ${size}`, async (browser) => {
     const g = await open(browser, base, { shelf: true, empty: true })
     const at = async (where) => { await g.page.evaluate((x) => { document.documentElement.style.fontSize = x }, size); await check(g.page, where) }
     await at('étagère')
