@@ -155,6 +155,8 @@ L'étagère, une idée et un résultat se partagent en message (WhatsApp, courri
 
 On peut ouvrir la série par n'importe quelle enquête. Sa page explique donc tout : le lieu, le rôle du joueur, les suspects, les gestes, ce qui peut mentir, et sa règle propre. Aucun texte ne compare avec une autre enquête, ne la cite, ni ne suppose qu'on y a joué. Son dossier contient ses textes et ses images, et n'emprunte rien aux autres. Un test vérifie ce qui peut l'être.
 
+Elle ne reprend pas non plus les preuves d'une autre : ni la même arme, ni le même objet, ni le même geste (un poison compté par trois, une fixation défaite, une lettre au juge). À la relecture, on pose les méthodes et les mobiles de toutes les enquêtes côte à côte.
+
 ### Une règle propre à chaque enquête
 
 Mesuré : les trois premières enquêtes avaient le même squelette (30 cartes, trois menteurs, le même chemin). Chaque enquête doit donc changer une chose dans la façon de jouer, écrite dans `twist` et annoncée avant la partie. Ce texte se comprend sans avoir joué aux autres enquêtes. Les quatre gestes et l'accusation ne changent pas.
