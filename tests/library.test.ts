@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { ecluse } from '../cases/ecluse/case'
 import { levant } from '../cases/levant/case'
 import { manoir } from '../cases/manoir/case'
-import { emptyIdea, ideaToText, LONGEST, NAMES, textToIdea } from '../engine/rules/ideas'
+import { emptyIdea, ideaToText, LONGEST, NAMES, notReady, textToIdea } from '../engine/rules/ideas'
 import { searchCases } from '../engine/rules/search'
 
 const ALL = [manoir, ecluse, levant]
@@ -37,4 +37,9 @@ test('chaque idée du dépôt se relit et garde sa forme', () => {
     expect([x, ideaToText(idea)]).toEqual([x, text.trim()])
     expect(NAMES.filter((n) => idea[n]).length).toBeGreaterThanOrEqual(3)
   }
+})
+test('une idée se propose quand ses cinq lignes sont remplies', () => {
+  const idea = { title: 'Le phare', place: 'Un phare, 1962', victim: 'Le gardien', suspects: 'Trois marins', lie: 'La marée' }
+  expect(notReady(idea)).toEqual([])
+  expect(notReady({ ...idea, title: 'x'.repeat(81), victim: ' a \n ', lie: '' })).toEqual(['title', 'victim', 'lie'])
 })

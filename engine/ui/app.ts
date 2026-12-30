@@ -18,7 +18,7 @@ import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
 import { addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
 import { backup, restore as useCode, shareShelf } from './backup'
-import { IDEAS, library, vote } from './library'
+import { ideaCount, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { trial } from './trial'
 
@@ -122,7 +122,7 @@ function shelf(): void {
       button('←', turn(-1), { 'aria-label': 'Enquête précédente', 'data-key': 'avant' }), place,
       button('→', turn(1), { 'aria-label': 'Enquête suivante', 'data-key': 'apres' })),
     button(`Catalogue (${CASES.length} enquêtes)`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
-    button(`Voter pour la prochaine enquête (${IDEAS} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
+    button(`Voter pour la prochaine enquête (${ideaCount()} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }),
       button('Changer d\'appareil ou partager', transfer, { 'data-key': 'transfert' }))))

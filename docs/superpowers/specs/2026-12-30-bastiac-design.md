@@ -271,6 +271,8 @@ Tout peut se faire depuis le site de GitHub. Pour ceux qui n'ont pas de compte, 
 
 Fait : une idée tient en cinq lignes (`Titre`, `Où et quand`, `La victime`, `Les suspects`, `Le mensonge`). Le jeu les montre au vote, relit celle qu'on a reçue et copie le tout en texte. Il n'en fabrique pas au hasard : cela remplirait la boîte de propositions vides. Ce texte est aussi le fichier rangé dans `ideas/`. Une ligne vide est une invitation à compléter.
 
+L'envoi sans compte (écrit, pas en ligne) : « Proposer mon idée » l'envoie à kestrafell.com, cinq lignes remplies, sans lien, deux par jour et par connexion. Elle attend dans une page privée, où l'on corrige, publie, refuse ou remplace l'originale. Une idée publiée se voit dans tous les jeux avec « Voir les nouvelles idées », sans nouvelle version, et se note aussitôt. Son texte se copie ensuite dans `ideas/`, sous le même nom, pour garder ses votes.
+
 Le chemin d'une idée vers une enquête (proposé), une fois le dépôt ouvert :
 
 1. **Proposer.** Chaque idée a sa discussion sur GitHub. Un formulaire reprend les cinq lignes. Qui n'a pas de compte envoie son texte à Kestrafell, qui le dépose.

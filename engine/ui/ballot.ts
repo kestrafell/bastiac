@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { readJson, SENT, writeJson } from './save'
+import { NAMES, type Idea } from '../rules/ideas'
+import { isIdea, readJson, SENT, writeJson } from './save'
 import { scoreOf, type Votes } from '../rules/votes'
 import bundled from '../../votes/votes.json'
 
@@ -7,6 +8,8 @@ import bundled from '../../votes/votes.json'
 export const SERVICE = document.querySelector<HTMLMetaElement>('meta[name="votes"]')?.content ?? ''
 
 const RECEIVED = 'bastiac.votes'
+const ONLINE = 'bastiac.idees-en-ligne'
+const IDEAS_URL = SERVICE && new URL('idees.php', SERVICE).href
 interface Sent { token: string; note: number }
 
 const clean = (x: unknown): Votes => !x || typeof x !== 'object' ? {}
@@ -25,9 +28,13 @@ function sentAll(): Record<string, Sent> {
 /** La note que les autres voient déjà. Zéro : aucune. */
 export const sentNote = (key: string): number => Number(sentAll()[key]?.note) || 0
 
+const reach = (url: string, body?: URLSearchParams): Promise<Response> =>
+  fetch(url, { method: body ? 'POST' : 'GET', body, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: AbortSignal.timeout(10_000) })
+const newToken = (): string => [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('')
+
 async function ask(body?: URLSearchParams): Promise<boolean> {
   try {
-    const answer = await fetch(SERVICE, { method: body ? 'POST' : 'GET', body, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: AbortSignal.timeout(10_000) })
+    const answer = await reach(SERVICE, body)
     if (!answer.ok) return false
     writeJson(RECEIVED, clean(await answer.json()))
     return true
@@ -41,10 +48,46 @@ export const refresh = (): Promise<boolean> => ask()
 /** Le numéro est gardé avant l'envoi : une note envoyée deux fois ne compte qu'une fois. */
 export async function send(key: string, note: number): Promise<boolean> {
   const before = sentAll()[key]
-  const token = /^[0-9a-f]{32}$/.test(before?.token) ? before.token
-    : [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('')
+  const token = /^[0-9a-f]{32}$/.test(before?.token) ? before.token : newToken()
   writeJson(SENT, { ...sentAll(), [key]: { token, note: sentNote(key) } })
   const ok = await ask(new URLSearchParams({ k: key, n: String(note), t: token }))
   if (ok) writeJson(SENT, { ...sentAll(), [key]: { token, note } })
   return ok
 }
+
+/** Une idée ouverte au vote, livrée avec le jeu ou publiée en ligne. */
+export type Shared = Idea & { id: string; author?: string }
+
+/** Les idées publiées, telles qu'on les a lues la dernière fois. */
+export function onlineIdeas(): Shared[] {
+  const all = readJson(ONLINE)
+  return Array.isArray(all) ? all.filter((x): x is Shared => isIdea(x) && /^[a-z0-9-]{1,60}$/.test(x.id) && ['string', 'undefined'].includes(typeof (x as Shared).author)) : []
+}
+export async function refreshIdeas(): Promise<boolean> {
+  try {
+    const answer = await reach(IDEAS_URL)
+    const all: unknown = answer.ok && await answer.json()
+    if (!Array.isArray(all)) return false
+    writeJson(ONLINE, all)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const REFUSED: Record<number, string> = {
+  400: 'Une ligne est trop courte, trop longue ou illisible. Corrige-la, puis réessaie.',
+  422: 'Une idée ne peut contenir ni lien, ni adresse, ni nom de site. Retire-les, puis réessaie.',
+  429: 'Deux idées sont déjà parties aujourd\'hui depuis cette connexion. Celle-ci reste ici, propose-la demain.',
+  503: 'La boîte est pleine pour le moment. Ton idée reste ici, réessaie dans quelques jours.',
+}
+/** Propose une idée. Rend le motif du refus, ou rien si elle est partie. Le même numéro renvoyé ne compte qu'une fois. */
+export async function propose(idea: Idea, token: string, author: string, from = ''): Promise<string | undefined> {
+  try {
+    const answer = await reach(IDEAS_URL, new URLSearchParams({ t: token, author, from, ...Object.fromEntries(NAMES.map((x) => [x, idea[x]])) }))
+    return answer.ok ? undefined : REFUSED[answer.status] ?? 'Le site ne peut pas la recevoir pour l\'instant. Elle reste ici, réessaie plus tard.'
+  } catch {
+    return 'L\'idée n\'est pas partie. Vérifie ta connexion, puis réessaie.'
+  }
+}
+export { newToken }

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { emptyIdea, FIELDS, ideaToText, LONGEST, NAMES, textToIdea, type Idea } from '../rules/ideas'
+import { emptyIdea, FIELDS, ideaToText, longest, NAMES, notReady, textToIdea, type Idea } from '../rules/ideas'
 import { searchCases } from '../rules/search'
 import type { Case } from '../rules/types'
 import { byScore, scoreOf, scoreText } from '../rules/votes'
-import { refresh, send, sentNote, SERVICE, votes } from './ballot'
+import { newToken, onlineIdeas, propose, refresh, refreshIdeas, send, sentNote, SERVICE, votes, type Shared } from './ballot'
 import { h } from './dom'
 import { load, onShelf, putOnShelf, readIdeas, readStars, writeIdeas, writeStars, type MyIdea } from './save'
 
@@ -25,10 +25,15 @@ export interface Tools {
 
 /** Les idées du dépôt : un fichier texte chacune, au format de `ideaToText`. */
 const FILES = import.meta.glob<string>('../../ideas/*.txt', { eager: true, import: 'default', query: '?raw' })
-const SHARED = Object.entries(FILES).flatMap(([path, text]) => {
+const BUNDLED = Object.entries(FILES).flatMap(([path, text]): Shared[] => {
   const idea = textToIdea(text)
-  return idea ? [{ id: path.split('/').pop()!.replace('.txt', ''), ...idea }] : []
+  return idea ? [{ id: path.split('/').pop()!.replace('.txt', ''), ...idea, author: /^Proposée par : (.+)$/m.exec(text)?.[1] }] : []
 })
+/** Les idées ouvertes au vote. Une idée relue en ligne remplace celle livrée sous le même nom. */
+const shared = (): Shared[] => {
+  const online = SERVICE === '' ? [] : onlineIdeas()
+  return [...BUNDLED.filter((x) => !online.some((y) => y.id === x.id)), ...online]
+}
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ? many : one}`
 
@@ -84,12 +89,12 @@ export function vote(key: string, title: string, received: () => void = () => {}
 }
 
 /** Le nombre d'idées ouvertes au vote. */
-export const IDEAS = SHARED.length
+export const ideaCount = (): number => shared().length
 
 export function library(t: Tools): { catalogue: () => void; ideas: () => void } {
   /** Les deux moitiés du catalogue. */
   const tabs = (here: 'enquetes' | 'idees'): HTMLElement => h('nav', { class: 'tabs', 'aria-label': 'Catalogue' },
-    ...([['enquetes', `Enquêtes (${t.cases.length})`, catalogue], ['idees', `Idées (${IDEAS})`, ideas]] as const).map(([id, text, open]) =>
+    ...([['enquetes', `Enquêtes (${t.cases.length})`, catalogue], ['idees', `Idées (${ideaCount()})`, ideas]] as const).map(([id, text, open]) =>
       t.button(text, () => { open(); t.enter() }, { 'data-key': `onglet-${id}`, ...(id === here && { 'aria-current': 'page' }) })))
 
   const back = (text: string, act: () => void): HTMLElement => h('div', { class: 'top' }, t.button(text, act, { class: 'plain' }))
@@ -173,8 +178,8 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
   const nameOf = (x: Idea): string => x.title || 'Sans titre'
   const missing = (x: Idea): string[] => NAMES.filter((n) => !x[n]).map((n) => FIELDS[n].toLowerCase())
 
-  function create(idea: Idea): void {
-    const mine: MyIdea = { ...idea, id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` }
+  function create(idea: Idea, from?: string): void {
+    const mine: MyIdea = { ...Object.fromEntries(NAMES.map((x) => [x, idea[x]])) as Idea, ...(from && { from }), id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` }
     writeIdeas([mine, ...readIdeas()])
     edit(mine)
     t.enter()
@@ -183,7 +188,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
   const summary = (x: MyIdea): HTMLElement => h('div', { class: 'mini' },
     h('p', {}, h('b', {}, nameOf(x))),
     x.place !== '' && h('p', {}, x.place),
-    missing(x).length > 0 && h('p', { class: 'small' }, `À compléter : ${missing(x).join(', ')}.`))
+    x.sent ? h('p', { class: 'small' }, `Proposée le ${x.sent}.`) : missing(x).length > 0 && h('p', { class: 'small' }, `À compléter : ${missing(x).join(', ')}.`))
 
   /** La moyenne se met à jour dès que la note est partie. */
   function rated(key: string, title: string): HTMLElement {
@@ -192,15 +197,18 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
     return box
   }
 
-  function ideas(): void {
+  function ideas(news = ''): void {
     const mine = readIdeas()
     const received = h('textarea', { rows: '4' })
     const wrong = h('p', { role: 'status' })
-    const said = h('p', { class: 'small', role: 'status' })
-    const latest = SERVICE !== '' && t.button('Voir les dernières étoiles', async () => {
+    const said = h('p', { class: 'small', role: 'status' }, news)
+    const latest = SERVICE !== '' && t.button('Voir les nouvelles idées', async () => {
+      const known = shared().map((x) => x.id)
       said.textContent = 'Un instant…'
-      if (await refresh()) ideas()
-      else said.textContent = 'Les étoiles ne répondent pas. Voici les dernières connues.'
+      const ok = (await Promise.all([refreshIdeas(), refresh()])).every(Boolean)
+      if (!said.isConnected) return
+      const fresh = shared().filter((x) => !known.includes(x.id)).length
+      ideas(!ok ? 'Le site ne répond pas bien. Voici les dernières idées connues.' : fresh === 0 ? 'Tu as déjà toutes les idées. Les étoiles sont à jour.' : `${plural(fresh, 'nouvelle idée', 'nouvelles idées')}.`)
     }, { 'data-key': 'dernieres' })
     t.show(h('main', { class: 'page' },
       back('← Étagère', t.toShelf),
@@ -208,13 +216,14 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       tabs('idees'),
       h('p', {}, 'Quelle enquête voudrais-tu jouer ensuite ? Donne tes étoiles.'),
       latest, said,
-      ...byScore(SHARED, votes(), (x) => `idee:${x.id}`).map((x) => h('article', { class: 'idea', 'data-key': `vote-${x.id}` },
+      ...byScore(shared(), votes(), (x) => `idee:${x.id}`).map((x) => h('article', { class: 'idea', 'data-key': `vote-${x.id}` },
         t.heading('h2', nameOf(x)),
         ...NAMES.filter((n) => n !== 'title').map((n) => h('p', {}, h('b', {}, `${FIELDS[n]} : `), x[n] || h('i', {}, 'à inventer'))),
+        x.author && h('p', { class: 'small' }, `Proposée par ${x.author}`),
         rated(`idee:${x.id}`, nameOf(x)),
-        t.button('Compléter cette idée', () => create(x), { 'aria-label': `Compléter : ${nameOf(x)}` }))),
+        t.button('Compléter cette idée', () => create(x, x.id), { 'aria-label': `Compléter : ${nameOf(x)}` }))),
       t.heading('h2', 'Et la tienne ?'),
-      h('p', {}, 'Une idée tient en cinq lignes. Remplis ce que tu sais, puis envoie-la à quelqu\'un pour la suite.'),
+      h('p', {}, SERVICE === '' ? 'Une idée tient en cinq lignes. Remplis ce que tu sais, puis envoie-la à quelqu\'un pour la suite.' : 'Une idée tient en cinq lignes. Remplis-les, puis propose-la. Elle paraîtra ici après relecture.'),
       h('div', { class: 'stack' },
         t.button('Écrire mon idée', () => create(emptyIdea()), { class: 'main' })),
       mine.length > 0 && t.heading('h2', 'Tes idées'),
@@ -233,18 +242,19 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
   function edit(idea: MyIdea): void {
     const keep = (): void => writeIdeas(readIdeas().map((x) => x.id === idea.id ? idea : x))
     const lines = NAMES.map((name) => {
-      const box = h('textarea', { rows: name === 'title' ? '1' : '2', maxlength: String(LONGEST), input: () => { idea[name] = box.value; keep() } })
+      const box = h('textarea', { rows: name === 'title' ? '1' : '2', maxlength: String(longest(name)), input: () => { idea[name] = box.value; delete idea.token; keep() } })
       box.value = idea[name]
       return h('label', { class: 'ask' }, FIELDS[name], box)
     })
     t.show(h('main', { class: 'page' },
       back('← Idées', () => { ideas(); t.enter() }),
       t.heading('h1', 'Ton idée'),
-      h('p', { class: 'small' }, 'Elle s\'enregistre toute seule. Laisse vide ce que tu ne sais pas encore.'),
+      h('p', { class: 'small', role: 'status' }, idea.sent ? `Proposée le ${idea.sent}. Elle paraîtra après relecture, si elle est retenue. Ce que tu changes maintenant reste ici.` : 'Elle s\'enregistre toute seule. Laisse vide ce que tu ne sais pas encore.'),
       ...lines,
       h('div', {}, h('p', {}, 'Ta note'), stars(`idee:${idea.id}`, nameOf(idea))),
       h('div', { class: 'stack' },
-        t.copyButton('Copier pour l\'envoyer', () => ideaToText(idea)),
+        SERVICE !== '' && !idea.sent && t.button('Proposer mon idée', () => offer(idea), { class: 'main', 'data-key': 'proposer' }),
+        t.copyButton(SERVICE === '' ? 'Copier pour l\'envoyer' : 'Copier pour un ami', () => ideaToText(idea)),
         t.button('Supprimer cette idée', () => t.dialog('Supprimer cette idée ?', [h('p', {}, 'Elle disparaît de ce téléphone.')],
           t.button('Supprimer', () => {
             t.close()
@@ -253,6 +263,40 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
             ideas()
             t.enter()
           }, { class: 'main' }), t.button('Garder', t.close)), { 'data-key': 'supprimer' }))))
+  }
+
+  /** L'envoi se confirme : on sait où l'idée va et sous quelle licence. */
+  function offer(idea: MyIdea): void {
+    const missed = notReady(idea)
+    if (missed.length > 0) {
+      t.dialog('Pas encore prête', [h('p', {}, `À remplir avant de la proposer : ${missed.map((x) => FIELDS[x].toLowerCase()).join(', ')}. Il faut au moins 3 lettres par ligne, et 80 au plus pour le titre.`)], t.button('Compléter', t.close, { class: 'main' }))
+      return
+    }
+    const name = h('input', { type: 'text', maxlength: '60', autocomplete: 'off' })
+    const said = h('p', { role: 'status' })
+    const go = t.button('Envoyer', async () => {
+      if (go.getAttribute('aria-disabled')) return
+      go.setAttribute('aria-disabled', 'true')
+      said.textContent = 'Envoi…'
+      idea.token ??= newToken()
+      const save = (): void => writeIdeas(readIdeas().map((x) => x.id === idea.id ? idea : x))
+      save()
+      const refusal = await propose(idea, idea.token, name.value, idea.from)
+      go.removeAttribute('aria-disabled')
+      if (refusal) { said.textContent = refusal; return }
+      idea.sent = new Date().toLocaleDateString('fr')
+      save()
+      if (!go.isConnected) return
+      t.close()
+      edit(idea)
+      t.enter()
+      t.say('Idée envoyée. Merci !')
+    }, { class: 'main' })
+    t.dialog('Proposer ton idée ?', [
+      h('p', {}, 'Elle part vers kestrafell.com pour être relue. Si elle est retenue, tout le monde pourra la lire, voter et la compléter.'),
+      h('label', { class: 'ask' }, 'Nom à citer, si tu veux (il sera public)', name),
+      h('p', { class: 'small' }, 'Envoie seulement une idée à toi. Tu acceptes qu\'elle soit corrigée et partagée sous la même licence que le jeu, GPL 3 ou ultérieure.'), said,
+    ], go, t.button('Pas maintenant', t.close))
   }
 
   return { catalogue: () => { catalogue(); t.enter() }, ideas: () => { ideas(); t.enter() } }

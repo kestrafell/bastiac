@@ -116,7 +116,14 @@ export function writeStars(key: string, n: number): void {
   writeJson(STARS, n === 0 ? others : { ...others, [key]: n })
 }
 
-export type MyIdea = Idea & { id: string }
+export type MyIdea = Idea & {
+  id: string
+  /** L'idée publiée qu'elle complète. */
+  from?: string
+  /** Le numéro d'envoi, puis le jour où elle est partie. */
+  token?: string
+  sent?: string
+}
 export const isIdea = (x: unknown): x is MyIdea => !!x && ['id', ...NAMES].every((name) => typeof (x as Record<string, unknown>)[name] === 'string')
 export function readIdeas(): MyIdea[] {
   const all = readJson(IDEAS)
