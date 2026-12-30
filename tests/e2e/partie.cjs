@@ -420,12 +420,17 @@ const scenarios = (base) => ({
     await g.press('Écrire mon idée')
     await g.page.getByRole('textbox', { name: 'Titre' }).fill('Le phare <b>')
     await g.press('Partager cette idée')
-    await g.press('Envoyer le message')
+    await g.press('Autre application')
     await g.press('Envoyer l\'image')
     const all = await g.page.evaluate(() => window.parti)
     assert.match(all[0][0], /^Idée d'enquête pour Bastiac\nTitre : Le phare <b>/)
     assert.deepEqual([all[0].slice(1), all[1], g.errors], [[undefined, false], [undefined, 'bastiac.png', true], []])
-    assert.equal(await g.page.getByText('ne s\'ouvre pas').count(), 0)
+    assert.equal(await g.page.getByText('est bloqué ici').count(), 0)
+    // Le menu existe mais refuse : les autres chemins prennent sa place.
+    await g.page.evaluate(() => { navigator.share = async () => { throw new DOMException('', 'NotAllowedError') } })
+    await g.press('Envoyer l\'image')
+    await g.page.getByText('est bloqué ici').waitFor()
+    assert.deepEqual([await g.page.getByRole('button', { name: /Autre application|Envoyer l/ }).count(), await g.page.getByRole('link', { name: /WhatsApp|Courriel|Enregistrer/ }).count()], [0, 3])
   },
 
   async 'un code emporte tout sur un autre appareil, sans rien effacer'(browser) {
@@ -474,6 +479,7 @@ const scenarios = (base) => ({
     const [file] = await Promise.all([a.page.waitForEvent('download'), a.page.getByRole('link', { name: 'Enregistrer' }).click()])
     assert.equal(file.suggestedFilename(), 'bastiac.png')
     assert.match(shared, /Le manoir ★★★★, L'heure de trop/)
+    assert.ok(shared.endsWith('Le jeu : https://kestrafell.com/'))
     await d.press('Changer d')
     await d.page.getByLabel('Colle ici').fill(shared)
     await d.press('Utiliser ce code')

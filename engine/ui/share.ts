@@ -4,6 +4,8 @@ import { h } from './dom'
 /** Ce qu'on partage : un message, et une image qui se comprend sans lui. */
 export interface Share { text: string; title: string; covers: string[]; lines: string[] }
 
+/** Où trouver le jeu. À remplacer par sa propre page quand elle existera. */
+const SITE = 'https://kestrafell.com/'
 const W = 1080
 const H = 1350
 const FONT = '"Atkinson Hyperlegible", sans-serif'
@@ -69,36 +71,62 @@ interface Tools {
   copyButton: (text: string, content: () => string) => HTMLElement
 }
 
-/** Ouvre le menu du téléphone. Là où il n'existe pas : WhatsApp, un courriel, ou une image à enregistrer. Rien ne part sans un choix. */
-export function share({ dialog, button, close, copyButton }: Tools, what: Share): void {
+/** Le menu du téléphone peut exister et refuser : fichier ouvert seul, aperçu dans une autre application. On ne le propose plus ensuite. */
+let menu = typeof navigator.share === 'function' && isSecureContext
+
+/** WhatsApp, courriel, copie et image à garder marchent partout. Le menu du téléphone s'y ajoute quand il répond. Rien ne part sans un choix. */
+export function share({ dialog, button, close, copyButton }: Tools, { text: message, ...rest }: Share): void {
+  const what = { ...rest, text: `${message}\n\nLe jeu : ${SITE}` }
+  const text = encodeURIComponent(what.text)
+  const away = (href: string, name: string): HTMLElement => h('a', { class: 'button', href, target: '_blank', rel: 'noopener noreferrer' }, name)
   const said = h('p', { role: 'status' })
+  const others = h('div', {})
+  const preview = h('div', { class: 'poster' })
+  let image: { file: File; url: string } | undefined
+
   const open = async (data: ShareData): Promise<void> => {
     try { await navigator.share(data) } catch (e) {
       // Refermer le menu n'est pas une erreur.
-      if ((e as Error).name !== 'AbortError') said.textContent = 'Le menu de partage ne s\'ouvre pas ici. Copie le texte à la place.'
+      if ((e as Error).name === 'AbortError') return
+      menu = false
+      draw()
+      said.textContent = data.files ? 'Le menu du téléphone est bloqué ici. Garde l\'image, puis choisis-la dans Instagram.' : 'Le menu du téléphone est bloqué ici. Choisis WhatsApp ou le courriel, ou copie le texte.'
     }
   }
-  const text = encodeURIComponent(what.text)
-  const away = (href: string, name: string): HTMLElement => h('a', { class: 'button', href, target: '_blank', rel: 'noopener noreferrer' }, name)
-  const preview = h('div', { class: 'poster' })
+  function draw(): void {
+    others.replaceChildren(...(menu ? [button('Autre application…', () => void open({ text: what.text }), { 'data-key': 'message' })] : []))
+    if (!image) return
+    const { file, url } = image
+    const can = menu && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
+    preview.replaceChildren(h('img', { src: url, alt: `Affiche à partager : ${what.title}`, width: String(W), height: String(H) }),
+      ...(can ? [button('Envoyer l\'image', () => void open({ files: [file] }), { 'data-key': 'image' })]
+        : [h('a', { class: 'button', href: url, download: file.name }, 'Enregistrer l\'image'),
+          h('p', { class: 'small' }, 'Si rien ne se passe, garde le doigt sur l\'image pour l\'enregistrer. Ouvre ensuite Instagram et choisis-la dans tes photos.')]))
+  }
+
   dialog('Partager', [
-    h('p', {}, h('b', {}, 'Un message, '), 'pour WhatsApp, Messenger, SMS ou un courriel :'),
+    said,
+    h('p', {}, h('b', {}, 'Un message')),
     h('p', { class: 'message' }, what.text),
     h('div', { class: 'stack' },
-      typeof navigator.share === 'function'
-        ? button('Envoyer le message', () => void open({ text: what.text }), { class: 'main', 'data-key': 'message' })
-        : h('div', { class: 'pair' }, away(`https://wa.me/?text=${text}`, 'WhatsApp'), away(`mailto:?subject=Bastiac&body=${text}`, 'Courriel')),
+      h('div', { class: 'pair' }, away(`https://wa.me/?text=${text}`, 'WhatsApp'), away(`mailto:?subject=Bastiac&body=${text}`, 'Courriel')),
+      others,
       copyButton('Copier le texte', () => what.text)),
-    h('p', {}, h('b', {}, 'Une image, '), 'pour Instagram, Facebook ou un statut :'),
-    preview, said,
+    h('p', {}, h('b', {}, 'Une image, '), 'pour Instagram, Facebook ou un statut'),
+    preview,
   ], button('Fermer', close))
+  draw()
 
   // L'image est prête avant le toucher : le téléphone n'ouvre son menu que dans la foulée d'un geste.
-  void poster(what).then((file) => {
-    const url = URL.createObjectURL(file)
-    const can = typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
-    preview.replaceChildren(h('img', { src: url, alt: `Affiche à partager : ${what.title}`, width: String(W), height: String(H) }),
-      can ? button('Envoyer l\'image', () => void open({ files: [file] }), { 'data-key': 'image' })
-        : h('a', { class: 'button', href: url, download: file.name }, 'Enregistrer l\'image'))
-  }, () => { preview.replaceChildren(h('p', { class: 'small' }, 'L\'image n\'a pas pu être dessinée.')) })
+  void poster(what).then(async (file) => {
+    // Une adresse « data: » se garde avec un appui long, même là où « blob: » échoue.
+    const url = await new Promise<string>((done, fail) => {
+      const reader = new FileReader()
+      reader.onload = () => done(String(reader.result))
+      reader.onerror = () => fail(reader.error)
+      reader.readAsDataURL(file)
+    })
+    image = { file, url }
+    draw()
+  }).catch(() => { preview.replaceChildren(h('p', { class: 'small' }, 'L\'image n\'a pas pu être dessinée.')) })
 }

@@ -147,7 +147,7 @@ Une énumération de toutes les parties a confirmé que cette structure respecte
 
 ### Partager
 
-L'étagère, une idée et un résultat se partagent par le menu du téléphone : un message pour WhatsApp, Messenger ou les SMS, une image pour Instagram ou Facebook. Sans ce menu : un lien WhatsApp, un courriel, une image à enregistrer, ou le texte à copier. L'image est dessinée sur l'appareil. Aucun outil des réseaux sociaux n'est chargé dans le jeu. Un résultat partagé ne dit jamais la solution. Le code personnel ne se partage pas ainsi.
+L'étagère, une idée et un résultat se partagent en message (WhatsApp, courriel, texte à copier) ou en image à garder, pour Instagram ou Facebook. Chaque message finit par l'adresse du site. Le menu du téléphone s'y ajoute. Il peut exister et refuser de s'ouvrir : le jeu montre alors les autres chemins. L'image est dessinée sur l'appareil. Aucun outil des réseaux sociaux n'est chargé dans le jeu. Un résultat partagé ne dit jamais la solution. Le code personnel ne se partage pas ainsi.
 
 ### Une enquête se suffit à elle-même
 
