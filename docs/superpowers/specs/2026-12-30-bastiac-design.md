@@ -145,6 +145,10 @@ Ces écrits ne nomment jamais un suspect. Chaque méthode et chaque mobile vaut 
 
 Une énumération de toutes les parties a confirmé que cette structure respecte les règles du linter décrites plus bas. Elle ne dit rien de la qualité des indices, ni du plaisir de jeu.
 
+### Une enquête se suffit à elle-même
+
+On peut ouvrir la série par n'importe quelle enquête. Sa page explique donc tout : le lieu, le rôle du joueur, les suspects, les gestes, ce qui peut mentir, et sa règle propre. Aucun texte ne compare avec une autre enquête, ne la cite, ni ne suppose qu'on y a joué. Son dossier contient ses textes et ses images, et n'emprunte rien aux autres. Un test vérifie ce qui peut l'être.
+
 ### Une règle propre à chaque enquête
 
 Mesuré : les trois premières enquêtes avaient le même squelette (30 cartes, trois menteurs, le même chemin). Chaque enquête doit donc changer une chose dans la façon de jouer, écrite dans `twist` et annoncée avant la partie. Ce texte se comprend sans avoir joué aux autres enquêtes. Les quatre gestes et l'accusation ne changent pas.

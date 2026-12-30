@@ -6,8 +6,7 @@ import type { Card, Case, ClashType, Contradiction, Lead, Role } from '../../eng
 /*
  * Un suspect ment sur lui-même, jamais sur un autre.
  * Firmin note à 23 h 15 que tout est en ordre et tombe à 23 h 20 : être loin entre les deux innocente vraiment.
- * Au manoir, la deuxième version d'un innocent tient, et celle du coupable tombe.
- * Ici, elle tombe pour les trois menteurs. Il faut lire ce qui la fait tomber :
+ * La deuxième version tombe pour les trois menteurs. Il faut lire ce qui la fait tomber :
  * un lieu où personne n'est venu ne sauve personne, une trace loin de l'écluse à 23 h 20 innocente.
  */
 interface SuspectCards {
@@ -206,11 +205,11 @@ export const ecluse: Case = {
   look: { paper: '#efdfba', lead: '#1e1316', soft: '#5c4338', edge: '#8a6a4c', white: '#fbf2da', accent: '#8f1a22', style: 'roman' },
   summary: 'Un canal, une nuit d\'orage, juillet 1994',
   intro: 'La nuit du 13 au 14 juillet 1994, au bord d\'un bief : un bout de canal fermé par deux écluses. Il fait trop chaud pour dormir. À onze heures moins vingt, un orage bref coupe le courant et bloque l\'écluse du bas. Deux bateaux restent à quai. À l\'aube, on repêche Firmin Quesnoy, l\'éclusier. Il prenait sa retraite dans trois semaines. Sa montre s\'est arrêtée quand il est tombé à l\'eau : 23 h 20. Cinq personnes étaient là hier soir. La commissaire Bastiac les a gardées au café. Tu la secondes : tu es là depuis l\'aube, à ses côtés.',
-  advice: 'Ici, on ment aussi pour protéger quelqu\'un. Une personne prise deux fois en défaut n\'a pas forcément tué. Une déclaration peut mentir. Un témoignage est toujours vrai.',
+  advice: 'Un innocent peut mentir pour protéger quelqu\'un. Même prise deux fois en défaut, une personne n\'a pas forcément tué. Une déclaration peut mentir. Un témoignage est toujours vrai.',
   suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret })),
   methods: [{ id: 'passerelle', name: 'Une passerelle sabotée' }, { id: 'somnifere', name: 'Endormi, puis poussé à l\'eau' }, { id: 'vannes', name: 'Emporté par les vannes' }],
   motives: [{ id: 'dette', name: 'Pour effacer une dette' }, { id: 'silence', name: 'Pour le faire taire' }, { id: 'vengeance', name: 'Pour venger un mort' }],
-  twist: { title: 'Tes pistes', text: 'Tu tries d\'abord quatorze cartes. Ensuite, tu choisis où enquêter, parmi huit pistes : la nuit de chaque suspect, et trois lieux. Chaque piste donne une ou deux cartes. Le juge arrive à midi : tu as le temps d\'en suivre cinq, puis chacune coûte 1 point. Tu peux accuser sans tout voir.' },
+  twist: { title: 'Tes pistes', text: 'Tu tries d\'abord quatorze cartes. Ensuite, tu choisis où enquêter, parmi huit pistes : la nuit de chaque suspect, et trois lieux. Chaque piste donne une ou deux cartes. Le juge arrive à midi : tu as le temps d\'en suivre cinq, puis chacune coûte 1 point de crédibilité. Tu peux accuser sans tout voir.' },
   leads: { free: 5, list: [
     ...suspects.map(({ id }, i): Lead => ({ id, suspect: id, title: NAMES[i][1], cards: [...(i < 3 ? [] : [`temoin-${id}`]), `trace-${id}`, `loin-${id}`] })),
     ...PLACES,
