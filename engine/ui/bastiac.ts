@@ -5,7 +5,7 @@ import type { Verdict } from '../rules/verdict'
 export const HELLO = '« Personne ne sort d\'ici. À toi de trouver qui a tué. »'
 
 export const WRONG_LINES = [
-  '« Et alors ? Les deux peuvent être vrais. »',
+  '« Et alors ? Les deux peuvent être vraies. »',
   '« On m\'a réveillée pour ça ? »',
   '« Relis. Lentement. »',
 ]

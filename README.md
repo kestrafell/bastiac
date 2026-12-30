@@ -1,6 +1,6 @@
 # Bastiac
 
-Un jeu d'enquête pour téléphone, libre, gratuit, sans publicité et jouable sans connexion. Tu tries des cartes, tu opposes celles qui se contredisent, puis tu dis qui, comment et pourquoi.
+Un jeu d'enquête pour téléphone, libre, gratuit, sans publicité et jouable sans connexion. Tu tries des cartes, tu confrontes celles qui se contredisent, puis tu dis qui, comment et pourquoi.
 
 Ceci est un **prototype**. Il sert à savoir si les gestes et les déductions donnent envie de refaire une partie. Une seule enquête, « Le manoir », avec des textes provisoires et des dessins au crayon.
 

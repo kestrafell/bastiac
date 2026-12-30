@@ -122,7 +122,7 @@ main({
     }
     await page.locator('button.slot').first().click()
     await check(page, 'carte épinglée')
-    await g.press('Confronter à une autre épinglée')
+    await g.press('Confronter à une autre carte épinglée')
     await page.locator('button.slot:not([disabled])').first().click()
     await check(page, 'face à face')
     await page.locator('dialog').getByRole('button', { name: 'Annuler' }).click()

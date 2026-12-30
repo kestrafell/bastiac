@@ -24,7 +24,7 @@ const app = document.getElementById('app')!
 const live = document.getElementById('live')!
 
 const TYPES: Record<ClashType, string> = {
-  chronologique: '⏱ Chronologie', spatiale: '⌂ Lieu ou objet', linguistique: '✎ Mots', motif: '⚑ Motif',
+  chronologique: '⏱ Chronologie', spatiale: '⌂ Lieu ou objet', linguistique: '✎ Mots', motif: '⚑ Mobile',
 }
 const KINDS = { dit: '❝ Dit ou écrit', constat: '◉ Constaté' }
 
@@ -112,23 +112,23 @@ function casePage(): void {
       h('div', { class: 'head' },
         h('img', { src: image('couverture'), alt: '', width: '900', height: '1200' }),
         h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
-      code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une partie neuve.'),
+      code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une nouvelle partie.'),
       h('p', {}, c.intro),
       bastiac(HELLO, true),
       h('div', { class: 'stack' },
         sent && button('Jouer la partie reçue', () => begin(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
-        button(saved || sent ? 'Commencer une partie neuve' : 'Commencer', () => begin(drawParty(c, Math.random)), { class: saved || sent ? '' : 'main' })),
+        button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => begin(drawParty(c, Math.random)), { class: saved || sent ? '' : 'main' })),
       heading('h2', 'Ce que tu cherches'),
       h('p', {}, `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. À la fin, dis qui, comment et pourquoi.`),
       heading('h2', 'Les gestes'),
       h('p', { class: 'rule' }, 'Ce que quelqu\'un dit ou écrit peut être faux. Ce que tu constates est toujours vrai.'),
       h('ul', {},
-        h('li', {}, h('b', {}, '→ Droite'), ` : épingler au tableau. Il y a ${PLACES} places.`),
-        h('li', {}, h('b', {}, '← Gauche'), ' : archiver. Tu peux relire, mais reprendre une carte coûte 1 point. Le geste marche aussi sur une carte épinglée.'),
+        h('li', {}, h('b', {}, '→ Droite'), ` : épingler la carte au tableau, pour la garder sous les yeux. Il a ${PLACES} places.`),
+        h('li', {}, h('b', {}, '← Gauche'), ' : ranger la carte aux archives. Tu peux la relire, mais la remettre au tableau coûte 1 point. Le geste marche aussi sur une carte épinglée.'),
         h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte passe sous la pile, ${LATER} fois par partie.`),
-        h('li', {}, h('b', {}, '↑ Haut'), ' : confronter à une carte épinglée. Si rien ne se contredit, tu perds 3 points.')),
-      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, il faut accuser.`)))
+        h('li', {}, h('b', {}, '↑ Haut'), ' : confronter la carte à une autre, déjà épinglée. Si elles ne se contredisent pas, tu perds 3 points.')),
+      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut accuser.`)))
 }
 
 function begin(p: Party): void {
@@ -227,7 +227,7 @@ function act(d: Direction): void {
 }
 
 function chooseFor(id: string): void {
-  if (s.board.every((x) => x === id)) return say('Épingle d\'abord une carte : c\'est à elle que tu confronteras les autres.')
+  if (s.board.every((x) => x === id)) return say('Épingle d\'abord une carte : tu pourras ensuite lui confronter les autres.')
   picking = { why: 'confronter', card: id }
   say('Confronter à quelle carte du tableau ?')
 }
@@ -284,7 +284,7 @@ const full = (id: string): HTMLElement => {
 
 function read(id: string): void {
   dialog('Carte épinglée', [full(id)],
-    ...(s.over ? [] : [button('Confronter à une autre épinglée', () => { close(); chooseFor(id); play() }), button('Archiver', () => { close(); putAway(id) })]),
+    ...(s.over ? [] : [button('Confronter à une autre carte épinglée', () => { close(); chooseFor(id); play() }), button('Archiver', () => { close(); putAway(id) })]),
     button('Fermer', close))
 }
 
@@ -305,9 +305,9 @@ function settle(a: string, b: string): void {
   play()
   if (o.result === 'juste') {
     const { explain, opens, type } = contradictionOf(c, a, b)!
-    dialog('Ça ne colle pas', [
+    dialog('Contradiction trouvée', [
       h('p', {}, explain), h('p', { class: 'small' }, `Noté au carnet. ${TYPES[type]}.`),
-      opens !== undefined && h('p', {}, `${speakerOf(card(opens))} change de version. Sa carte est sur le dessus de la pile.`),
+      opens !== undefined && h('p', {}, `${speakerOf(card(opens))} change de version. Sa nouvelle déclaration est sur le dessus de la pile.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'faux') {
     const wrong = s.tried.length - s.found.length
@@ -318,7 +318,7 @@ function settle(a: string, b: string): void {
   } else if (o.result === 'personne') {
     dialog('Tu le sais déjà', [h('p', {}, `${speakerOf(card(a))} a changé de version, c'est noté. Cela ne coûte rien. Reste à savoir si la nouvelle version tient.`)], button('Continuer', close, { class: 'main' }))
   } else {
-    dialog('Déjà fait', [h('p', {}, 'Tu as déjà confronté ces deux cartes. Cela ne coûte rien.')], button('Continuer', close, { class: 'main' }))
+    dialog('Déjà fait', [h('p', {}, 'Tu as déjà confronté ces deux cartes. Recommencer ne coûte rien.')], button('Continuer', close, { class: 'main' }))
   }
 }
 
@@ -390,11 +390,11 @@ function end(answer: Answer): void {
         h('td', {}, nameOf(axis, truth[axis])), h('td', {}, proven.includes(axis) ? 'oui' : 'non')))),
     heading('h2', 'Ce qui s\'est passé'),
     h('p', {}, c.intrigues.find((i) => i.id === party.intrigue)!.story),
-    h('p', {}, `Mentaient aussi, pour autre chose : ${party.liars.map((id) => nameOf('qui', id)).join(' et ')}.`),
-    heading('h2', `Trouvé (${s.found.length})`),
-    s.found.length > 0 ? foundList(s.found) : h('p', {}, 'Rien.'),
-    heading('h2', `Manqué (${missed.length})`),
-    missed.length > 0 ? foundList(missed.map((x) => x.cards.join('|'))) : h('p', {}, 'Rien. Beau travail.'),
+    h('p', {}, `${party.liars.map((id) => nameOf('qui', id)).join(' et ')} mentaient aussi, mais pour cacher autre chose.`),
+    heading('h2', `Contradictions trouvées (${s.found.length})`),
+    s.found.length > 0 ? foundList(s.found) : h('p', {}, 'Aucune.'),
+    heading('h2', `Contradictions manquées (${missed.length})`),
+    missed.length > 0 ? foundList(missed.map((x) => x.cards.join('|'))) : h('p', {}, 'Aucune. Beau travail.'),
     h('p', {}, `Crédibilité restante : ${s.credibility} sur ${CREDIBILITY}.`),
     h('div', { class: 'stack' },
       button('Nouvelle partie', () => begin(drawParty(c, Math.random)), { class: 'main' }),
@@ -407,7 +407,7 @@ function end(answer: Answer): void {
 }
 
 function feedback(result: string): HTMLElement {
-  const asked = ['Tu refais une partie ?', 'Combien de minutes ?', 'Qu\'est-ce qui t\'a paru injuste ?', 'Quel geste t\'a gêné ?']
+  const asked = ['As-tu envie de refaire une partie ?', 'Combien de minutes a duré ta partie ?', 'Qu\'est-ce qui t\'a paru injuste ?', 'Quel geste t\'a gêné ?']
   const fields = asked.map((question) => ({ question, field: h('textarea', { rows: '2' }) }))
   return h('section', {},
     heading('h2', 'Ton avis de testeur'),

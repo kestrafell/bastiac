@@ -58,7 +58,7 @@ async function win(r, g, act) {
     await act('haut')
     await g.page.locator(`[data-key="carte-${other}"]`).click()
     await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
-    await g.page.getByRole('heading', { name: 'Ça ne colle pas' }).waitFor()
+    await g.page.getByRole('heading', { name: 'Contradiction trouvée' }).waitFor()
     await g.press('Continuer')
   }
   const s = await g.state()
