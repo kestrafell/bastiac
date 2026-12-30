@@ -12,7 +12,7 @@ const scenarios = (base) => ({
     await win(r, g, (d) => g.drag(...SWIPES[d]))
     assert.equal(await g.state(), null)
     await g.press('Étagère')
-    await g.page.getByText('1 affaire résolue sur 6').waitFor()
+    await g.page.getByText('1 solution trouvée sur 6').waitFor()
     // Les images viennent du jeu lui-même, et s'affichent.
     assert.ok(await g.page.locator('[data-key="enquete-manoir"] img').evaluate((x) => x.decode().then(() => x.naturalWidth > 0)))
     await g.page.locator('[data-key="enquete-manoir"]').click()
@@ -124,7 +124,7 @@ const scenarios = (base) => ({
     for (const bad of ['{', 'null', '{"manoir":3}', '{"manoir":["inconnu","inconnu"]}']) {
       await g.page.evaluate((x) => localStorage.setItem('bastiac.resolues', x), bad)
       await g.page.evaluate(() => dispatchEvent(new HashChangeEvent('hashchange')))
-      await g.page.getByText('Aucune affaire résolue sur 6').waitFor()
+      await g.page.getByText('6 solutions possibles, une par partie').waitFor()
     }
     assert.deepEqual(g.errors, [])
   },

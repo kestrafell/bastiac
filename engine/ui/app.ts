@@ -78,7 +78,7 @@ function shelf(): void {
     h('button', { type: 'button', class: 'cover', 'data-key': `enquete-${c.id}`, click: () => { casePage(); enter() } },
       h('img', { src: image('couverture'), alt: c.title, width: '900', height: '1200', draggable: 'false' }),
       h('span', { class: 'under' },
-        h('span', {}, `${count || 'Aucune'} affaire${count > 1 ? 's' : ''} résolue${count > 1 ? 's' : ''} sur ${total}`),
+        h('span', {}, count === 0 ? `${total} solutions possibles, une par partie` : `${count} solution${count > 1 ? 's' : ''} trouvée${count > 1 ? 's' : ''} sur ${total}`),
         h('span', { class: 'marks', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => h('i', { class: i < count ? 'on' : '' })))),
       load(c) && h('span', { class: 'tag' }, 'Partie en cours'))))
 }
@@ -106,7 +106,7 @@ function casePage(): void {
       h('div', { class: 'top' }, button('← Étagère', toShelf, { class: 'plain' })),
       h('div', { class: 'head' },
         h('img', { src: image('couverture'), alt: '', width: '900', height: '1200' }),
-        h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, `${c.suspects.length} suspects, ${c.intrigues.length} intrigues. Prototype.`))),
+        h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
       code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une partie neuve.'),
       h('p', {}, c.intro),
       bastiac(HELLO),
