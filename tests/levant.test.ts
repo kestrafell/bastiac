@@ -42,7 +42,10 @@ test('l’heure écrite et l’heure comptée par le jeu sont les mêmes', () =>
 test('la carte des montres dit vrai, et chaque heure dit laquelle elle est', () => {
   const watches = c.cards.find((x) => x.id === 'montres')!.versions[0].text
   const [station, train] = watches.split('À l\'heure du train')
-  for (const { id, name } of c.suspects) expect((GARE.includes(id) ? station : train)).toContain(name.split(' ')[0])
+  for (const { id, name, mark } of c.suspects) {
+    expect((GARE.includes(id) ? station : train)).toContain(name.split(' ')[0])
+    expect(mark).toBe(`montre : ${GARE.includes(id) ? 'gare' : 'train'}`)
+  }
   for (const card of c.cards.filter((x) => /^(dit|temoin|aveu|trace)-/.test(x.id))) for (const v of card.versions) expect(v.text).toMatch(/à ma montre|l'heure de la gare|l'heure du train/)
 })
 test('un témoin ne parle jamais de lui, et chaque suspect témoigne une fois', () => {

@@ -48,6 +48,11 @@ let trying: ((d: Direction) => void) | undefined
 const say = (text: string): void => { note = text; live.textContent = text }
 const card = (id: string): ShownCard => cardsOf(c, s).get(id)!
 const speakerOf = (x: ShownCard): string | undefined => c.suspects.find((p) => p.id === x.speaker)?.name
+/** Ce qu'il faut garder en tête sur cette personne : l'heure de sa montre, par exemple. */
+const mark = (x: ShownCard): HTMLElement | undefined => {
+  const text = c.suspects.find((p) => p.id === x.speaker)?.mark
+  return text === undefined ? undefined : h('span', { class: 'mark' }, text)
+}
 const whoIs = (x: ShownCard): string => c.suspects.find((p) => p.id === x.speaker)!.who
 const label = (x: ShownCard): string => x.speaker ? `${x.title}, ${speakerOf(x)}` : x.title
 
@@ -305,7 +310,7 @@ function play(): void {
       h('div', {},
         h('p', { class: 'kind' }, KINDS[x.kind]),
         heading('h2', x.title),
-        x.speaker !== undefined && h('p', { class: 'speaker' }, speakerOf(x)!),
+        x.speaker !== undefined && h('p', { class: 'speaker' }, speakerOf(x)!, ' ', mark(x)),
         x.speaker !== undefined && h('p', { class: 'small' }, whoIs(x)))),
     h('p', {}, x.text),
     x.detail !== undefined && h('p', { class: 'detail' }, x.detail))
@@ -447,7 +452,7 @@ const close = (): void => document.querySelector('dialog')?.close()
 const full = (id: string): HTMLElement => {
   const x = card(id)
   return h('div', { class: `mini ${x.kind}`, 'data-card': id },
-    h('p', { class: 'kind' }, KINDS[x.kind]), h('p', {}, h('b', {}, label(x))), h('p', {}, x.text),
+    h('p', { class: 'kind' }, KINDS[x.kind]), h('p', {}, h('b', {}, label(x)), ' ', mark(x)), h('p', {}, x.text),
     x.detail !== undefined && h('p', { class: 'detail' }, x.detail))
 }
 

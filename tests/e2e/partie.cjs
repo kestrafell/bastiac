@@ -40,6 +40,7 @@ const scenarios = (base) => ({
     }
     await h.drag(...SWIPES.haut)
     await h.page.locator(`[data-key^="carte-"][data-key$="-${honest}"]`).click()
+    assert.equal(await h.page.locator('dialog .mark').count(), 2)
     await h.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
     await h.page.locator('dialog').getByText('Tu perds 3 points').waitFor()
     assert.match(await h.page.locator('dialog').innerText(), /heure|moment/)
