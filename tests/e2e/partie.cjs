@@ -37,7 +37,7 @@ const scenarios = (base) => ({
     await g.page.locator('[data-key="enquete-ecluse"]').getByText('1 solution trouvée sur 6').waitFor()
     assert.deepEqual([await g.page.getByText('Partie en cours').count(), g.errors, g.outside], [1, [], []])
     const h = await open(browser, `${base}#partie=${r.partyCode(r.c, r.allParties(r.c)[3])}`, { id: 'ecluse' })
-    await h.page.getByRole('heading', { level: 1, name: 'L\'écluse' }).waitFor()
+    await h.page.getByRole('heading', { level: 1, name: 'Le bief' }).waitFor()
     await h.press('Jouer la partie reçue')
     assert.notEqual(await h.state(), null)
   },

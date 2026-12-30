@@ -118,7 +118,7 @@ const far = {
     p.soft([[560, 700], [500, 560], [440, 440], [396, 372]], { o: .4, w: 1.2 })
     for (const [x, y] of [[30, 690], [62, 676], [100, 694], [574, 600], [584, 640]]) for (let i = -3; i < 4; i++) p.soft([[x + i * 2, y], [x + i * 4, y - 24], [x + i * 7, y - 40 - p.r() * 12]], { w: 1.2, o: .6, passes: 1 })
     back(p, 474, 668, 122)
-    return titled(p, 'L\u2019écluse')
+    return titled(p, 'Le bief')
   },
 }
 

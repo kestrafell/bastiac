@@ -56,7 +56,7 @@ Côté technique, le web est retenu contre Godot et Flutter. Les jeux Kestrafell
 | Enquête | Lieu | La certitude retirée |
 |---|---|---|
 | 1 | Un manoir isolé | « Celui qui ment est coupable. » Ici, des innocents mentent aussi |
-| 2 | Une écluse | « Celui qui ment deux fois est coupable. » Ici, des innocents mentent deux fois, pour protéger quelqu'un |
+| 2 | Un canal, « Le bief » (dossier `cases/ecluse`) | « Celui qui ment deux fois est coupable. » Ici, des innocents mentent deux fois, pour protéger quelqu'un |
 | 3 | Un train de nuit | « Une heure est une heure. » Le train change de fuseau |
 | 4 | Une île | « Un témoin sincère a raison. » Ici, un témoin se trompe de bonne foi |
 
