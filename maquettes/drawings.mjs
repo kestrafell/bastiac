@@ -112,6 +112,10 @@ const far = {
     const deck = [[104, 566], [236, 458], [258, 456], [180, 570]]; p.fill(deck); p.line(p.shut(deck), { w: 1.8 })
     const cabin = [[124, 556], [124, 520], [168, 520], [168, 562]], side = [[168, 562], [168, 520], [208, 476], [208, 520]]
     p.solid(cabin); p.solid(side); p.hatch(side, 80, 5, { o: .45 }); p.solid(p.box(137, 530, 18, 14), { w: 1.2 })
+    // Le toit de la cabine déborde un peu, avec une épaisseur
+    const top = [[118, 516], [171, 516], [214, 470], [174, 470]]
+    p.solid([[118, 516], [171, 516], [171, 523], [118, 523]], { w: 1.5 }); p.solid([[171, 516], [214, 470], [214, 477], [171, 523]], { w: 1.5 })
+    p.solid(top, { w: 1.8 }); p.hatch(top, 12, 6, { o: .4 })
     // Lune et derniers nuages de l'orage
     p.line(p.oval(188, 156, 24), { w: 1.5 })
     for (const [x, y, w] of [[250, 176, 120], [400, 130, 150], [480, 190, 100]]) for (let i = 0; i < 4; i++) p.soft([[x - w / 2 + i * 9, y + i * 7], [x, y - 7 + i * 7], [x + w / 2 - i * 11, y + i * 7]], { w: 1.2, o: .35 })

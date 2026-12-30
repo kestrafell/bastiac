@@ -179,7 +179,7 @@ const contradictions: Contradiction[] = [
 
 export const ecluse: Case = {
   id: 'ecluse', version: 1, title: 'Le bief', liars: 2,
-  intro: 'La nuit du 13 juillet 1994, au bord d\'un bief : un bout de canal fermé par deux écluses. Il fait trop chaud pour dormir. À onze heures moins vingt, un orage bref coupe le courant et bloque l\'écluse du bas. Deux bateaux restent à quai. À l\'aube, on repêche Firmin Quesnoy, l\'éclusier. Il prenait sa retraite dans trois semaines. Sa montre s\'est arrêtée quand il est tombé à l\'eau : 23 h 20. Cinq personnes étaient là hier soir. Bastiac les a gardées au café.',
+  intro: 'La nuit du 13 au 14 juillet 1994, au bord d\'un bief : un bout de canal fermé par deux écluses. Il fait trop chaud pour dormir. À onze heures moins vingt, un orage bref coupe le courant et bloque l\'écluse du bas. Deux bateaux restent à quai. À l\'aube, on repêche Firmin Quesnoy, l\'éclusier. Il prenait sa retraite dans trois semaines. Sa montre s\'est arrêtée quand il est tombé à l\'eau : 23 h 20. Cinq personnes étaient là hier soir. Bastiac les a gardées au café.',
   advice: 'Ici, on ment aussi pour protéger quelqu\'un. Une personne prise deux fois en défaut n\'a pas forcément tué. Demande-toi où elle était à 23 h 20.',
   suspects: [
     { id: 'odile', name: 'Odile Wavrin' },
