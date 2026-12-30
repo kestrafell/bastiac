@@ -32,8 +32,17 @@ export const pairKey = (a: string, b: string): string => [a, b].sort().join('|')
 export const contradictionOf = (c: Case, a: string, b: string): Contradiction | undefined =>
   c.contradictions.find(({ cards: [x, y] }) => pairKey(x, y) === pairKey(a, b))
 
+const dealt = new WeakMap<Case, Map<string, Map<string, ShownCard>>>()
+
 export function cardsOf(c: Case, s: Session): Map<string, ShownCard> {
-  return new Map(deal(c, parseCode(c, s.code)!).map((card) => [card.id, card]))
+  const known = dealt.get(c) ?? new Map<string, Map<string, ShownCard>>()
+  dealt.set(c, known)
+  let cards = known.get(s.code)
+  if (!cards) {
+    cards = new Map(deal(c, parseCode(c, s.code)!).map((card) => [card.id, card]))
+    known.set(s.code, cards)
+  }
+  return cards
 }
 
 function shuffled(list: string[], rng: () => number): string[] {
@@ -108,8 +117,9 @@ export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   const key = pairKey(a, b)
   if (s.tried.includes(key)) return refuse(s, 'deja')
   const cards = cardsOf(c, s)
-  const answer = clash(cards.get(a)!, cards.get(b)!, new Set(s.observed))
-  if (answer === 'observer') return refuse(s, 'observer')
+  // Demandé que la paire soit juste ou non : sinon, la demande serait un indice.
+  if ([a, b].some((id) => cards.get(id)!.detail !== undefined && !s.observed.includes(id))) return refuse(s, 'observer')
+  const answer = clash(cards.get(a)!, cards.get(b)!)
   const tried = [...s.tried, key]
   if (answer === 'non') return { state: pay({ ...s, tried }, WRONG), result: 'faux' }
   const opens = contradictionOf(c, a, b)?.opens

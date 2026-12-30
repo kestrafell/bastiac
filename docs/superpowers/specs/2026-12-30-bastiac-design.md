@@ -202,7 +202,7 @@ Le linter ne comprend pas la prose. Chaque version de carte déclare donc ce qu'
         - { key: horloge.etat, from: "22:40", to: "24:00", value: arretee }
 ```
 
-**Deux cartes se contredisent quand elles donnent à la même clé deux valeurs différentes sur des heures qui se recouvrent.** Une clé sans heure vaut pour toute la soirée. Après minuit, on continue à compter : 0 h 30 s'écrit `24:30`. Les heures déclarées sont toujours celles d'une seule horloge de référence, même si le texte en donne une autre, comme dans le train. Cette seule règle couvre les quatre types. Un fait peut dépendre du détail à observer : la confrontation ne marche alors qu'après l'observation, et le jeu demande sans coût de regarder de plus près.
+**Deux cartes se contredisent quand elles donnent à la même clé deux valeurs différentes sur des heures qui se recouvrent.** Une clé sans heure vaut pour toute la soirée. Après minuit, on continue à compter : 0 h 30 s'écrit `24:30`. Les heures déclarées sont toujours celles d'une seule horloge de référence, même si le texte en donne une autre, comme dans le train. Cette seule règle couvre les quatre types. Un fait peut dépendre du détail à observer. Le jeu refuse donc, sans coût, toute confrontation avec une carte dont le détail n'a pas été observé. Il le fait que la paire soit juste ou non, pour ne rien dévoiler.
 
 Dans une partie, chaque suspect a un rôle : `honnete`, `menteur` (innocent qui ment) ou `coupable`. `when` donne les rôles acceptés pour un suspect, ou les réponses acceptées pour `methode` et `mobile`. Une liste veut dire « l'un de ceux-là ». Plusieurs lignes doivent être vraies ensemble. Il n'y a pas d'autre logique.
 

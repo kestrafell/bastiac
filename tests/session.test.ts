@@ -76,3 +76,10 @@ test('aucun geste ne change l’état reçu', () => {
   const s = frozen(fresh({ pile: ['f0', 'd3'], board: ['d0', 'f1'], archive: ['d1'] }))
   pin(s); archive(s); observe(c, s, 'f0'); confront(c, s, 'f0', 'd0'); confront(c, s, 'f0', 'f1'); restore(s, 'd1')
 })
+test('le jeu demande de regarder, que la paire soit juste ou non', () => {
+  const hidden = structuredClone(c)
+  hidden.cards.find((x) => x.id === 'em0')!.versions[0].detail = 'Une tache.'
+  const s = fresh({ pile: ['em0'], board: ['d0'] })
+  expect(confront(hidden, s, 'em0', 'd0')).toEqual({ state: s, result: 'observer' })
+  expect(confront(hidden, observe(hidden, s, 'em0').state, 'em0', 'd0').result).toBe('faux')
+})
