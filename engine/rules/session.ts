@@ -7,6 +7,7 @@ export const PLACES = 6
 export const CREDIBILITY = 9
 export const WRONG = 3
 export const RESTORE = 1
+export const LATER = 3
 
 export interface Session {
   code: string
@@ -15,7 +16,8 @@ export interface Session {
   second: string[]
   board: string[]
   archive: string[]
-  observed: string[]
+  /** Combien de fois on peut encore remettre une carte sous la pile. */
+  later: number
   /** Les paires déjà confrontées, justes ou fausses. */
   tried: string[]
   /** Les contradictions trouvées. */
@@ -25,7 +27,7 @@ export interface Session {
   over: boolean
 }
 
-export type Result = 'fait' | 'plein' | 'juste' | 'faux' | 'deja' | 'observer' | 'personne' | 'interdit'
+export type Result = 'fait' | 'plein' | 'juste' | 'faux' | 'deja' | 'personne' | 'interdit'
 export interface Outcome { state: Session; result: Result }
 
 export const pairKey = (a: string, b: string): string => [a, b].sort().join('|')
@@ -59,7 +61,7 @@ export function start(c: Case, p: Party, rng: () => number): Session {
   const pile = (n: 1 | 2) => shuffled(cards.filter((card) => card.pile === n).map((card) => card.id), rng)
   return {
     code: partyCode(c, p), pile: pile(1), second: pile(2),
-    board: [], archive: [], observed: [], tried: [], found: [], credibility: CREDIBILITY, over: false,
+    board: [], archive: [], later: LATER, tried: [], found: [], credibility: CREDIBILITY, over: false,
   }
 }
 
@@ -97,6 +99,12 @@ export function archive(s: Session): Outcome {
   return done(next({ ...s, archive: [...s.archive, s.pile[0]] }))
 }
 
+/** Remet la carte sous la pile en cours. */
+export function later(s: Session): Outcome {
+  if (s.over || s.later === 0 || s.pile.length < 2) return refuse(s)
+  return done({ ...s, later: s.later - 1, pile: [...s.pile.slice(1), s.pile[0]] })
+}
+
 export function restore(s: Session, card: string, out?: string): Outcome {
   if (s.over || !s.archive.includes(card)) return refuse(s)
   const placed = place({ ...s, archive: without(s.archive, card) }, card, out)
@@ -104,12 +112,6 @@ export function restore(s: Session, card: string, out?: string): Outcome {
 }
 
 const inHand = (s: Session, card: string): boolean => s.pile[0] === card || s.board.includes(card)
-
-export function observe(c: Case, s: Session, card: string): Outcome {
-  if (s.over || !(inHand(s, card) || s.archive.includes(card))) return refuse(s)
-  if (cardsOf(c, s).get(card)?.detail === undefined || s.observed.includes(card)) return refuse(s, 'deja')
-  return done({ ...s, observed: [...s.observed, card] })
-}
 
 export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   const allowed = a !== b && inHand(s, a) && inHand(s, b)
@@ -120,8 +122,6 @@ export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   // Déclaration contre aveu : elles se contredisent, mais le jeu l'a déjà dit en ouvrant l'aveu.
   const { speaker } = cards.get(a)!
   if (speaker !== undefined && speaker === cards.get(b)!.speaker) return refuse(s, 'personne')
-  // Demandé que la paire soit juste ou non : sinon, la demande serait un indice.
-  if ([a, b].some((id) => cards.get(id)!.detail !== undefined && !s.observed.includes(id))) return refuse(s, 'observer')
   const answer = clash(cards.get(a)!, cards.get(b)!)
   const tried = [...s.tried, key]
   if (answer === 'non') return { state: pay({ ...s, tried }, WRONG), result: 'faux' }

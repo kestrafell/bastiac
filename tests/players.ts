@@ -1,5 +1,5 @@
 import { clash } from '../engine/rules/clash'
-import { archive, cardsOf, confront, contradictionOf, observe, pairKey, pin, PLACES, restore, start, type Outcome, type Session } from '../engine/rules/session'
+import { archive, cardsOf, confront, contradictionOf, later, pairKey, pin, PLACES, restore, start, type Outcome, type Session } from '../engine/rules/session'
 import type { Case, Party, ShownCard } from '../engine/rules/types'
 import { AXES, judge, type Answer, type Verdict } from '../engine/rules/verdict'
 
@@ -38,7 +38,6 @@ export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdic
   const oppose = (a: string, b: string): void => {
     for (const id of [a, b]) {
       if (s.pile[0] !== id && !s.board.includes(id)) step(restore(s, id, spare([a, b])))
-      if (cards.get(id)!.detail) step(observe(c, s, id))
     }
     // Une des deux au moins doit être au tableau : ici, l'autre peut être en main.
     step(confront(c, s, a, b))
@@ -55,7 +54,9 @@ export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdic
         continue
       }
       // Rien à lui opposer encore : au tableau s'il reste une place, sinon aux archives.
-      step(partners(top).length === 0 && s.board.length < PLACES ? pin(s) : archive(s))
+      const alone = partners(top).length === 0
+      if (alone && s.board.length === PLACES && later(s).result === 'fait') step(later(s))
+      else step(alone && s.board.length < PLACES ? pin(s) : archive(s))
     }
   }
   sort()

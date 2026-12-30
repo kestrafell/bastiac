@@ -133,7 +133,6 @@ function checkWriting(c: Case): Problem[] {
       for (const f of v.facts) {
         for (const time of [f.from, f.to]) if (time !== undefined && !/^\d\d:[0-5]\d$/.test(time)) add(`Heure illisible dans ${card.id}/${v.id} : « ${time} ». Écris 22:40.`, card.id)
         if (f.from !== undefined && f.to !== undefined && minutes(f.from) >= minutes(f.to)) add(`Dans ${card.id}/${v.id}, le fait ${f.key} finit avant de commencer. Après minuit, on compte 24:30.`, card.id)
-        if (f.needsDetail && v.detail === undefined) add(`Dans ${card.id}/${v.id}, le fait ${f.key} dépend d'un détail qui n'est pas écrit.`, card.id)
       }
     }
   }

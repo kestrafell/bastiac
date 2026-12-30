@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { parseCode } from '../rules/party'
-import { cardsOf, CREDIBILITY, type Session } from '../rules/session'
+import { cardsOf, CREDIBILITY, LATER, type Session } from '../rules/session'
 import type { Case } from '../rules/types'
 
 const KEY = 'bastiac.partie'
@@ -25,8 +25,9 @@ export function load(c: Case): Session | undefined {
 
 function isWhole(c: Case, s: Session): boolean {
   if (typeof s.code !== 'string' || !parseCode(c, s.code)) return false
-  if (![s.pile, s.second, s.board, s.archive, s.observed, s.tried, s.found].every((x) => Array.isArray(x) && x.every((y) => typeof y === 'string'))) return false
+  if (![s.pile, s.second, s.board, s.archive, s.tried, s.found].every((x) => Array.isArray(x) && x.every((y) => typeof y === 'string'))) return false
   if (!Number.isInteger(s.credibility) || s.credibility < 0 || s.credibility > CREDIBILITY || s.over !== (s.credibility === 0)) return false
+  if (!Number.isInteger(s.later) || s.later < 0 || s.later > LATER) return false
   const cards = cardsOf(c, s)
   const held = [...s.pile, ...s.second, ...s.board, ...s.archive]
   // Chaque carte est à un seul endroit. Seul un aveu peut manquer.

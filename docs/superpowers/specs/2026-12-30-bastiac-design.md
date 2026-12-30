@@ -65,7 +65,7 @@ Seule l'enquête 1 fait partie de la première version. Les deux autres servent 
 
 ### Les cartes
 
-Une carte porte un texte de 200 signes au plus et, parfois, un détail à observer. Il y a deux sortes de cartes :
+Une carte porte un texte de 200 signes au plus et, parfois, un détail en dessous, toujours visible. C'est au joueur de le remarquer. Il y a deux sortes de cartes :
 
 - **Ce que quelqu'un dit ou écrit** (déclaration, aveu, lettre, registre) **peut être faux.**
 - **Ce que l'enquêteur constate** (objet, trace, événement) **est toujours vrai.**
@@ -80,7 +80,7 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 |---|---|---|
 | Droite | Épingler au tableau, 6 places. S'il est plein, on choisit la carte qui part aux archives | 0 |
 | Gauche | Archiver. La carte reste lisible | 0 |
-| Bas | Observer le détail. La carte porte une marque quand il y en a un | 0 |
+| Bas | Plus tard : la carte passe sous la pile, trois fois par partie | 0 |
 | Haut | Confronter à une carte épinglée | 3 si rien ne se contredit |
 
 - Remettre une carte archivée au tableau coûte 1 point. On peut toujours la relire gratuitement.
@@ -97,9 +97,9 @@ Ces valeurs viennent de joueurs simulés, sur les vraies règles et les 36 parti
 
 | Départ, erreur, reprise | Sans juger | Moyen | Attentif | Très attentif |
 |---|---|---|---|---|
-| 8, 3, 1 | 1 % | 6 % | 44 % | 80 % |
-| **9, 3, 1** | **1 %** | **8 %** | **51 %** | **83 %** |
-| 10, 3, 1 | 1 % | 10 % | 56 % | 87 % |
+| 8, 3, 1 | 1 % | 7 % | 45 % | 80 % |
+| **9, 3, 1** | **1 %** | **9 %** | **49 %** | **83 %** |
+| 7, 3, 1 | 0 % | 5 % | 36 % | 72 % |
 
 Les chiffres donnent la part d'affaires résolues avec toutes les preuves. Moyen : voit 60 % des contradictions, en imagine dans 20 % des autres paires. Attentif : 85 % et 8 %. Très attentif : 95 % et 3 %. Chacun croit aussi voir, de temps en temps, une contradiction entre deux cartes sans rapport : à peu près une fois par partie, une fois toutes les deux parties, une fois toutes les huit parties. Ces taux sont des suppositions. Le prototype dira si de vrais joueurs trouvent cela trop dur.
 
@@ -202,7 +202,7 @@ Le linter ne comprend pas la prose. Chaque version de carte déclare donc ce qu'
         - { key: horloge.etat, from: "22:40", to: "24:00", value: arretee }
 ```
 
-**Deux cartes se contredisent quand elles donnent à la même clé deux valeurs différentes sur des heures qui se recouvrent.** Une clé sans heure vaut pour toute la soirée. Après minuit, on continue à compter : 0 h 30 s'écrit `24:30`. Les heures déclarées sont toujours celles d'une seule horloge de référence, même si le texte en donne une autre, comme dans le train. Cette seule règle couvre les quatre types. Un fait peut dépendre du détail à observer. Le jeu refuse donc, sans coût, toute confrontation avec une carte dont le détail n'a pas été observé. Il le fait que la paire soit juste ou non, pour ne rien dévoiler. Il refuse aussi, sans coût, d'opposer une déclaration à l'aveu de la même personne : les deux se contredisent, mais le jeu l'a déjà dit en ouvrant l'aveu.
+**Deux cartes se contredisent quand elles donnent à la même clé deux valeurs différentes sur des heures qui se recouvrent.** Une clé sans heure vaut pour toute la soirée. Après minuit, on continue à compter : 0 h 30 s'écrit `24:30`. Les heures déclarées sont toujours celles d'une seule horloge de référence, même si le texte en donne une autre, comme dans le train. Cette seule règle couvre les quatre types. Le jeu refuse, sans coût, d'opposer une déclaration à l'aveu de la même personne : les deux se contredisent, mais le jeu l'a déjà dit en ouvrant l'aveu.
 
 Dans une partie, chaque suspect a un rôle : `honnete`, `menteur` (innocent qui ment) ou `coupable`. `when` donne les rôles acceptés pour un suspect, ou les réponses acceptées pour `methode` et `mobile`. Une liste veut dire « l'un de ceux-là ». Plusieurs lignes doivent être vraies ensemble. Il n'y a pas d'autre logique.
 

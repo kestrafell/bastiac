@@ -56,7 +56,6 @@ async function win(r, g, act) {
     if (!s.board.includes(other)) { await act('droite'); continue }
     await act('haut')
     await g.page.locator(`[data-key="carte-${other}"]`).click()
-    for (const observe = g.page.locator('dialog').getByRole('button', { name: /^Observer/ }); await observe.count() > 0;) await observe.first().click()
     await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
     await g.page.getByRole('heading', { name: 'Ça ne colle pas' }).waitFor()
     await g.press('Continuer')

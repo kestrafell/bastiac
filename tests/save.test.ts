@@ -23,6 +23,7 @@ test.each([
   ['carte inconnue', JSON.stringify({ ...s, pile: [...s.pile, 'zzz'] })],
   ['carte en double', JSON.stringify({ ...s, board: [s.pile[0]] })],
   ['carte perdue', JSON.stringify({ ...s, pile: s.pile.slice(1) })],
+  ['trop de « plus tard »', JSON.stringify({ ...s, later: 4 })],
   ['crédibilité absurde', JSON.stringify({ ...s, credibility: 'x' })],
 ])('%s : partie neuve, sans erreur', (_, text) => {
   store.set('bastiac.partie', text)

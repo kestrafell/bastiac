@@ -3,7 +3,7 @@ import './style.css'
 import { manoir } from '../../cases/manoir/case'
 import { drawParty, parseCode } from '../rules/party'
 import {
-  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, observe, pin, PLACES, restore, start,
+  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, LATER, later, pin, PLACES, restore, start,
   type Outcome, type Session,
 } from '../rules/session'
 import type { ClashType, Party, ShownCard } from '../rules/types'
@@ -31,7 +31,7 @@ const say = (text: string): void => { note = text; live.textContent = text }
 const card = (id: string): ShownCard => cardsOf(c, s).get(id)!
 const speakerOf = (x: ShownCard): string | undefined => c.suspects.find((p) => p.id === x.speaker)?.name
 const label = (x: ShownCard): string => x.speaker ? `${x.title}, ${speakerOf(x)}` : x.title
-const hasMark = (id: string): boolean => card(id).detail !== undefined && !s.observed.includes(id)
+
 
 function button(text: string, act: () => void, props: Parameters<typeof h>[1] = {}): HTMLButtonElement {
   return h('button', { type: 'button', click: act, ...props }, text)
@@ -67,7 +67,7 @@ function home(): void {
       h('ul', {},
         h('li', {}, h('b', {}, '→ Droite'), ` : épingler au tableau. Il y a ${PLACES} places.`),
         h('li', {}, h('b', {}, '← Gauche'), ' : archiver. Tu peux relire, mais reprendre une carte coûte 1 point.'),
-        h('li', {}, h('b', {}, '↓ Bas'), ' : observer le détail d\'une carte marquée ●. Gratuit.'),
+        h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte passe sous la pile, ${LATER} fois par partie.`),
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter à une carte épinglée. Si rien ne se contredit, tu perds 3 points.')),
       h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, il faut accuser. Trois personnes mentent, une seule a tué. À la fin, dis qui, comment et pourquoi.`),
       h('div', { class: 'stack' },
@@ -104,9 +104,7 @@ function play(): void {
     heading('h2', x.title),
     x.speaker !== undefined && h('p', { class: 'speaker' }, speakerOf(x)!),
     h('p', {}, x.text),
-    x.detail !== undefined && (s.observed.includes(x.id)
-      ? h('p', { class: 'detail' }, x.detail)
-      : h('p', { class: 'mark' }, '● Un détail à observer')))
+    x.detail !== undefined && h('p', { class: 'detail' }, x.detail))
   if (view && !choosing && !s.over) followSwipe(view, (d) => act(d))
 
   show(
@@ -123,7 +121,7 @@ function play(): void {
         ? h('div', { class: 'moves one' }, button('Annuler', cancel, { 'data-key': 'annuler' }))
         : h('div', { class: 'moves' },
           move('gauche', '←', 'Archiver', !x || s.over),
-          move('bas', '↓', 'Observer', !x || s.over || !hasMark(x.id)),
+          move('bas', '↓', `Plus tard (${s.later})`, later(s).result !== 'fait'),
           move('haut', '↑', 'Confronter', !x || s.over),
           move('droite', '→', 'Épingler', !x || s.over)),
       h('section', { class: `board${choosing ? ' choosing' : ''}`, 'aria-label': 'Tableau' },
@@ -132,7 +130,7 @@ function play(): void {
           if (id === undefined) return h('span', { class: 'slot' }, '·')
           const y = card(id)
           return h('button', { type: 'button', class: `slot ${y.kind}`, 'data-key': `carte-${id}`, disabled: picking?.card === id, click: () => touch(id) },
-            h('small', {}, y.kind === 'dit' ? '❝' : '◉', hasMark(id) ? ' ●' : ''), ' ', label(y))
+            h('small', {}, y.kind === 'dit' ? '❝' : '◉'), ' ', label(y))
         }))),
     h('footer', {},
       button(`Archives (${s.archive.length})`, () => archives(), { 'data-key': 'archives', disabled: choosing }),
@@ -154,7 +152,11 @@ function act(d: Direction): void {
   const id = s.pile[0]
   if (id === undefined || s.over || picking) return
   if (d === 'gauche') { apply(archive(s)); say('') }
-  if (d === 'bas') look(id)
+  if (d === 'bas') {
+    const o = later(s)
+    apply(o)
+    say(o.result === 'fait' ? 'Carte remise sous la pile.' : s.later === 0 ? `Tu as déjà remis ${LATER} cartes à plus tard.` : 'C\'est la dernière carte de la pile.')
+  }
   if (d === 'haut') chooseFor(id)
   if (d === 'droite') {
     const o = pin(s)
@@ -162,14 +164,6 @@ function act(d: Direction): void {
     else { apply(o); say('') }
   }
   play()
-}
-
-function look(id: string): void {
-  const o = observe(c, s, id)
-  if (o.result !== 'fait') return say('Rien de plus à observer sur cette carte.')
-  apply(o)
-  say(card(id).detail!)
-  note = ''
 }
 
 function chooseFor(id: string): void {
@@ -219,22 +213,19 @@ const full = (id: string): HTMLElement => {
   const x = card(id)
   return h('div', { class: `mini ${x.kind}`, 'data-card': id },
     h('p', { class: 'kind' }, KINDS[x.kind]), h('p', {}, h('b', {}, label(x))), h('p', {}, x.text),
-    x.detail !== undefined && h('p', { class: s.observed.includes(id) ? 'detail' : 'mark' }, s.observed.includes(id) ? x.detail : '● Un détail à observer'))
+    x.detail !== undefined && h('p', { class: 'detail' }, x.detail))
 }
 
 function read(id: string): void {
   dialog('Carte épinglée', [full(id)],
-    ...(hasMark(id) && !s.over ? [button('Observer', () => { look(id); play(); read(id) })] : []),
     ...(s.over ? [] : [button('Confronter à une autre épinglée', () => { close(); chooseFor(id); play() })]),
     button('Fermer', close))
 }
 
 /** Les deux cartes côte à côte, avant de risquer sa crédibilité. */
 function oppose(a: string, b: string): void {
-  const marks = [a, b].filter(hasMark)
   dialog('Ces deux cartes se contredisent ?', [full(a), full(b)],
-    ...marks.map((id) => button(`Observer : ${card(id).title}`, () => { look(id); play(); oppose(a, b) })),
-    ...(marks.length > 0 ? [] : [button('Confronter', () => settle(a, b), { class: 'main' })]),
+    button('Confronter', () => settle(a, b), { class: 'main' }),
     button('Annuler', () => { close(); cancel() }))
     .addEventListener('cancel', cancel)
 }
@@ -271,7 +262,6 @@ function archives(): void {
     ...[...s.archive].reverse().map((id) => {
       const box = full(id)
       const row = h('div', { class: 'row' },
-        hasMark(id) && !s.over && button('Observer', () => { look(id); play(); archives() }, { 'aria-label': `Observer : ${label(card(id))}` }),
         !s.over && button('Reprendre (−1)', () => { close(); takeBack(id) }, { 'aria-label': `Reprendre pour 1 point : ${label(card(id))}` }))
       box.append(row)
       return box

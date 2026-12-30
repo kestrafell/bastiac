@@ -28,7 +28,6 @@ const scenarios = (base) => ({
       if (!target) { await g.drag(...SWIPES.droite); continue }
       await g.drag(...SWIPES.haut)
       await g.page.locator(`[data-key="carte-${target}"]`).click()
-      for (const observe = g.page.locator('dialog').getByRole('button', { name: /^Observer/ }); await observe.count() > 0;) await observe.first().click()
       await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
       await g.page.getByRole('heading', { name: 'Rien ne se contredit' }).waitFor()
       await g.press('Continuer')
@@ -81,6 +80,16 @@ const scenarios = (base) => ({
     const page = await context.newPage()
     await page.goto(base)
     assert.match(await page.locator('body').innerText(), /navigateur/)
+  },
+
+  async 'plus tard, trois fois'(browser) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    const first = (await g.state()).pile
+    for (let i = 0; i < 4; i++) await g.drag(...SWIPES.bas)
+    const s = await g.state()
+    assert.deepEqual([s.later, s.pile], [0, [...first.slice(3), ...first.slice(0, 3)]])
+    assert.ok(await g.page.getByRole('button', { name: /^Plus tard/ }).isDisabled())
   },
 
   async 'un geste hésitant ne joue rien'(browser) {

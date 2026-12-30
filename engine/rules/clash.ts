@@ -13,16 +13,5 @@ const to = (f: Fact): number => (f.to === undefined ? Infinity : minutes(f.to))
 const contradicts = (a: Fact, b: Fact): boolean =>
   a.key === b.key && a.value !== b.value && from(a) < to(b) && from(b) < to(a)
 
-/** Sans `seen`, tous les détails comptent comme observés. */
-export function clash(a: ShownCard, b: ShownCard, seen?: ReadonlySet<string>): 'oui' | 'non' | 'observer' {
-  const visible = (card: ShownCard, fact: Fact): boolean => !fact.needsDetail || !seen || seen.has(card.id)
-  let hidden = false
-  for (const x of a.facts) {
-    for (const y of b.facts) {
-      if (!contradicts(x, y)) continue
-      if (visible(a, x) && visible(b, y)) return 'oui'
-      hidden = true
-    }
-  }
-  return hidden ? 'observer' : 'non'
-}
+export const clash = (a: ShownCard, b: ShownCard): 'oui' | 'non' =>
+  a.facts.some((x) => b.facts.some((y) => contradicts(x, y))) ? 'oui' : 'non'

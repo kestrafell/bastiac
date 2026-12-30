@@ -79,7 +79,6 @@ main({
     for (let i = 0; i < 30; i++) {
       const s = await g.state()
       if (s.pile.length === 0) break
-      await page.keyboard.press('ArrowDown')
       await check(page, `carte ${s.pile[0]}`)
       if (size === '100%') {
         const tall = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)

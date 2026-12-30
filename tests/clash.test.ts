@@ -17,12 +17,6 @@ test.each([
   expect(clash(card('a', a), card('b', b))).toBe(expected)
   expect(clash(card('b', b), card('a', a))).toBe(expected)
 })
-test('un détail non observé', () => {
-  const hidden = card('a', { ...fact('a'), needsDetail: true })
-  expect(clash(hidden, card('b', fact('b')), new Set())).toBe('observer')
-  expect(clash(hidden, card('b', fact('b')), new Set(['a']))).toBe('oui')
-  expect(clash(hidden, card('b', fact('b')))).toBe('oui')
-})
 test('une clé différente ne dit rien', () => {
   expect(clash(card('a', fact('a')), card('b', { key: 'volet', value: 'b' }))).toBe('non')
 })
