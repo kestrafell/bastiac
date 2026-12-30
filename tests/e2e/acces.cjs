@@ -161,5 +161,8 @@ main({
     await g.press('J\'accuse')
     await page.getByRole('heading', { level: 1 }).waitFor()
     await check(page, 'verdict')
+    await g.press('Partager mon résultat')
+    await page.locator('.poster img').waitFor()
+    await check(page, 'partager')
   }]))),
 })

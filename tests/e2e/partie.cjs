@@ -354,7 +354,12 @@ const scenarios = (base) => ({
 
     const g = await open(browser, 'about:blank#', {})
     const calls = []
+    let asked = 0
     let up = true
+    await g.context.route('https://votes.test/idees.php', (route) => {
+      asked++
+      return up ? route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: [{ id: 'phare', title: 'Le phare <b>', place: 'a', victim: 'b', suspects: 'c', lie: 'd', author: 'Zoé' }, { id: '../x' }, null] }) : route.abort()
+    })
     await g.context.route('https://votes.test/', (route) => {
       const q = route.request()
       calls.push([q.method(), q.postData()])
@@ -385,10 +390,42 @@ const scenarios = (base) => ({
     assert.equal(new Set(sent.map((x) => x.get('t'))).size, 1)
     await g.press('Étagère')
     await g.press('Catalogue')
-    await g.page.getByText('★ 2,0 sur 5, 2 votes').waitFor()
-    await g.press('Voir les dernières étoiles')
+    // Les étoiles des autres arrivent toutes seules, une fois.
     await g.page.getByText('★ 1,0 sur 5, 1 vote', { exact: false }).waitFor()
-    assert.deepEqual(calls.at(-1), ['GET', null])
+    assert.deepEqual([calls.length, calls.at(-1), asked], [4, ['GET', null], 1])
+    await g.press('Idées (3)')
+    await g.page.getByRole('heading', { name: 'Le phare <b>' }).waitFor()
+    await g.page.getByText('Proposée par Zoé').waitFor()
+    await g.press('Enquêtes (')
+    assert.deepEqual([calls.length, asked], [4, 1])
+    // Sans réseau, on garde les dernières connues. Une partie ne demande rien.
+    up = false
+    await g.page.reload()
+    assert.equal(calls.length, 4)
+    await g.press('Catalogue')
+    await g.page.getByText('Le site ne répond pas').waitFor()
+    // Ce Chromium perd parfois le stockage d'un fichier local au rechargement.
+    if (base.startsWith('http')) await g.page.getByText('★ 1,0 sur 5, 1 vote', { exact: false }).waitFor()
+  },
+
+  async 'le menu du téléphone reçoit un message, ou une image'(browser) {
+    const g = await open(browser, 'about:blank#', {})
+    await g.page.addInitScript(() => {
+      window.parti = []
+      navigator.canShare = (x) => x.files?.[0]?.type === 'image/png'
+      navigator.share = async (x) => { window.parti.push([x.text, x.files?.[0]?.name, x.files?.[0]?.size > 9000]); if (window.parti.length === 1) throw new DOMException('', 'AbortError') }
+    })
+    await g.page.goto(base)
+    await g.press('Voter pour la prochaine')
+    await g.press('Écrire mon idée')
+    await g.page.getByRole('textbox', { name: 'Titre' }).fill('Le phare <b>')
+    await g.press('Partager cette idée')
+    await g.press('Envoyer le message')
+    await g.press('Envoyer l\'image')
+    const all = await g.page.evaluate(() => window.parti)
+    assert.match(all[0][0], /^Idée d'enquête pour Bastiac\nTitre : Le phare <b>/)
+    assert.deepEqual([all[0].slice(1), all[1], g.errors], [[undefined, false], [undefined, 'bastiac.png', true], []])
+    assert.equal(await g.page.getByText('ne s\'ouvre pas').count(), 0)
   },
 
   async 'un code emporte tout sur un autre appareil, sans rien effacer'(browser) {
@@ -430,7 +467,12 @@ const scenarios = (base) => ({
     await d.press('Retirer sans noter')
     await d.press('Étagère')
     await a.press('Partager mon étagère')
+    await a.press('Copier le texte')
     const shared = await a.page.waitForFunction((x) => window.copie !== x && window.copie, code).then((x) => x.jsonValue())
+    // Sans menu de partage : WhatsApp reçoit le même message, et l'image s'enregistre.
+    assert.equal(new URL(await a.page.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).searchParams.get('text'), shared)
+    const [file] = await Promise.all([a.page.waitForEvent('download'), a.page.getByRole('link', { name: 'Enregistrer' }).click()])
+    assert.equal(file.suggestedFilename(), 'bastiac.png')
     assert.match(shared, /Le manoir ★★★★, L'heure de trop/)
     await d.press('Changer d')
     await d.page.getByLabel('Colle ici').fill(shared)

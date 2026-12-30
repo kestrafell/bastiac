@@ -145,6 +145,10 @@ Ces écrits ne nomment jamais un suspect. Chaque méthode et chaque mobile vaut 
 
 Une énumération de toutes les parties a confirmé que cette structure respecte les règles du linter décrites plus bas. Elle ne dit rien de la qualité des indices, ni du plaisir de jeu.
 
+### Partager
+
+L'étagère, une idée et un résultat se partagent par le menu du téléphone : un message pour WhatsApp, Messenger ou les SMS, une image pour Instagram ou Facebook. Sans ce menu : un lien WhatsApp, un courriel, une image à enregistrer, ou le texte à copier. L'image est dessinée sur l'appareil. Aucun outil des réseaux sociaux n'est chargé dans le jeu. Un résultat partagé ne dit jamais la solution. Le code personnel ne se partage pas ainsi.
+
 ### Une enquête se suffit à elle-même
 
 On peut ouvrir la série par n'importe quelle enquête. Sa page explique donc tout : le lieu, le rôle du joueur, les suspects, les gestes, ce qui peut mentir, et sa règle propre. Aucun texte ne compare avec une autre enquête, ne la cite, ni ne suppose qu'on y a joué. Son dossier contient ses textes et ses images, et n'emprunte rien aux autres. Un test vérifie ce qui peut l'être.
@@ -285,7 +289,7 @@ Tout peut se faire depuis le site de GitHub. Pour ceux qui n'ont pas de compte, 
 
 Fait : une idée tient en cinq lignes (`Titre`, `Où et quand`, `La victime`, `Les suspects`, `Le mensonge`). Le jeu les montre au vote, relit celle qu'on a reçue et copie le tout en texte. Il n'en fabrique pas au hasard : cela remplirait la boîte de propositions vides. Ce texte est aussi le fichier rangé dans `ideas/`. Une ligne vide est une invitation à compléter.
 
-L'envoi sans compte (écrit, pas en ligne) : « Proposer mon idée » l'envoie à kestrafell.com, cinq lignes remplies, sans lien, deux par jour et par connexion. Elle attend dans une page privée, où l'on corrige, publie, refuse ou remplace l'originale. Une idée publiée se voit dans tous les jeux avec « Voir les nouvelles idées », sans nouvelle version, et se note aussitôt. Son texte se copie ensuite dans `ideas/`, sous le même nom, pour garder ses votes.
+L'envoi sans compte (écrit, pas en ligne) : « Proposer mon idée » l'envoie à kestrafell.com, cinq lignes remplies, sans lien, deux par jour et par connexion. Elle attend dans une page privée, où l'on corrige, publie, refuse ou remplace l'originale. Une idée publiée se voit dans tous les jeux à l'ouverture des idées, sans nouvelle version, et se note aussitôt. Son texte se copie ensuite dans `ideas/`, sous le même nom, pour garder ses votes.
 
 Le chemin d'une idée vers une enquête (proposé), une fois le dépôt ouvert :
 
@@ -298,7 +302,7 @@ Le chemin d'une idée vers une enquête (proposé), une fois le dépôt ouvert :
 
 But : dans le catalogue, chacun voit ce qui a reçu des étoiles de tous. Fait : on note de 1 à 5 chaque enquête et chaque idée ; le catalogue affiche la moyenne et le nombre de votes de `votes/votes.json`, et peut trier par note. Reste à faire : recevoir les votes. D'ici là, le fichier est vide et le catalogue écrit « Pas encore de vote reçu ».
 
-Le vote commun sans compte (écrit, pas en ligne) : kestrafell.com reçoit la note seulement quand on touche « Envoyer ma note », et ne rend les totaux que sur « Voir les dernières étoiles ». Le serveur garde l'objet noté, la note et l'empreinte d'un numéro tiré au sort, sans nom ni cookie. Sans compte, une personne peut voter plusieurs fois : une limite par adresse freine les abus sans les empêcher. Ces étoiles restent donc un avis. Les votes sont recopiés dans `votes/votes.json` à chaque version, et le jeu les affiche hors ligne. Il reste entièrement jouable sans ce service, qui doit être décrit dans la page « À propos » avant sa mise en route.
+Le vote commun sans compte (écrit, pas en ligne) : kestrafell.com reçoit la note seulement quand on touche « Envoyer ma note », et rend les totaux quand on ouvre le catalogue ou les idées, au plus toutes les cinq minutes. Une partie, elle, ne demande jamais rien en ligne. Le classement part de cinq votes imaginaires à 3 étoiles, pour qu'un seul vote ne prenne pas la tête. Le serveur garde l'objet noté, la note et l'empreinte d'un numéro tiré au sort, sans nom ni cookie. Sans compte, une personne peut voter plusieurs fois : une limite par adresse freine les abus sans les empêcher. Ces étoiles restent donc un avis. Les votes sont recopiés dans `votes/votes.json` à chaque version, et le jeu les affiche hors ligne. Il reste entièrement jouable sans ce service, qui doit être décrit dans la page « À propos » avant sa mise en route.
 
 ### Les fiches de contributeur
 

@@ -10,8 +10,11 @@ test('la moyenne et le nombre de votes', () => {
   expect(scoreText(scoreOf(votes, 'd')!)).toBe('★ 1,0 sur 5, 1 vote')
   for (const key of ['b', 'abime', 'faux', 'inconnu']) expect(scoreOf(votes, key)).toBeUndefined()
 })
-test('à note égale, le plus voté passe devant, et sans vote l’ordre reste', () => {
-  expect(byScore(['x', 'd', 'a', 'y', 'c'], votes, (x) => x)).toEqual(['c', 'a', 'd', 'x', 'y'])
+test('beaucoup de bonnes notes passent devant une seule excellente', () => {
+  const some: Votes = { un: [0, 0, 0, 0, 1], cent: [0, 0, 0, 20, 80], mauvais: [1, 0, 0, 0, 0] }
+  expect(byScore(['mauvais', 'x', 'un', 'y', 'cent'], some, (x) => x)).toEqual(['cent', 'un', 'x', 'y', 'mauvais'])
+  // À note égale, le plus voté passe devant.
+  expect(byScore(['a', 'c'], votes, (x) => x)).toEqual(['c', 'a'])
 })
 test('chaque vote du dépôt désigne une enquête ou une idée qui existe', () => {
   const all = JSON.parse(readFileSync('votes/votes.json', 'utf8')) as Votes

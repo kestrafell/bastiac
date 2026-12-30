@@ -32,18 +32,23 @@ const reach = (url: string, body?: URLSearchParams): Promise<Response> =>
   fetch(url, { method: body ? 'POST' : 'GET', body, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: AbortSignal.timeout(10_000) })
 const newToken = (): string => [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('')
 
+/** Combien de notes sont parties : un total demandé avant ne doit pas effacer la réponse. */
+let posted = 0
+
 async function ask(body?: URLSearchParams): Promise<boolean> {
+  const before = posted
   try {
     const answer = await reach(SERVICE, body)
     if (!answer.ok) return false
-    writeJson(RECEIVED, clean(await answer.json()))
+    const totals = clean(await answer.json())
+    if (body) posted++
+    if (body || posted === before) writeJson(RECEIVED, totals)
     return true
   } catch {
     return false
   }
 }
 
-export const refresh = (): Promise<boolean> => ask()
 
 /** Le numéro est gardé avant l'envoi : une note envoyée deux fois ne compte qu'une fois. */
 export async function send(key: string, note: number): Promise<boolean> {
@@ -63,7 +68,7 @@ export function onlineIdeas(): Shared[] {
   const all = readJson(ONLINE)
   return Array.isArray(all) ? all.filter((x): x is Shared => isIdea(x) && /^[a-z0-9-]{1,60}$/.test(x.id) && ['string', 'undefined'].includes(typeof (x as Shared).author)) : []
 }
-export async function refreshIdeas(): Promise<boolean> {
+async function refreshIdeas(): Promise<boolean> {
   try {
     const answer = await reach(IDEAS_URL)
     const all: unknown = answer.ok && await answer.json()
@@ -91,3 +96,20 @@ export async function propose(idea: Idea, token: string, author: string, from = 
   }
 }
 export { newToken }
+
+/** On ne redemande pas avant cinq minutes. */
+const FRESH = 5 * 60_000
+let last = -Infinity
+let running: Promise<boolean> | undefined
+
+/** Charge les étoiles et les idées. Appelé quand on ouvre le catalogue ou les idées. Rien à faire : rien. Sinon, dit si le site a répondu. */
+export async function sync(): Promise<boolean | undefined> {
+  if (SERVICE === '' || performance.now() - last < FRESH) return undefined
+  running ??= Promise.all([ask(), refreshIdeas()]).then((all) => {
+    running = undefined
+    const ok = all.every(Boolean)
+    if (ok) last = performance.now()
+    return ok
+  })
+  return running
+}

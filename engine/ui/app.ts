@@ -18,6 +18,7 @@ import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
 import { addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
 import { backup, restore as useCode, shareShelf } from './backup'
+import { share, type Share } from './share'
 import { ideaCount, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { trial } from './trial'
@@ -141,7 +142,10 @@ function transfer(): void {
     h('p', {}, h('b', {}, 'Pour toi. '), 'Ce code emporte tout sur ton ordinateur, ton téléphone ou ta tablette : étagère, solutions, parties en cours, notes et idées. Ne le donne pas : il permet de changer tes votes.'),
     copyButton('Copier mon code', () => backup(CASES)),
     h('p', {}, h('b', {}, 'Pour quelqu\'un d\'autre. '), 'Celui-ci ne contient que les titres de ton étagère, avec tes étoiles.'),
-    copyButton('Partager mon étagère', () => shareShelf(CASES)),
+    button('Partager mon étagère', () => offer({
+      text: shareShelf(CASES), title: 'Mes enquêtes', covers: onShelf(CASES).map((x) => image('couverture', x)!),
+      lines: onShelf(CASES).map((x) => `${x.title} ${'★'.repeat(readStars(`enquete:${x.id}`))}`.trim()),
+    })),
     h('label', { class: 'ask' }, 'Colle ici un code reçu', field), said,
   ],
   button('Utiliser ce code', () => {
@@ -151,6 +155,8 @@ function transfer(): void {
     dialog('C\'est fait', [h('p', {}, got === 'tout' ? 'Tes affaires sont là. Les parties, les solutions et les idées de cet appareil sont gardées.' : 'Les titres reçus sont sur ton étagère, avec les tiens.')], button('Continuer', close, { class: 'main' }))
   }, { class: 'main' }), button('Fermer', close))
 }
+
+const offer = (what: Share): void => share({ dialog, button, close, copyButton }, what)
 
 function openCase(x: Case): void {
   c = x
@@ -570,8 +576,11 @@ function end(answer: Answer): void {
     h('div', { class: 'stack' },
       button('Nouvelle partie', () => begin(drawParty(c, Math.random)), { class: 'main' }),
       button('Étagère', toShelf),
-      // Le chemin d'un fichier ouvert sur un téléphone ne dirait rien à quelqu'un d'autre.
-      location.protocol.startsWith('http') && copyButton('Copier le lien de cette partie', () => link)),
+      button('Partager mon résultat', () => offer({
+        // Le résultat, jamais la solution. Le chemin d'un fichier ouvert sur un téléphone ne dirait rien à quelqu'un d'autre.
+        text: `Bastiac, « ${c.title} » : ${VERDICT_TITLES[verdict].toLowerCase()}, ${s.credibility} points sur ${CREDIBILITY}.${location.protocol.startsWith('http') ? ` À toi de juger la même affaire : ${link}` : ''}`,
+        title: c.title, covers: [image('couverture')!], lines: [VERDICT_TITLES[verdict], `${s.credibility} points de crédibilité sur ${CREDIBILITY}`],
+      }), { 'data-key': 'partager' })),
     rating(),
     feedback(VERDICT_TITLES[verdict])))
   app.querySelector<HTMLElement>('h1')!.focus()
@@ -630,7 +639,7 @@ addEventListener('keydown', (e) => {
   if (trying) trying(d)
   else act(d)
 })
-const { catalogue, ideas } = library({ cases: CASES, show, enter, toShelf, openCase, cover: (x) => image('couverture', x)!, button, heading, dialog, close, copyButton, say })
+const { catalogue, ideas } = library({ cases: CASES, show, enter, toShelf, openCase, cover: (x) => image('couverture', x)!, button, heading, dialog, close, copyButton, say, offer })
 addEventListener('hashchange', home)
 
 home()

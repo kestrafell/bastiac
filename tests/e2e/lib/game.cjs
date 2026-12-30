@@ -21,7 +21,7 @@ async function open(browser, base, { shelf = false, fresh = false, id = 'manoir'
   const outside = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
-  page.on('request', (r) => { if (!r.url().startsWith(base.split('#')[0].replace(/[^/]*$/, '')) && !r.url().startsWith('data:')) outside.push(r.url()) })
+  page.on('request', (r) => { if (!r.url().startsWith(base.split('#')[0].replace(/[^/]*$/, '')) && !/^(data|blob):/.test(r.url())) outside.push(r.url()) })
   await page.goto(base)
   if (!shelf && !base.includes('#')) await page.locator(`[data-key="enquete-${id}"]`).click()
   const cdp = await context.newCDPSession(page)

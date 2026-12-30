@@ -65,6 +65,11 @@ body { transition: background-color .4s; }
 .mine { gap: .4rem; }
 .idea { display: grid; gap: .5rem; padding: .8rem; background: var(--white); border: 1px solid var(--edge); border-radius: .5rem; }
 .idea .score { margin-top: .3rem; padding-top: .6rem; border-top: 1px solid var(--edge); }
+.button { display: flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: .4rem .6rem; color: inherit; background: var(--white); border: 1px solid var(--edge); border-radius: .5rem; text-decoration: none; text-align: center; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: .5rem; }
+.message { padding: .6rem; background: var(--white); border-left: 4px solid var(--edge); font-size: .9rem; white-space: pre-line; }
+.poster { display: grid; gap: .5rem; }
+.poster img { width: min(11rem, 100%); height: auto; justify-self: center; border: 1px solid var(--edge); }
 .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: .4rem; }
 .tabs [aria-current] { background: var(--lead); color: var(--white); }
 .book { display: grid; gap: .5rem; padding: .6rem; background: var(--white); border: 1px solid var(--edge); border-radius: .5rem; }

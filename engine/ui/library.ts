@@ -3,8 +3,9 @@ import { emptyIdea, FIELDS, ideaToText, longest, NAMES, notReady, textToIdea, ty
 import { searchCases } from '../rules/search'
 import type { Case } from '../rules/types'
 import { byScore, scoreOf, scoreText } from '../rules/votes'
-import { newToken, onlineIdeas, propose, refresh, refreshIdeas, send, sentNote, SERVICE, votes, type Shared } from './ballot'
+import { newToken, onlineIdeas, propose, send, sentNote, SERVICE, sync, votes, type Shared } from './ballot'
 import { h } from './dom'
+import type { Share } from './share'
 import { load, onShelf, putOnShelf, readIdeas, readStars, writeIdeas, writeStars, type MyIdea } from './save'
 
 /** Ce que l'écran principal prête au catalogue. */
@@ -21,6 +22,7 @@ export interface Tools {
   close: () => void
   copyButton: (text: string, content: () => string) => HTMLElement
   say: (text: string) => void
+  offer: (what: Share) => void
 }
 
 /** Les idées du dépôt : un fichier texte chacune, au format de `ideaToText`. */
@@ -41,7 +43,7 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ?
 function score(key: string): HTMLElement {
   const all = scoreOf(votes(), key)
   const mine = readStars(key)
-  return h('span', { class: 'score' }, h('span', { class: all ? 'got' : 'small' }, all ? scoreText(all) : 'Pas encore de vote reçu'),
+  return h('span', { class: 'score', 'data-score': key }, h('span', { class: all ? 'got' : 'small' }, all ? scoreText(all) : 'Pas encore de vote reçu'),
     mine > 0 && h('span', { class: 'small' }, `Ta note : ${plural(mine, 'étoile', 'étoiles')}`))
 }
 
@@ -101,8 +103,27 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
   let query = ''
   let best = false
 
+  /** Les étoiles et les idées arrivent après l'ouverture. Si on a déjà touché l'écran, on ne déplace rien : seules les moyennes changent. */
+  async function arrive(said: HTMLElement, list: HTMLElement, add: () => void, redraw: () => void): Promise<void> {
+    const page = said.closest('main')!
+    let touched = false
+    const touch = (): void => { touched = true }
+    page.addEventListener('pointerdown', touch)
+    page.addEventListener('keydown', touch)
+    const ok = await sync()
+    if (ok === undefined || !page.isConnected) return
+    if (!ok) said.textContent = 'Le site ne répond pas : voici les dernières étoiles connues.'
+    if (touched) {
+      for (const x of list.querySelectorAll<HTMLElement>('[data-score]')) x.replaceWith(score(x.dataset.score!))
+      add()
+    } else redraw()
+    const ideasTab = page.querySelector('[data-key="onglet-idees"]')
+    if (ideasTab) ideasTab.textContent = `Idées (${ideaCount()})`
+  }
+
   function catalogue(): void {
     const count = h('p', { class: 'small', role: 'status' })
+    const said = h('p', { class: 'small', role: 'status' })
     const list = h('div', { class: 'books' })
     const field = h('input', { type: 'search', 'data-key': 'recherche', autocomplete: 'off', input: () => { query = field.value; draw() } })
     field.value = query
@@ -156,12 +177,6 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       ], valid, t.button('Retirer sans noter', leave), t.button('Garder sur l\'étagère', t.close))
     }
 
-    const latest = t.button('Voir les dernières étoiles', async () => {
-      count.textContent = 'Un instant…'
-      const ok = await refresh()
-      draw()
-      if (!ok) count.textContent = 'Les étoiles ne répondent pas. Voici les dernières connues.'
-    }, { 'data-key': 'dernieres' })
     draw()
     t.show(h('main', { class: 'page' },
       back('← Étagère', t.toShelf),
@@ -170,7 +185,8 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       h('p', {}, 'Choisis ce qui reste sur ton étagère. Retirer une enquête n\'efface ni ta partie ni tes solutions.'),
       h('label', { class: 'ask' }, 'Chercher', field),
       h('label', { class: 'pick' }, order, h('span', {}, 'Les mieux notées d\'abord')),
-      SERVICE !== '' && latest, count, list))
+      said, count, list))
+    void arrive(said, list, () => {}, draw)
   }
 
   // ---------- Boîte à idées ----------
@@ -192,36 +208,35 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
 
   /** La moyenne se met à jour dès que la note est partie. */
   function rated(key: string, title: string): HTMLElement {
-    let shown = score(key)
-    const box = h('div', {}, shown, vote(key, title, () => { const now = score(key); shown.replaceWith(now); shown = now }))
+    const box: HTMLElement = h('div', {}, score(key), vote(key, title, () => box.querySelector('[data-score]')!.replaceWith(score(key))))
     return box
   }
 
-  function ideas(news = ''): void {
+  function ideas(): void {
     const mine = readIdeas()
     const received = h('textarea', { rows: '4' })
     const wrong = h('p', { role: 'status' })
-    const said = h('p', { class: 'small', role: 'status' }, news)
-    const latest = SERVICE !== '' && t.button('Voir les nouvelles idées', async () => {
-      const known = shared().map((x) => x.id)
-      said.textContent = 'Un instant…'
-      const ok = (await Promise.all([refreshIdeas(), refresh()])).every(Boolean)
-      if (!said.isConnected) return
-      const fresh = shared().filter((x) => !known.includes(x.id)).length
-      ideas(!ok ? 'Le site ne répond pas bien. Voici les dernières idées connues.' : fresh === 0 ? 'Tu as déjà toutes les idées. Les étoiles sont à jour.' : `${plural(fresh, 'nouvelle idée', 'nouvelles idées')}.`)
-    }, { 'data-key': 'dernieres' })
+    const said = h('p', { class: 'small', role: 'status' })
+    const card = (x: Shared): HTMLElement => h('article', { class: 'idea', 'data-key': `vote-${x.id}` },
+      t.heading('h2', nameOf(x)),
+      ...NAMES.filter((n) => n !== 'title').map((n) => h('p', {}, h('b', {}, `${FIELDS[n]} : `), x[n] || h('i', {}, 'à inventer'))),
+      x.author && h('p', { class: 'small' }, `Proposée par ${x.author}`),
+      rated(`idee:${x.id}`, nameOf(x)),
+      t.button('Compléter cette idée', () => create(x, x.id), { 'aria-label': `Compléter : ${nameOf(x)}` }))
+    const list = h('div', { class: 'books' })
+    let shownIdeas: string[] = []
+    const draw = (): void => {
+      const all = byScore(shared(), votes(), (x) => `idee:${x.id}`)
+      shownIdeas = all.map((x) => x.id)
+      list.replaceChildren(...all.map(card))
+    }
+    draw()
     t.show(h('main', { class: 'page' },
       back('← Étagère', t.toShelf),
       t.heading('h1', 'Idées'),
       tabs('idees'),
       h('p', {}, 'Quelle enquête voudrais-tu jouer ensuite ? Donne tes étoiles.'),
-      latest, said,
-      ...byScore(shared(), votes(), (x) => `idee:${x.id}`).map((x) => h('article', { class: 'idea', 'data-key': `vote-${x.id}` },
-        t.heading('h2', nameOf(x)),
-        ...NAMES.filter((n) => n !== 'title').map((n) => h('p', {}, h('b', {}, `${FIELDS[n]} : `), x[n] || h('i', {}, 'à inventer'))),
-        x.author && h('p', { class: 'small' }, `Proposée par ${x.author}`),
-        rated(`idee:${x.id}`, nameOf(x)),
-        t.button('Compléter cette idée', () => create(x, x.id), { 'aria-label': `Compléter : ${nameOf(x)}` }))),
+      said, list,
       t.heading('h2', 'Et la tienne ?'),
       h('p', {}, SERVICE === '' ? 'Une idée tient en cinq lignes. Remplis ce que tu sais, puis envoie-la à quelqu\'un pour la suite.' : 'Une idée tient en cinq lignes. Remplis-les, puis propose-la. Elle paraîtra ici après relecture.'),
       h('div', { class: 'stack' },
@@ -236,7 +251,13 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
         else wrong.textContent = 'Je ne reconnais pas ce texte. Il doit garder ses débuts de ligne, comme « Où et quand : ».'
       }, { 'data-key': 'recue' }),
       wrong,
-      h('p', { class: 'small' }, 'Rien n\'est envoyé tout seul : copie ton idée pour la partager.')))
+      h('p', { class: 'small' }, 'Rien n\'est envoyé tout seul : partage ton idée depuis sa page.')))
+    void arrive(said, list, () => {
+      // On lit ou on note déjà : rien ne bouge, les nouvelles idées viennent à la fin.
+      const fresh = shared().filter((x) => !shownIdeas.includes(x.id))
+      shownIdeas.push(...fresh.map((x) => x.id))
+      list.append(...fresh.map(card))
+    }, draw)
   }
 
   function edit(idea: MyIdea): void {
@@ -254,7 +275,10 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       h('div', {}, h('p', {}, 'Ta note'), stars(`idee:${idea.id}`, nameOf(idea))),
       h('div', { class: 'stack' },
         SERVICE !== '' && !idea.sent && t.button('Proposer mon idée', () => offer(idea), { class: 'main', 'data-key': 'proposer' }),
-        t.copyButton(SERVICE === '' ? 'Copier pour l\'envoyer' : 'Copier pour un ami', () => ideaToText(idea)),
+        t.button('Partager cette idée', () => t.offer({
+          text: ideaToText(idea), title: nameOf(idea), covers: [],
+          lines: ['Une idée d\'enquête', ...NAMES.filter((n) => n !== 'title' && idea[n]).map((n) => `${FIELDS[n]} : ${idea[n]}`)],
+        }), { 'data-key': 'partager' }),
         t.button('Supprimer cette idée', () => t.dialog('Supprimer cette idée ?', [h('p', {}, 'Elle disparaît de ce téléphone.')],
           t.button('Supprimer', () => {
             t.close()

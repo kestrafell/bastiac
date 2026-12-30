@@ -12,10 +12,14 @@ export function scoreOf(votes: Votes, key: string): Score | undefined {
   return count === 0 ? undefined : { count, average: counts.reduce((sum, n, i) => sum + n * (i + 1), 0) / count }
 }
 
-/** Les mieux notés d'abord, puis ceux qui ont le plus de votes. Sans vote, l'ordre ne change pas. */
+/** Chacun part avec cinq votes imaginaires à 3 étoiles : une seule bonne note ne suffit pas à prendre la tête. */
+const HEAD_START = 5
+const weight = (x?: Score): number => x ? (HEAD_START * 3 + x.average * x.count) / (HEAD_START + x.count) : 3
+
+/** Les mieux notés d'abord. Sans vote, on reste au milieu, et l'ordre de la liste ne change pas. */
 export const byScore = <T>(list: T[], votes: Votes, key: (x: T) => string): T[] => {
-  const score = (x: T): Score => scoreOf(votes, key(x)) ?? { average: 0, count: 0 }
-  return [...list].sort((a, b) => score(b).average - score(a).average || score(b).count - score(a).count)
+  const score = (x: T): number => weight(scoreOf(votes, key(x)))
+  return [...list].sort((a, b) => score(b) - score(a))
 }
 
 export const scoreText = ({ average, count }: Score): string =>
