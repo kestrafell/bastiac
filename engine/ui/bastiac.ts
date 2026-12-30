@@ -9,6 +9,8 @@ export const WRONG_LINES = [
   '« On m\'a réveillée pour ça ? »',
   '« Relis. Lentement. »',
 ]
+/** Après une erreur déjà payée, quand seule l'heure sépare les deux cartes. */
+export const TIME_LINE = '« Relis les heures. Ces deux cartes ne parlent pas du même moment. »'
 export const OVER_LINE = '« Ça suffit. Tu as fatigué tout le monde. Donne-moi un nom. »'
 
 export const VERDICT_LINES: Record<Verdict, string> = {

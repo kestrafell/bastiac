@@ -5,12 +5,17 @@ import { clash } from '../engine/rules/clash'
 import { allParties, deal, intrigueOf } from '../engine/rules/party'
 import type { ShownCard } from '../engine/rules/types'
 import { checkCase } from '../tools/case-linter/check'
+import { start } from '../engine/rules/session'
+import { seeded } from './small-case'
 import { measure } from './measure'
 import { PLAYERS } from './players'
 
 test('le Levant passe le contrôle', () => expect(checkCase(c)).toEqual([]))
 test('28 cartes à trier dans chaque partie, 15 puis 13', () => {
   for (const p of allParties(c)) expect([1, 2].map((n) => deal(c, p).filter((x) => x.pile === n).length)).toEqual([15, 13])
+})
+test('la carte des montres arrive en tête, quel que soit le tirage', () => {
+  for (const [i, p] of allParties(c).entries()) expect(start(c, p, seeded(i)).pile[0]).toBe('montres')
 })
 test('la deuxième version ne tombe que pour le coupable', () => {
   for (const p of allParties(c)) {

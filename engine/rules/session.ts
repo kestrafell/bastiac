@@ -58,9 +58,10 @@ function shuffled(list: string[], rng: () => number): string[] {
 
 export function start(c: Case, p: Party, rng: () => number): Session {
   const cards = deal(c, p)
+  const isFirst = (id: string): boolean => c.cards.find((card) => card.id === id)!.first === true
   const pile = (n: 1 | 2) => shuffled(cards.filter((card) => card.pile === n).map((card) => card.id), rng)
   return {
-    code: partyCode(c, p), pile: pile(1), second: pile(2),
+    code: partyCode(c, p), pile: pile(1).sort((a, b) => Number(isFirst(b)) - Number(isFirst(a))), second: pile(2),
     board: [], archive: [], later: LATER, tried: [], found: [], credibility: CREDIBILITY, over: false,
   }
 }

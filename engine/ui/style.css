@@ -22,7 +22,7 @@ button, textarea { font: inherit; color: inherit; }
 button { min-height: 2.75rem; padding: .35rem .6rem; background: var(--white); border: 1px solid var(--edge); border-radius: .5rem; cursor: pointer; touch-action: manipulation; }
 button.main { background: var(--accent); color: var(--white); }
 button.wait { color: var(--soft); border-style: dashed; }
-button:disabled { color: var(--soft); background: var(--paper); border-style: dashed; cursor: default; }
+button:disabled { color: var(--soft); background: var(--paper); cursor: default; }
 :focus-visible { outline: 3px solid var(--lead); outline-offset: 2px; }
 .page { padding: 1rem 0 2rem; display: grid; gap: .8rem; grid-template-columns: minmax(0, 1fr); }
 .page ul, dialog ul { padding-left: 1.1rem; display: grid; gap: .5rem; }
@@ -58,7 +58,7 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .cast .face { width: 3rem; height: 3rem; }
 .card.dit, .mini.dit { border-left: 6px dashed var(--edge); }
 .card.constat, .mini.constat { border-left: 6px solid var(--lead); }
-.detail { padding-top: .4rem; border-top: 1px dotted var(--edge); }
+.detail { padding-top: .4rem; border-top: 1px solid var(--edge); }
 /* Texte agrandi : la carte doit pouvoir défiler. Les gestes verticaux passent alors par les boutons. */
 .card.tall { touch-action: pan-y; }
 .note { min-height: 1.4em; font-size: .9rem; text-align: center; }
@@ -136,5 +136,6 @@ th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertic
 [data-style=affiche] .rule { border: 0; border-top: 4px solid var(--accent); }
 /* Le billet : une bande rouge en haut, et deux coups de poinçon. */
 [data-style=affiche] .card { padding: .75rem 1rem; border-radius: 0; border-top: 7px solid var(--accent); background-image: radial-gradient(circle at 0 calc(100% - 2.2rem), var(--paper) .5rem, var(--edge) .52rem .57rem, transparent .6rem), radial-gradient(circle at 100% calc(100% - 2.2rem), var(--paper) .5rem, var(--edge) .52rem .57rem, transparent .6rem); }
+[data-style=affiche] .card > p:not(.kind) { font-size: 1.2rem; }
 [data-style=affiche] .cred { color: var(--accent); }
 [data-style=affiche] .colophon::before { height: 6px; border: solid var(--lead); border-width: 3px 0 1px; }

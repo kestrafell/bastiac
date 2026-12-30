@@ -29,6 +29,8 @@ export interface Card {
   speaker?: string
   /** Un aveu n'arrive que si une confrontation l'ouvre. */
   pile: 1 | 2 | 'aveu'
+  /** Une carte sans laquelle les autres ne se comprennent pas : elle arrive en tête. */
+  first?: boolean
   versions: CardVersion[]
 }
 

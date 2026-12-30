@@ -8,9 +8,10 @@ import {
   archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, start, unpin,
   type Outcome, type Session,
 } from '../rules/session'
+import { otherTime } from '../rules/clash'
 import type { Case, ClashType, Look, Party, ShownCard } from '../rules/types'
 import { AXES, judge, truthOf, type Answer } from '../rules/verdict'
-import { HELLO, OVER_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
+import { HELLO, OVER_LINE, TIME_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
 import { h } from './dom'
 import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
@@ -273,9 +274,10 @@ function act(d: Direction): void {
   if (id === undefined || s.over || picking) return
   if (d === 'gauche') { apply(archive(s)); say('') }
   if (d === 'bas') {
+    const before = card(id)
     const o = later(s)
     apply(o)
-    say(o.result === 'fait' ? 'Cette carte reviendra après toutes les autres.' : s.later === 0 ? `Tu as déjà remis ${LATER} cartes à plus tard.` : 'C\'est la dernière carte à trier.')
+    say(o.result === 'fait' ? `Plus tard : ${label(before)}.` : s.later === 0 ? `Tu as déjà remis ${LATER} cartes à plus tard.` : 'C\'est la dernière carte à trier.')
   }
   if (d === 'haut') chooseFor(id)
   if (d === 'droite') {
@@ -294,8 +296,9 @@ function chooseFor(id: string): void {
 }
 
 function putAway(id: string): void {
+  const put = label(card(id))
   apply(unpin(s, id))
-  say('Carte archivée.')
+  say(`Aux archives : ${put}.`)
   play()
 }
 
@@ -374,7 +377,7 @@ function settle(a: string, b: string): void {
   } else if (o.result === 'faux') {
     const wrong = s.tried.length - s.found.length
     dialog('Rien ne se contredit', [
-      bastiac(s.over ? OVER_LINE : WRONG_LINES[(wrong - 1) % WRONG_LINES.length]),
+      bastiac(s.over ? OVER_LINE : otherTime(card(a), card(b)) ? TIME_LINE : WRONG_LINES[(wrong - 1) % WRONG_LINES.length]),
       h('p', {}, `Tu perds ${cost} point${cost > 1 ? 's' : ''} de crédibilité. Il t'en reste ${s.credibility}.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'personne') {
