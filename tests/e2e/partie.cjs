@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const { pathToFileURL } = require('node:url')
-const { main, open, root, SWIPES, win } = require('./lib/game.cjs')
+const { main, open, root, rules, SWIPES, win } = require('./lib/game.cjs')
 
 const web = process.env.BASE_URL
 const file = pathToFileURL(`${root}/dist/bastiac-prototype.html`).href
@@ -19,6 +19,27 @@ const scenarios = (base) => ({
     await g.press('Commencer')
     assert.equal((await g.state()).credibility, 9)
     assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
+  async 'l\'écluse se joue aussi, et chaque enquête garde sa partie'(browser) {
+    const r = await rules('ecluse')
+    const g = await open(browser, base, { id: 'ecluse' })
+    await g.press('Commencer')
+    await g.page.evaluate(() => dispatchEvent(new HashChangeEvent('hashchange')))
+    await g.page.locator('[data-key="enquete-manoir"]').click()
+    await g.press('Commencer')
+    await g.page.evaluate(() => dispatchEvent(new HashChangeEvent('hashchange')))
+    assert.equal(await g.page.getByText('Partie en cours').count(), 2)
+    await g.page.locator('[data-key="enquete-ecluse"]').click()
+    await g.press('Reprendre ma partie')
+    await win(r, g, (d) => g.drag(...SWIPES[d]))
+    await g.press('Étagère')
+    await g.page.locator('[data-key="enquete-ecluse"]').getByText('1 solution trouvée sur 6').waitFor()
+    assert.deepEqual([await g.page.getByText('Partie en cours').count(), g.errors, g.outside], [1, [], []])
+    const h = await open(browser, `${base}#partie=${r.partyCode(r.c, r.allParties(r.c)[3])}`, { id: 'ecluse' })
+    await h.page.getByRole('heading', { level: 1, name: 'L\'écluse' }).waitFor()
+    await h.press('Jouer la partie reçue')
+    assert.notEqual(await h.state(), null)
   },
 
   async 'une partie perdue garde son carnet'(browser, r) {
@@ -101,7 +122,7 @@ const scenarios = (base) => ({
     await g.press('Reprendre ma partie')
     assert.deepEqual(await g.state(), before)
     assert.equal(await g.page.locator('article.card').getAttribute('data-card'), before.pile[0])
-    await g.page.evaluate(() => localStorage.setItem('bastiac.partie', '{'))
+    await g.page.evaluate(() => localStorage.setItem('bastiac.partie.manoir', '{'))
     await g.page.reload()
     await g.page.locator('[data-key="enquete-manoir"]').click()
     assert.equal(await g.page.getByRole('button', { name: 'Reprendre ma partie' }).count(), 0)
@@ -125,7 +146,7 @@ const scenarios = (base) => ({
     for (const bad of ['{', 'null', '{"manoir":3}', '{"manoir":["inconnu","inconnu"]}']) {
       await g.page.evaluate((x) => localStorage.setItem('bastiac.resolues', x), bad)
       await g.page.evaluate(() => dispatchEvent(new HashChangeEvent('hashchange')))
-      await g.page.getByText('6 solutions possibles, une par partie').waitFor()
+      await g.page.locator('[data-key="enquete-manoir"]').getByText('6 solutions possibles, une par partie').waitFor()
     }
     assert.deepEqual(g.errors, [])
   },

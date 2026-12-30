@@ -33,6 +33,8 @@ export interface Case {
   version: number
   title: string
   intro: string
+  /** Ce que cette enquête a de particulier, s'il faut le savoir avant de jouer. */
+  advice?: string
   /** Combien d'innocents mentent dans chaque partie. */
   liars: number
   suspects: Named[]

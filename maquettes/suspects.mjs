@@ -3,7 +3,7 @@
 import { LEAD, PAPER, pencil } from './pencil.mjs'
 
 /** Le visage, de face. `o` ne règle que des traits, jamais l'expression. */
-function face(p, o) {
+export function face(p, o) {
   const X = (dx) => 300 + dx, both = (f) => { f(-1); f(1) }
   const { w, jaw, chin, age, brow, nose, lips } = o
   const outline = p.curve([[X(-w), 270], [X(-w - 1), 326], [X(-w * .95), 376], [X(-jaw), 424], [X(-jaw * .5), chin - 10], [300, chin], [X(jaw * .5), chin - 10], [X(jaw), 424], [X(w * .95), 376], [X(w + 1), 326], [X(w), 270], [X(w * .62), 186], [X(-w * .62), 186]], true)
@@ -33,9 +33,9 @@ function face(p, o) {
   if (age > .5) { p.soft([[264, 250], [300, 246], [336, 250]], { w: .9, o: .35, passes: 1 }); p.soft([[270, 263], [300, 259], [330, 263]], { w: .9, o: .3, passes: 1 }) }
 }
 /** Des mèches entre deux lignes. */
-const locks = (p, n, from, to, more) => { for (let i = 0; i < n; i++) { const t = i / (n - 1); p.soft(from.map(([a, b], k) => [a + (to[k][0] - a) * t + (p.r() - .5) * 3, b + (to[k][1] - b) * t + (p.r() - .5) * 3]), { w: 1.4, o: .55, passes: 1, shake: 1.6, ...more }) } }
-const flip = (list) => list.map(([x, y]) => [600 - x, y])
-function shoulders(p, half, top, tone = .4, angle = 74) {
+export const locks = (p, n, from, to, more) => { for (let i = 0; i < n; i++) { const t = i / (n - 1); p.soft(from.map(([a, b], k) => [a + (to[k][0] - a) * t + (p.r() - .5) * 3, b + (to[k][1] - b) * t + (p.r() - .5) * 3]), { w: 1.4, o: .55, passes: 1, shake: 1.6, ...more }) } }
+export const flip = (list) => list.map(([x, y]) => [600 - x, y])
+export function shoulders(p, half, top, tone = .4, angle = 74) {
   const c = p.curve([[300 - half, 800], [300 - half + 14, 690], [300 - half * .74, 616], [300 - 70, top], [300, top + 14], [300 + 70, top], [300 + half * .74, 616], [300 + half - 14, 690], [300 + half, 800]])
   p.fill(c); p.line(c, { w: 2.2 }); p.hatch(c, angle, 9, { o: tone, w: 1.5 })
   p.hatch([[330, 800], [345, 640], ...c.filter(([x]) => x > 372), [300 + half, 800]], 50, 11, { o: tone * .8, w: 1.4 })

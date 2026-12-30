@@ -26,10 +26,11 @@ button:disabled { color: #6d6962; background: #e6e1d6; border-color: #c3bdb0; cu
 .face { flex: none; width: 4rem; height: 4rem; border: 1px solid var(--edge); border-radius: 50%; overflow: hidden; background: var(--paper); }
 img { display: block; width: 100%; height: auto; pointer-events: none; }
 .who { display: flex; gap: .7rem; align-items: center; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 1rem; align-items: start; }
 .cover { display: grid; gap: .5rem; padding: 0; border: 0; background: none; text-align: left; }
 .cover img, .head img { border: 1px solid var(--edge); border-radius: .3rem; }
 .under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3rem .6rem; }
-.marks { display: flex; gap: .3rem; }
+.marks { display: flex; gap: .25rem; }
 .marks i { width: .85rem; height: .85rem; border: 2px solid var(--lead); border-radius: .25rem; }
 .marks .on { background: var(--lead); }
 .tag { justify-self: start; padding: .1rem .45rem; border: 1px solid var(--lead); border-radius: .3rem; font-size: .85rem; }

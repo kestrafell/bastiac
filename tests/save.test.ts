@@ -11,10 +11,10 @@ beforeEach(() => {
 })
 
 test('aller et retour', () => {
-  save(s)
-  expect([...store.keys()]).toEqual(['bastiac.partie'])
+  save(c, s)
+  expect([...store.keys()]).toEqual(['bastiac.partie.petite'])
   expect(load(c)).toEqual(s)
-  forget()
+  forget(c)
   expect(load(c)).toBeUndefined()
 })
 test.each([
@@ -26,12 +26,21 @@ test.each([
   ['trop de « plus tard »', JSON.stringify({ ...s, later: 4 })],
   ['crédibilité absurde', JSON.stringify({ ...s, credibility: 'x' })],
 ])('%s : partie neuve, sans erreur', (_, text) => {
-  store.set('bastiac.partie', text)
+  store.set('bastiac.partie.petite', text)
   expect(load(c)).toBeUndefined()
+})
+test('chaque enquête garde sa partie, et l’ancienne clé se lit encore', () => {
+  store.set('bastiac.partie', JSON.stringify(s))
+  expect(load(c)).toEqual(s)
+  expect(load({ ...c, id: 'autre' })).toBeUndefined()
+  forget({ ...c, id: 'autre' })
+  expect(load(c)).toEqual(s)
+  forget(c)
+  expect(store.size).toBe(0)
 })
 test('stockage refusé', () => {
   const refuse = () => { throw new Error('refusé') }
   vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse, removeItem: refuse })
-  expect(() => { save(s); forget() }).not.toThrow()
+  expect(() => { save(c, s); forget(c) }).not.toThrow()
   expect(load(c)).toBeUndefined()
 })

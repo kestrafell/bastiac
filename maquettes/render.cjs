@@ -7,6 +7,8 @@ const { chromium } = require('playwright')
 /** Les images du jeu : une couverture entière, et des visages cadrés tous pareil. */
 const GAME = { 'loin-manoir': 'cases/manoir/images/couverture', bastiac: 'engine/ui/images/bastiac', 'bastiac-sourire': 'engine/ui/images/bastiac-sourire' }
 for (const id of ['solange', 'victor', 'irene', 'basile', 'nadia']) GAME[id] = `cases/manoir/images/${id}`
+GAME['loin-ecluse'] = 'cases/ecluse/images/couverture'
+for (const id of ['odile', 'theo', 'raymond', 'helene', 'denis']) GAME[id] = `cases/ecluse/images/${id}`
 const FACE = { x: 100, y: 112, width: 400, height: 400 }
 
 ;(async () => {

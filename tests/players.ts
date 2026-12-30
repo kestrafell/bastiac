@@ -27,7 +27,7 @@ export function playFully(c: Case, p: Party, skill: Skill, rng: () => number): P
   const cards = cardsOf(c, s)
   const beliefs = new Map<string, boolean>()
   const step = (o: Outcome): boolean => { s = o.state; moves++; return o.result !== 'interdit' && o.result !== 'plein' }
-  const related = (a: ShownCard, b: ShownCard) => a.kind !== b.kind && a.facts.some((x) => b.facts.some((y) => x.key === y.key))
+  const related = (a: ShownCard, b: ShownCard) => (a.kind !== b.kind || a.speaker !== b.speaker) && a.facts.some((x) => b.facts.some((y) => x.key === y.key))
   const memory = new Map<string, boolean>()
   const recalled = (): string[] => skill.recalls === undefined ? s.archive : s.archive.filter((id) => {
     if (!memory.has(id)) memory.set(id, rng() < skill.recalls!)

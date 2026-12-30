@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import './style.css'
+import { ecluse } from '../../cases/ecluse/case'
 import { manoir } from '../../cases/manoir/case'
 import { drawParty, parseCode } from '../rules/party'
 import {
   archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, start, unpin,
   type Outcome, type Session,
 } from '../rules/session'
-import type { ClashType, Party, ShownCard } from '../rules/types'
+import type { Case, ClashType, Party, ShownCard } from '../rules/types'
 import { AXES, judge, truthOf, type Answer } from '../rules/verdict'
 import { HELLO, OVER_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
 import { h } from './dom'
@@ -17,10 +18,12 @@ import { addSolved, forget, load, markTrial, save, solved, trialDone } from './s
 import { followSwipe, type Direction } from './swipe'
 import { trial } from './trial'
 
-const c = manoir
+const CASES: Case[] = [manoir, ecluse]
+/** L'enquête ouverte. */
+let c = manoir
 /** Une enquête range ses images par nom : « couverture », puis l'identifiant de chaque suspect. */
-const IMAGES = import.meta.glob<string>('../../cases/manoir/images/*.webp', { eager: true, import: 'default' })
-const image = (name: string): string => IMAGES[`../../cases/${c.id}/images/${name}.webp`]
+const IMAGES = import.meta.glob<string>('../../cases/*/images/*.webp', { eager: true, import: 'default' })
+const image = (name: string, of = c): string => IMAGES[`../../cases/${of.id}/images/${name}.webp`]
 const app = document.getElementById('app')!
 const live = document.getElementById('live')!
 
@@ -69,27 +72,33 @@ const sentCode = (): string | undefined => /^#partie=(.*)$/.exec(location.hash)?
 
 /** Un lien de partie mène droit à son enquête. */
 function home(): void {
-  if (sentCode() === undefined) shelf()
-  else casePage()
+  const code = sentCode()
+  if (code === undefined) return shelf()
+  c = CASES.find((x) => parseCode(x, code)) ?? c
+  casePage()
 }
 
 function shelf(): void {
   document.querySelector('dialog')?.remove()
   trying = undefined
   picking = undefined
-  const count = solved(c).length
-  const total = c.intrigues.length
   show(h('main', { class: 'page' },
     heading('h1', 'Bastiac'),
-    h('p', { class: 'small' }, 'Première enquête'),
-    h('button', { type: 'button', class: 'cover', 'data-key': `enquete-${c.id}`, click: () => { casePage(); enter() } },
-      h('img', { src: image('couverture'), alt: c.title, width: '900', height: '1200', draggable: 'false' }),
-      h('span', { class: 'under' },
-        h('span', {}, count === 0 ? `${total} solutions possibles, une par partie` : `${count} solution${count > 1 ? 's' : ''} trouvée${count > 1 ? 's' : ''} sur ${total}`),
-        h('span', { class: 'marks', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => h('i', { class: i < count ? 'on' : '' })))),
-      load(c) && h('span', { class: 'tag' }, 'Partie en cours')),
+    h('p', { class: 'small' }, 'Choisis une enquête'),
+    h('div', { class: 'shelf' }, ...CASES.map(cover)),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }))))
+}
+
+function cover(x: Case): HTMLElement {
+  const count = solved(x).length
+  const total = x.intrigues.length
+  return h('button', { type: 'button', class: 'cover', 'data-key': `enquete-${x.id}`, click: () => { c = x; casePage(); enter() } },
+    h('img', { src: image('couverture', x), alt: x.title, width: '900', height: '1200', draggable: 'false' }),
+    h('span', { class: 'under' },
+      h('span', {}, count === 0 ? `${total} solutions possibles, une par partie` : `${count} solution${count > 1 ? 's' : ''} trouvée${count > 1 ? 's' : ''} sur ${total}`),
+      h('span', { class: 'marks', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => h('i', { class: i < count ? 'on' : '' })))),
+    load(x) && h('span', { class: 'tag' }, 'Partie en cours'))
 }
 
 /** Sur un nouvel écran, la lecture reprend au titre. */
@@ -123,6 +132,7 @@ function casePage(): void {
       heading('h2', 'Ce que tu cherches'),
       h('p', {}, `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. À la fin, dis qui, comment et pourquoi.`),
       h('p', { class: 'rule' }, 'Ce que quelqu\'un dit ou écrit peut être faux. Ce que tu constates est toujours vrai.'),
+      c.advice !== undefined && h('p', { class: 'rule' }, c.advice),
       h('div', { class: 'stack' },
         sent && button('Jouer la partie reçue', () => ready(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
@@ -151,7 +161,7 @@ function begin(p: Party): void {
   s = start(c, p, Math.random)
   opened = false
   picking = undefined
-  save(s)
+  save(c, s)
   say('')
   play()
   app.querySelector<HTMLElement>('h2')?.focus()
@@ -166,7 +176,7 @@ let opened = false
 function apply(o: Outcome): void {
   opened = !canAccuse(s) && canAccuse(o.state) && !o.state.over
   s = o.state
-  save(s)
+  save(c, s)
 }
 
 function play(): void {
@@ -377,7 +387,7 @@ function notebook(): void {
 // ---------- Accusation et fin ----------
 
 const QUESTIONS = { qui: 'Qui ?', comment: 'Comment ?', pourquoi: 'Pourquoi ?' }
-const LISTS = { qui: c.suspects, comment: c.methods, pourquoi: c.motives }
+const lists = () => ({ qui: c.suspects, comment: c.methods, pourquoi: c.motives })
 
 function accuse(): void {
   if (!canAccuse(s)) {
@@ -392,7 +402,7 @@ function accuse(): void {
     end(answer)
   } },
   ...AXES.map((axis) => h('fieldset', {}, h('legend', {}, QUESTIONS[axis]),
-    ...LISTS[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)), h('span', {}, name))))),
+    ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)), h('span', {}, name))))),
   h('button', { type: 'submit', class: 'main' }, 'J\'accuse'))
   dialog('Ton accusation', [form], button('Pas encore', close))
 }
@@ -401,9 +411,9 @@ function end(answer: Answer): void {
   const { verdict, proven, missed } = judge(c, s, answer)
   const party = parseCode(c, s.code)!
   const truth = truthOf(c, party)
-  const nameOf = (axis: typeof AXES[number], id: string): string => LISTS[axis].find((x) => x.id === id)!.name
+  const nameOf = (axis: typeof AXES[number], id: string): string => lists()[axis].find((x) => x.id === id)!.name
   const link = `${location.href.split('#')[0]}#partie=${s.code}`
-  forget()
+  forget(c)
   if (AXES.every((axis) => answer[axis] === truth[axis])) addSolved(c, party.intrigue)
   say(VERDICT_TITLES[verdict])
   show(h('main', { class: 'page' },
@@ -416,7 +426,7 @@ function end(answer: Answer): void {
         h('td', {}, nameOf(axis, truth[axis])), h('td', {}, proven.includes(axis) ? 'oui' : 'non')))),
     heading('h2', 'Ce qui s\'est passé'),
     h('p', {}, c.intrigues.find((i) => i.id === party.intrigue)!.story),
-    h('p', {}, `${party.liars.map((id) => nameOf('qui', id)).join(' et ')} mentaient aussi, mais pour cacher autre chose.`),
+    h('p', {}, `${party.liars.map((id) => nameOf('qui', id)).join(' et ')} mentaient aussi, mais n'ont tué personne.`),
     heading('h2', `Contradictions trouvées (${s.found.length})`),
     s.found.length > 0 ? foundList(s.found) : h('p', {}, 'Aucune.'),
     heading('h2', `Contradictions manquées (${missed.length})`),
@@ -440,7 +450,7 @@ function feedback(result: string): HTMLElement {
     h('p', { class: 'small' }, 'Facultatif. Rien n\'est envoyé : copie tes réponses, puis colle-les où tu veux.'),
     ...fields.map(({ question, field }) => h('label', { class: 'ask' }, question, field)),
     h('div', { class: 'stack' }, copyButton('Copier mes réponses', () =>
-      [`Bastiac, prototype. ${result}, crédibilité ${s.credibility}/${CREDIBILITY}`, ...fields.map(({ question, field }) => `${question} ${field.value.trim() || '(vide)'}`)].join('\n'))))
+      [`Bastiac, prototype, ${c.title}. ${result}, crédibilité ${s.credibility}/${CREDIBILITY}`, ...fields.map(({ question, field }) => `${question} ${field.value.trim() || '(vide)'}`)].join('\n'))))
 }
 
 function copyButton(text: string, content: () => string): HTMLElement {

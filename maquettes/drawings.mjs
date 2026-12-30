@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Les esquisses. Chaque dessin fait 600 × 800. Une seule lumière par couverture.
 import { LEAD, PAPER, pencil } from './pencil.mjs'
+import { ECLUSE } from './ecluse.mjs'
 import { SUSPECTS } from './suspects.mjs'
 
 const titled = (p, title) => `${p.svg()}<g stroke="none" font-family="Gloock">`
@@ -87,6 +88,38 @@ const far = {
     back(p, 300, 660, 124)
     return titled(p, 'La loge 12')
   },
+  // Une nuit de canicule : le canal file vers une petite écluse, une seule lampe chez l'éclusier.
+  ecluse() {
+    const p = pencil(53)
+    p.soft([[0, 300], [120, 290], [250, 298], [400, 288], [600, 296]], { w: 1.1, o: .45 })
+    // Peupliers
+    for (const [x, y, h] of [[60, 366, 150], [104, 360, 128], [140, 354, 108], [446, 352, 104], [486, 358, 130], [534, 366, 156]]) {
+      const tree = p.curve([[x, y - h], [x + h * .1, y - h * .6], [x + h * .09, y - h * .18], [x, y - h * .1], [x - h * .09, y - h * .18], [x - h * .1, y - h * .6]], true)
+      p.fill(tree); p.hatch(tree, 78, 5, { o: .5, w: 1.3 }); p.line([[x, y - h * .16], [x, y]], { w: 1.6 })
+    }
+    // Berges et eau
+    p.soft([[250, 372], [180, 450], [84, 560], [0, 640]], { w: 1.8 }); p.soft([[350, 372], [368, 450], [388, 560], [412, 700]], { w: 1.8 })
+    for (let i = 0; i < 17; i++) { const y = 400 + i * 14, half = 42 + (y - 372) * .5; for (let k = 0; k < 2; k++) { const x = 306 - (y - 372) * .3 + (p.r() - .5) * half * 1.1; p.soft([[x - half * .22, y], [x, y - 2], [x + half * .22, y + 1]], { w: 1.1, o: .38, passes: 1 }) } }
+    // Portes de l'écluse et passerelle
+    for (const s of [-1, 1]) { const m = (x) => 300 + s * x, gate = [[m(2), 340], [m(52), 326], [m(52), 374], [m(2), 390]]; p.solid(gate); p.hatch(gate, s > 0 ? 80 : 96, 6, { o: .5 }); p.line([[m(2), 330], [m(92), 306]], { w: 3 }) }
+    p.line([[242, 316], [358, 316]], { w: 1.6 }); for (let i = 0; i < 7; i++) p.line([[246 + i * 18, 316], [246 + i * 18, 330]], { w: 1.1, passes: 1 })
+    // Maison de l'éclusier
+    p.solid(p.box(372, 288, 66, 54)); p.hatch(p.box(372, 288, 66, 54), 82, 7, { o: .3 })
+    const roof = [[364, 288], [384, 258], [426, 258], [446, 288]]; p.solid(roof); p.hatch(roof, 12, 5, { o: .4 })
+    const lit = p.box(384, 302, 14, 18); p.fill(lit); p.glow(lit, 4); p.line(p.shut(lit), { w: 1.5 }); p.solid(p.box(412, 306, 14, 36), { w: 1.3 }); p.hatch(p.box(412, 306, 14, 36), 88, 3)
+    // Péniche à quai
+    const hull = p.curve([[104, 566], [112, 604], [150, 616], [196, 596], [252, 492], [258, 456], [236, 458]]); p.fill(hull); p.line(p.shut(hull), { w: 2 }); p.hatch(hull, 62, 6, { o: .5 })
+    const deck = [[104, 566], [236, 458], [258, 456], [180, 570]]; p.fill(deck); p.line(p.shut(deck), { w: 1.8 })
+    const cabin = [[124, 556], [124, 520], [168, 520], [168, 562]], side = [[168, 562], [168, 520], [208, 476], [208, 520]]
+    p.solid(cabin); p.solid(side); p.hatch(side, 80, 5, { o: .45 }); p.solid(p.box(137, 530, 18, 14), { w: 1.2 })
+    // Lune et derniers nuages de l'orage
+    p.line(p.oval(188, 156, 24), { w: 1.5 })
+    for (const [x, y, w] of [[250, 176, 120], [400, 130, 150], [480, 190, 100]]) for (let i = 0; i < 4; i++) p.soft([[x - w / 2 + i * 9, y + i * 7], [x, y - 7 + i * 7], [x + w / 2 - i * 11, y + i * 7]], { w: 1.2, o: .35 })
+    p.soft([[560, 700], [500, 560], [440, 440], [396, 372]], { o: .4, w: 1.2 })
+    for (const [x, y] of [[30, 690], [62, 676], [100, 694], [574, 600], [584, 640]]) for (let i = -3; i < 4; i++) p.soft([[x + i * 2, y], [x + i * 4, y - 24], [x + i * 7, y - 40 - p.r() * 12]], { w: 1.2, o: .6, passes: 1 })
+    back(p, 474, 668, 122)
+    return titled(p, 'L\u2019écluse')
+  },
 }
 
 /** Judith Bastiac, de face, calme ou souriante. Cinquante-cinq ans environ, cheveux gris courts, écharpe, manteau. */
@@ -144,4 +177,5 @@ export const DRAWINGS = {
   bastiac: () => portrait(false),
   'bastiac-sourire': () => portrait(true),
   ...SUSPECTS,
+  ...ECLUSE,
 }

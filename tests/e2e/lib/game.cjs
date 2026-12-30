@@ -5,15 +5,15 @@ const { chromium } = require('playwright')
 
 const root = resolve(__dirname, '../../..')
 
-async function rules() {
+async function rules(id = 'manoir') {
   const { runnerImport } = await import('vite')
   const load = async (path) => (await runnerImport(resolve(root, path), { root, configFile: false, logLevel: 'error' })).module
-  const [{ manoir }, party, { clash }] = await Promise.all(['cases/manoir/case.ts', 'engine/rules/party.ts', 'engine/rules/clash.ts'].map(load))
-  return { c: manoir, ...party, clash }
+  const [cases, party, { clash }] = await Promise.all([`cases/${id}/case.ts`, 'engine/rules/party.ts', 'engine/rules/clash.ts'].map(load))
+  return { c: cases[id], ...party, clash }
 }
 
 /** Ouvre une page de téléphone, jusqu'à l'enquête si `shelf` est faux. `outside` recueille les requêtes hors du jeu, `errors` les erreurs. */
-async function open(browser, base, { shelf = false, fresh = false, ...options } = {}) {
+async function open(browser, base, { shelf = false, fresh = false, id = 'manoir', ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, ...options })
   if (!fresh) await context.addInitScript(() => { try { localStorage.setItem('bastiac.essai', 'fait') } catch { /* Page vide. */ } })
   const page = await context.newPage()
@@ -23,7 +23,7 @@ async function open(browser, base, { shelf = false, fresh = false, ...options } 
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('request', (r) => { if (!r.url().startsWith(base.split('#')[0].replace(/[^/]*$/, '')) && !r.url().startsWith('data:')) outside.push(r.url()) })
   await page.goto(base)
-  if (!shelf && !base.includes('#')) await page.locator('[data-key="enquete-manoir"]').click()
+  if (!shelf && !base.includes('#')) await page.locator(`[data-key="enquete-${id}"]`).click()
   const cdp = await context.newCDPSession(page)
   const drag = async (dx, dy, target = 'article.card', steps = 6) => {
     const box = await page.locator(target).boundingBox()
@@ -33,7 +33,7 @@ async function open(browser, base, { shelf = false, fresh = false, ...options } 
     for (let i = 1; i <= steps; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / steps, y: y + dy * i / steps }] })
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   }
-  const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('bastiac.partie')))
+  const state = () => page.evaluate((x) => JSON.parse(localStorage.getItem(`bastiac.partie.${x}`)), id)
   const press = (name, exact = false) => page.getByRole('button', { name, exact }).click()
   return { context, page, errors, outside, drag, state, press }
 }
@@ -46,7 +46,7 @@ async function win(r, g, act) {
   const party = r.parseCode(r.c, start.code)
   const intrigue = r.intrigueOf(r.c, party)
   const { culprit, method, motive } = intrigue
-  const pairs = [[`dit-${culprit}`, `lieu-${culprit}`], [`aveu-${culprit}`, `trace-${culprit}`], [`ecrit-${method}`, `constat-${method}`], [`ecrit-${motive}`, `constat-${motive}`]]
+  const pairs = [[`dit-${culprit}`, r.c.cards.some((x) => x.id === `lieu-${culprit}`) ? `lieu-${culprit}` : `temoin-${culprit}`], [`aveu-${culprit}`, `trace-${culprit}`], [`ecrit-${method}`, `constat-${method}`], [`ecrit-${motive}`, `constat-${motive}`]]
   for (let turn = 0; turn < 80; turn++) {
     const s = await g.state()
     const top = s.pile[0]
@@ -84,4 +84,4 @@ async function main(scenarios) {
   process.exit(failed ? 1 : 0)
 }
 
-module.exports = { main, open, root, SWIPES, win }
+module.exports = { main, open, rules, root, SWIPES, win }

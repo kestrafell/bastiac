@@ -53,7 +53,7 @@ main({
       document.querySelector('[data-key=carnet]').click()
       document.querySelector('dialog button').click()
       dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
-      return JSON.parse(localStorage.getItem('bastiac.partie')).board.length
+      return JSON.parse(localStorage.getItem('bastiac.partie.manoir')).board.length
     })
     assert.equal(done, 1)
   },
@@ -92,8 +92,8 @@ main({
     assert.equal(await g.page.evaluate(() => document.activeElement.dataset.key), 'carnet')
   },
 
-  ...Object.fromEntries(['100%', '200%'].map((size) => [`rien ne déborde, texte à ${size}`, async (browser) => {
-    const g = await open(browser, base, { shelf: true })
+  ...Object.fromEntries(['100%', '200%'].flatMap((size) => ['manoir', 'ecluse'].map((id) => [`rien ne déborde, ${id}, texte à ${size}`, async (browser) => {
+    const g = await open(browser, base, { shelf: true, id })
     const { page } = g
     const zoom = () => page.addStyleTag({ content: `html { font-size: ${size} }` })
     await zoom()
@@ -101,7 +101,7 @@ main({
     await g.press('À propos')
     await check(page, 'à propos')
     await g.press('Fermer')
-    await page.locator('[data-key="enquete-manoir"]').click()
+    await page.locator(`[data-key="enquete-${id}"]`).click()
     await check(page, 'enquête')
     await g.press('Essayer les gestes')
     await check(page, 'essai, première carte')
@@ -140,5 +140,5 @@ main({
     await g.press('J\'accuse')
     await page.getByRole('heading', { level: 1 }).waitFor()
     await check(page, 'verdict')
-  }])),
+  }]))),
 })
