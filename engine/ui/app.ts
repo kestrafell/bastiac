@@ -36,7 +36,8 @@ const live = document.getElementById('live')!
 const TYPES: Record<ClashType, string> = {
   chronologique: '⏱ Chronologie', spatiale: '⌂ Lieu ou objet', linguistique: '✎ Mots', motif: '⚑ Mobile',
 }
-const KINDS = { dit: '❝ Dit ou écrit', constat: '◉ Constaté' }
+const KINDS = { dit: '❝ Dit ou écrit', sur: '❝ Vu ou entendu, toujours vrai', constat: '◉ Constaté' }
+const sort = (x: ShownCard): keyof typeof KINDS => x.sure ? 'sur' : x.kind
 
 let s: Session
 /** Ce que le prochain toucher sur le tableau veut dire. */
@@ -238,7 +239,7 @@ function casePage(): void {
       heading('h2', 'Ton rôle'),
       h('p', {}, 'Tu secondes Judith Bastiac. Elle interroge les suspects et fouille les lieux avec toi. À toi de trier ce qui en sort, et de trouver ce qui se contredit.'),
       h('p', {}, `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. Une personne prise en défaut change de version : vérifie aussi la nouvelle. À la fin, dis qui, comment et pourquoi.`),
-      h('p', { class: 'rule' }, 'Bord en pointillé : quelqu\'un le dit ou l\'écrit, cela peut être faux. Bord plein : tu le constates, c\'est toujours vrai.'),
+      h('p', { class: 'rule' }, `Bord en pointillé : une déclaration ou un écrit, cela peut être faux. Bord plein : un constat${c.cards.some((x) => x.sure) ? ' ou un témoignage' : ''}, c'est toujours vrai.`),
       c.advice !== undefined && h('p', { class: 'rule' }, c.advice),
       c.twist !== undefined && heading('h2', c.twist.title),
       c.twist !== undefined && h('p', {}, c.twist.text),
@@ -289,11 +290,13 @@ function begin(p: Party): void {
 
 // ---------- Partie ----------
 
-/** La dernière action vient de permettre l'accusation. */
+const PROVEN_LINE = 'Tu as une preuve pour chacune des trois questions. Tu peux accuser, ou continuer.'
+const hasProofs = (x: Session): boolean => AXES.every((axis) => x.found.some((key) => { const [a, b] = key.split('|'); return contradictionOf(c, a, b)?.proves === axis }))
+/** La dernière action vient de donner la troisième preuve. */
 let opened = false
 
 function apply(o: Outcome): void {
-  opened = !canAccuse(s) && canAccuse(o.state) && !o.state.over
+  opened = !hasProofs(s) && hasProofs(o.state) && canAccuse(o.state)
   s = o.state
   save(c, s)
 }
@@ -304,11 +307,11 @@ function play(): void {
   const choosing = picking !== undefined
   const left = s.pile.length + s.second.length
   const leads = x || s.over ? [] : leadsLeft(c, s)
-  const view = x && h('article', { class: `card ${x.kind}`, 'data-card': x.id },
+  const view = x && h('article', { class: `card ${sort(x)}`, 'data-card': x.id },
     h('div', { class: 'who' },
       x.kind === 'dit' && x.speaker !== undefined && face(image(x.speaker)!),
       h('div', {},
-        h('p', { class: 'kind' }, KINDS[x.kind]),
+        h('p', { class: 'kind' }, KINDS[sort(x)]),
         heading('h2', x.title),
         x.speaker !== undefined && h('p', { class: 'speaker' }, speakerOf(x)!, ' ', mark(x)),
         x.speaker !== undefined && h('p', { class: 'small' }, whoIs(x)))),
@@ -326,7 +329,7 @@ function play(): void {
       s.over
         ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
         : view ?? (leads.length > 0 ? leadList(leads) : h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Pour confronter deux cartes du tableau, touche l\'une des deux. Tu peux aussi en reprendre aux archives. Sinon, accuse.'))),
-      h('p', { class: 'note' }, note || (opened ? 'Tu peux accuser dès maintenant, ou continuer.' : left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
+      h('p', { class: 'note' }, note || (opened ? PROVEN_LINE : left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
       choosing
         ? h('div', { class: 'moves one' }, button('Annuler', cancel, { 'data-key': 'annuler' }))
         : leads.length === 0 && h('div', { class: 'moves' },
@@ -339,7 +342,7 @@ function play(): void {
           const id = s.board[i]
           if (id === undefined) return h('span', { class: 'slot' }, '·')
           const y = card(id)
-          const slot = h('button', { type: 'button', class: `slot ${y.kind}`, 'data-key': `carte-${id}`, disabled: picking?.card === id, click: () => touch(id) },
+          const slot = h('button', { type: 'button', class: `slot ${sort(y)}`, 'data-key': `carte-${id}`, disabled: picking?.card === id, click: () => touch(id) },
             y.kind === 'dit' && y.speaker !== undefined && h('img', { class: 'photo', src: image(y.speaker), alt: '', draggable: 'false' }),
             h('small', {}, y.kind === 'dit' ? '❝' : '◉'), ' ', label(y), ' ', mark(y, 'short'))
           if (!choosing && !s.over) followSwipe(slot, (d) => { if (d === 'gauche') putAway(id) })
@@ -396,7 +399,7 @@ function act(d: Direction): void {
     else { apply(o); say('') }
   }
   play()
-  if (opened) live.textContent = 'Tu peux accuser dès maintenant, ou continuer.'
+  if (opened) live.textContent = PROVEN_LINE
 }
 
 function chooseFor(id: string): void {
@@ -451,8 +454,8 @@ const close = (): void => document.querySelector('dialog')?.close()
 
 const full = (id: string): HTMLElement => {
   const x = card(id)
-  return h('div', { class: `mini ${x.kind}`, 'data-card': id },
-    h('p', { class: 'kind' }, KINDS[x.kind]), h('p', {}, h('b', {}, label(x)), ' ', mark(x)), h('p', {}, x.text),
+  return h('div', { class: `mini ${sort(x)}`, 'data-card': id },
+    h('p', { class: 'kind' }, KINDS[sort(x)]), h('p', {}, h('b', {}, label(x)), ' ', mark(x)), h('p', {}, x.text),
     x.detail !== undefined && h('p', { class: 'detail' }, x.detail))
 }
 

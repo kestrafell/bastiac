@@ -17,7 +17,7 @@ export interface Named { id: string; name: string }
 export interface Fact { key: string; value: string; from?: string; to?: string }
 
 /** Toutes les lignes doivent être vraies. Une liste veut dire « l'un de ceux-là ». */
-export interface When { roles?: Record<string, Role[]>; methode?: string[]; mobile?: string[] }
+export interface When { roles?: Record<string, Role[]>; methode?: string[]; mobile?: string[]; tirage?: number[] }
 
 export interface CardVersion { id: string; when?: When; text: string; detail?: string; facts: Fact[] }
 
@@ -27,6 +27,8 @@ export interface Card {
   kind: 'dit' | 'constat'
   title: string
   speaker?: string
+  /** Un témoignage : quelqu'un le dit, mais c'est toujours vrai. L'écran le montre comme un constat. */
+  sure?: true
   /** Un aveu n'arrive que si une confrontation l'ouvre. */
   pile: 1 | 2 | 'aveu'
   /** Une carte sans laquelle les autres ne se comprennent pas : elle arrive en tête. */
@@ -73,6 +75,8 @@ export interface Case {
   look?: Look
   /** Combien d'innocents mentent dans chaque partie. */
   liars: number
+  /** Combien de tirages différents pour une même solution : des cartes qui changent sans que la vérité change. Sans valeur : un seul. */
+  draws?: number
   /** `who` : qui il est, en quelques mots. Écrit sous son nom, sur chaque carte. `secret` : pourquoi il ment quand il est innocent, et où il était. Raconté à la fin. */
   suspects: (Named & { who: string; /** Un rappel montré à côté du nom sur ses cartes, et en un mot sur le tableau. */ mark?: { text: string; short: string }; secret?: string })[]
   methods: Named[]
@@ -83,10 +87,10 @@ export interface Case {
 }
 
 /** Une partie : une intrigue, et les innocents qui mentent. */
-export interface Party { intrigue: string; liars: string[] }
+export interface Party { intrigue: string; liars: string[]; draw?: number }
 
 /** Une carte telle qu'elle est dans une partie. */
 export interface ShownCard {
-  id: string; kind: Card['kind']; title: string; speaker?: string; pile: Card['pile']
+  id: string; kind: Card['kind']; title: string; speaker?: string; sure?: true; pile: Card['pile']
   version: string; text: string; detail?: string; facts: Fact[]
 }

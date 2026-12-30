@@ -72,8 +72,8 @@ Les enquêtes 1 à 3 sont écrites. La dernière sert à vérifier que le format
 
 Une carte porte un texte de 200 signes au plus et, parfois, un détail en dessous, toujours visible. C'est au joueur de le remarquer. Il y a deux sortes de cartes :
 
-- **Ce que quelqu'un dit ou écrit** (déclaration, aveu, lettre, registre) **peut être faux.**
-- **Ce que l'enquêteur constate** (objet, trace, événement) **est toujours vrai.**
+- **Ce que quelqu'un dit ou écrit** (déclaration, aveu, lettre, registre) **peut être faux.** Bord en pointillé.
+- **Ce que l'enquêteur constate** (objet, trace, événement) **est toujours vrai**, et un témoignage aussi. Bord plein.
 
 Cette règle est affichée au début, et chaque carte montre sa sorte.
 
@@ -186,7 +186,9 @@ L'enquête du manoir compte cinq suspects et **six intrigues** : un suspect en a
 
 **Limite assumée :** celui qui a vu toutes les intrigues connaît chaque trio. La méthode et le mobile suffisent alors à deviner le coupable, avant d'avoir sa preuve. Il doit encore la réunir, mais l'enquête a donné l'essentiel. La suite de la série prend le relais.
 
-Chaque partie a un code court. Il sert aux tests, et à envoyer la même partie à un ami par un simple lien. Il nomme l'enquête, sa version, l'intrigue et les innocents qui mentent, jamais un numéro d'ordre : ajouter une intrigue ne change donc pas les anciens codes. Il est légèrement brouillé, pour ne pas donner le coupable à la lecture.
+Une enquête peut ajouter des **tirages** : pour une même solution, des cartes changent. Dans L'heure de trop, vingt-quatre tirages décident où chacun dit être allé dans sa deuxième version, l'heure que suivent les machines du train, et l'heure de fermeture des lieux dont personne ne parle. Sans eux, un habitué savait d'avance quel lieu parlait de qui, et trouvait le coupable sans lire les nouvelles versions.
+
+Chaque partie a un code court. Il sert aux tests, et à envoyer la même partie à un ami par un simple lien. Il nomme l'enquête, sa version, l'intrigue, les innocents qui mentent et le tirage, jamais un numéro d'ordre : ajouter une intrigue ne change donc pas les anciens codes. Il est légèrement brouillé, pour ne pas donner le coupable à la lecture.
 
 ## 5. Le format d'une enquête
 

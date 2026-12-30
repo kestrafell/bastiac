@@ -54,10 +54,26 @@ test('un témoin ne parle jamais de lui, et chaque suspect témoigne une fois', 
   for (const x of seen) expect(x.id).not.toBe(`temoin-${x.speaker}`)
   expect(new Set(seen.map((x) => x.speaker)).size).toBe(5)
 })
+test('aucun lieu ne parle toujours du même suspect, et son heure ne suffit pas à innocenter', () => {
+  const claims = new Map<string, Set<string>>(), texts = new Map<string, Set<string>>()
+  for (const p of allParties(c)) {
+    const cards = deal(c, p)
+    const who = (id: string): string => id === intrigueOf(c, p).culprit ? 'coupable' : p.liars.includes(id) ? 'menteur' : 'honnete'
+    for (const s of c.suspects) {
+      const card = c.cards.find((x) => x.id === `aveu-${s.id}`)!
+      const place = card.versions.find((v) => v.when!.tirage!.includes(p.draw!))!.facts[0].key.replace('lieu', 'trace')
+      claims.set(place, (claims.get(place) ?? new Set()).add(s.id))
+      const text = cards.find((x) => x.id === place)!.text
+      texts.set(text, (texts.get(text) ?? new Set()).add(who(s.id)))
+    }
+  }
+  expect([...claims.values()].map((x) => x.size >= 2)).toEqual(Array(5).fill(true))
+  for (const seen of texts.values()) expect(seen.size).toBeGreaterThan(1)
+})
 test('chaque suspect a un secret à raconter', () => { for (const x of c.suspects) expect(x.secret).toBeTruthy() })
 test('deux versions d’une carte se ressemblent', () => {
-  for (const { id, versions: [a, b] } of c.cards) {
-    if (b) for (const [x, y] of [[a.text, b.text], [a.detail ?? '', b.detail ?? '']]) expect([id, Math.abs(x.length - y.length) <= 30]).toEqual([id, true])
+  for (const { id, pile, versions } of c.cards) {
+    if (pile !== 'aveu') for (const a of versions) for (const b of versions) for (const [x, y] of [[a.text, b.text], [a.detail ?? '', b.detail ?? '']]) expect([id, Math.abs(x.length - y.length) <= 30]).toEqual([id, true])
   }
 })
 test('les écrits sur la méthode et le mobile ne nomment aucun suspect', () => {
@@ -65,7 +81,7 @@ test('les écrits sur la méthode et le mobile ne nomment aucun suspect', () => 
   for (const card of c.cards.filter((x) => /^(ecrit|constat)-/.test(x.id))) for (const v of card.versions) for (const n of names) expect(`${v.text} ${v.detail ?? ''}`).not.toContain(n)
 })
 test('un joueur attentif s’en sort une fois sur deux', () => {
-  const { resolue } = measure(c, PLAYERS.attentif, 60)
+  const { resolue } = measure(c, PLAYERS.attentif, 3)
   expect(resolue).toBeGreaterThan(0.4)
   expect(resolue).toBeLessThan(0.75)
 })

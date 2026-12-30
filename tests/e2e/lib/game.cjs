@@ -48,7 +48,9 @@ async function win(r, g, act) {
   const party = r.parseCode(r.c, start.code)
   const intrigue = r.intrigueOf(r.c, party)
   const { culprit, method, motive } = intrigue
-  const pairs = [[`dit-${culprit}`, r.c.cards.some((x) => x.id === `lieu-${culprit}`) ? `lieu-${culprit}` : `temoin-${culprit}`], [`aveu-${culprit}`, `trace-${culprit}`], [`ecrit-${method}`, `constat-${method}`], [`ecrit-${motive}`, `constat-${motive}`]]
+  const dealt = new Map(r.deal(r.c, party).map((x) => [x.id, x]))
+  const proof = r.c.contradictions.find(({ proves, cards: [a, b] }) => proves === 'qui' && dealt.has(a) && dealt.has(b) && r.clash(dealt.get(a), dealt.get(b)) === 'oui').cards
+  const pairs = [[`dit-${culprit}`, r.c.cards.some((x) => x.id === `lieu-${culprit}`) ? `lieu-${culprit}` : `temoin-${culprit}`], proof, [`ecrit-${method}`, `constat-${method}`], [`ecrit-${motive}`, `constat-${motive}`]]
   for (let turn = 0; turn < 80; turn++) {
     const s = await g.state()
     const top = s.pile[0]
@@ -69,6 +71,11 @@ async function win(r, g, act) {
     await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
     await g.page.getByRole('heading', { name: 'Contradiction trouvée' }).waitFor()
     await g.press('Continuer')
+    // Le jeu propose d'accuser quand les trois preuves sont là, jamais avant.
+    const three = pairs.slice(1).every((x) => s.found.concat([...pair].sort().join('|')).includes([...x].sort().join('|')))
+    const offered = await g.page.locator('.note', { hasText: 'Tu as une preuve pour chacune' }).count()
+    assert.ok(three || offered === 0, 'accusation proposée trop tôt')
+    if (three && (await g.state()).second.length === 0 && !r.c.leads && pair !== pairs[0]) assert.equal(offered, 1)
   }
   const s = await g.state()
   assert.equal(s.found.length, 4)

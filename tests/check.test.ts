@@ -16,6 +16,8 @@ test.each<[number, string, (c: Case) => void]>([
   [1, 'contradiction calculée mais non déclarée', (c) => { c.contradictions.splice(0, 1) }],
   [1, 'contradiction déclarée mais jamais calculée', (c) => { c.contradictions.push({ cards: ['d0', 'd1'], type: 'motif', explain: 'x' }) }],
   [2, 'deux constats se contredisent', (c) => { find(c, 'cm0').versions[0].facts.push({ key: 'w0', value: 'z' }) }],
+  [2, 'un témoignage contredit un constat', (c) => { find(c, 'd0').sure = true }],
+  [10, 'un tirage qui n’existe pas', (c) => { find(c, 'd0').versions[0].when = { tirage: [1] } }],
   [3, 'deux versions à la fois', (c) => { find(c, 'f0').versions[1].when = undefined }],
   [4, 'aveu jamais ouvert', (c) => { c.contradictions.forEach((x) => { delete x.opens }) }],
   [5, 'axe sans preuve', (c) => { c.contradictions.filter((x) => x.proves === 'comment').forEach((x) => { delete x.proves }) }],

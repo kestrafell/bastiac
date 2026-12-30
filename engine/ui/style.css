@@ -109,7 +109,7 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .cast { display: grid; gap: .5rem; }
 .cast .face { width: 3rem; height: 3rem; }
 .card.dit, .mini.dit { border-left: 6px dashed var(--edge); }
-.card.constat, .mini.constat { border-left: 6px solid var(--lead); }
+.card.constat, .mini.constat, .card.sur, .mini.sur { border-left: 6px solid var(--lead); }
 .detail { padding-top: .4rem; border-top: 1px solid var(--edge); }
 /* Texte agrandi : la carte doit pouvoir défiler. Les gestes verticaux passent alors par les boutons. */
 .leads { min-height: 0; touch-action: auto; }

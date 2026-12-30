@@ -24,13 +24,14 @@ export function checkCase(c: Case): Problem[] {
     problems.push({ rule, party, card, message })
   }
   const nameOf = (id: string): string => c.suspects.find((s) => s.id === id)!.name
-  const culpritsOfVersion = new Map<string, Set<string>>()
+  /** Ce que le joueur lit sur une carte, et les coupables possibles à ce moment-là. */
+  const culpritsOfText = new Map<string, { version: string; culprits: Set<string> }>()
   const seenPairs = new Set<string>()
   const answers = new Map<Contradiction, { values: Set<string>; culprits: Set<string> }>()
 
   for (const p of allParties(c)) {
     const { culprit } = intrigueOf(c, p)
-    const where = `${p.intrigue}, mensonges de ${p.liars.join(' et ')}`
+    const where = `${p.intrigue}, mensonges de ${p.liars.join(' et ')}${p.draw === undefined ? '' : `, tirage ${p.draw}`}`
     for (const card of c.cards) {
       if (versionsIn(c, p, card).length > 1) add(3, `La carte ${card.id} a plusieurs versions valables dans la même partie. Leurs conditions « when » doivent s'exclure.`, card.id, where)
     }
@@ -39,14 +40,16 @@ export function checkCase(c: Case): Problem[] {
       if (!lead.cards.some((id) => cards.some((x) => x.id === id))) add(11, `La piste ${lead.id} ne donne aucune carte dans une des parties. Une piste mène toujours quelque part.`, undefined, where)
     }
     for (const card of cards) {
-      const key = `${card.id}/${card.version}`
-      culpritsOfVersion.set(key, (culpritsOfVersion.get(key) ?? new Set()).add(culprit))
+      const key = [card.id, card.text, card.detail].join('\n')
+      const known = culpritsOfText.get(key) ?? { version: `${card.id}/${card.version}`, culprits: new Set() }
+      known.culprits.add(culprit)
+      culpritsOfText.set(key, known)
     }
 
     const present: Contradiction[] = []
     cards.forEach((a, i) => cards.slice(i + 1).forEach((b) => {
       if (clash(a, b) !== 'oui') return
-      if (a.kind === 'constat' && b.kind === 'constat') add(2, `Deux constats se contredisent : ${a.id} et ${b.id}. Un constat est toujours vrai, change un des deux faits.`, a.id, where)
+      if ([a, b].every((x) => x.kind === 'constat' || x.sure)) add(2, `Deux constats se contredisent : ${a.id} et ${b.id}. Un constat ou un témoignage est toujours vrai, change un des deux faits.`, a.id, where)
       const known = contradictionOf(c, a.id, b.id)
       if (!known) add(1, `Les cartes ${a.id} et ${b.id} se contredisent, mais rien ne le déclare. Ajoute la contradiction, ou change un des faits.`, a.id, where)
       else present.push(known)
@@ -80,8 +83,8 @@ export function checkCase(c: Case): Problem[] {
   for (const { id, name } of c.suspects) {
     if (!c.intrigues.some((i) => i.culprit === id)) add(6, `${name} n'est jamais coupable. Un habitué le saurait : écris une intrigue où c'est le cas.`)
   }
-  for (const [key, culprits] of culpritsOfVersion) {
-    if (culprits.size < 2) add(7, `La carte ${key} trahit le coupable à elle seule : on ne la voit que quand c'est ${nameOf([...culprits][0])}.`, key.split('/')[0])
+  for (const { version, culprits } of culpritsOfText.values()) {
+    if (culprits.size < 2) add(7, `La carte ${version} trahit le coupable à elle seule : on ne la voit que quand c'est ${nameOf([...culprits][0])}.`, version.split('/')[0])
   }
   for (const [list, field] of [[c.methods, 'method'], [c.motives, 'motive']] as const) {
     for (const { id, name } of list) {
@@ -152,6 +155,7 @@ function checkWriting(c: Case): Problem[] {
       for (const suspect of Object.keys(v.when?.roles ?? {})) known(c.suspects, suspect, 'Suspect', card.id)
       for (const id of v.when?.methode ?? []) known(c.methods, id, 'Méthode', card.id)
       for (const id of v.when?.mobile ?? []) known(c.motives, id, 'Mobile', card.id)
+      for (const n of v.when?.tirage ?? []) if (!Number.isInteger(n) || n < 0 || n >= (c.draws ?? 1)) add(`Le tirage ${n} n'existe pas dans cette enquête.`, card.id)
       for (const f of v.facts) {
         for (const time of [f.from, f.to]) if (time !== undefined && !/^\d\d:[0-5]\d$/.test(time)) add(`Heure illisible dans ${card.id}/${v.id} : « ${time} ». Écris 22:40.`, card.id)
         if (f.from !== undefined && f.to !== undefined && minutes(f.from) >= minutes(f.to)) add(`Dans ${card.id}/${v.id}, le fait ${f.key} finit avant de commencer. Après minuit, on compte 24:30.`, card.id)

@@ -14,14 +14,16 @@ const innocents = (c: Case, { culprit }: Intrigue): string[] => c.suspects.map((
 export const intrigueOf = (c: Case, p: Party): Intrigue => c.intrigues.find((i) => i.id === p.intrigue)!
 
 export const allParties = (c: Case): Party[] =>
-  c.intrigues.flatMap((i) => choices(innocents(c, i), c.liars).map((liars) => ({ intrigue: i.id, liars })))
+  c.intrigues.flatMap((i) => choices(innocents(c, i), c.liars).flatMap((liars): Party[] =>
+    c.draws === undefined ? [{ intrigue: i.id, liars }] : Array.from({ length: c.draws }, (_, draw) => ({ intrigue: i.id, liars, draw }))))
 
 /** Le coupable d'abord, puis son intrigue : un suspect qui a deux intrigues n'est pas coupable plus souvent. */
 export function drawParty(c: Case, rng: () => number): Party {
   const culprits = c.suspects.map((s) => s.id).filter((id) => c.intrigues.some((i) => i.culprit === id))
   const culprit = pick(culprits, rng)
   const intrigue = pick(c.intrigues.filter((i) => i.culprit === culprit), rng)
-  return { intrigue: intrigue.id, liars: pick(choices(innocents(c, intrigue), c.liars), rng) }
+  const party: Party = { intrigue: intrigue.id, liars: pick(choices(innocents(c, intrigue), c.liars), rng) }
+  return c.draws === undefined ? party : { ...party, draw: Math.min(Math.floor(rng() * c.draws), c.draws - 1) }
 }
 
 export function roleOf(c: Case, p: Party, suspect: string): Role {
@@ -35,14 +37,15 @@ export function versionsIn(c: Case, p: Party, card: Card): CardVersion[] {
   return card.versions.filter(({ when = {} }) =>
     Object.entries(when.roles ?? {}).every(([suspect, roles]) => roles.includes(roleOf(c, p, suspect)))
     && (when.methode?.includes(method) ?? true)
-    && (when.mobile?.includes(motive) ?? true))
+    && (when.mobile?.includes(motive) ?? true)
+    && (when.tirage?.includes(p.draw ?? 0) ?? true))
 }
 
 export const deal = (c: Case, p: Party): ShownCard[] => c.cards.flatMap((card) => {
   const [version] = versionsIn(c, p, card)
   if (!version) return []
-  const { id, kind, title, speaker, pile } = card
-  return [{ id, kind, title, speaker, pile, version: version.id, text: version.text, detail: version.detail, facts: version.facts }]
+  const { id, kind, title, speaker, sure, pile } = card
+  return [{ id, kind, title, speaker, ...(sure && { sure }), pile, version: version.id, text: version.text, detail: version.detail, facts: version.facts }]
 })
 
 // Le code d'une partie nomme ce qu'il contient, pour survivre aux ajouts. Il est brouillé, pas chiffré.
@@ -62,7 +65,7 @@ function scramble(bytes: number[], key: number): number[] {
 }
 
 export function partyCode(c: Case, p: Party): string {
-  const text = [c.id, c.version, p.intrigue, [...p.liars].sort().join('.')].join('|')
+  const text = [c.id, c.version, p.intrigue, [...p.liars].sort().join('.'), ...(p.draw === undefined ? [] : [p.draw])].join('|')
   const key = checksum(text)
   const bytes = [key >> 8, key & 0xff, ...scramble([...text].map((char) => char.charCodeAt(0)), key)]
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')

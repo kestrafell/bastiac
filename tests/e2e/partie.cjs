@@ -42,6 +42,8 @@ const scenarios = (base) => ({
     await h.drag(...SWIPES.haut)
     await h.page.locator(`[data-key^="carte-"][data-key$="-${honest}"]`).click()
     assert.equal(await h.page.locator('dialog .mark').count(), 2)
+    // Un témoignage est toujours vrai : il porte le bord plein d'un constat, pas celui d'une déclaration.
+    assert.deepEqual(await h.page.locator('dialog .mini').evaluateAll((x) => x.map((y) => getComputedStyle(y).borderLeftStyle).sort()), ['dashed', 'solid'])
     await h.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
     await h.page.locator('dialog').getByText('Tu perds 3 points').waitFor()
     assert.match(await h.page.locator('dialog').innerText(), /heure|moment/)
