@@ -38,6 +38,7 @@ const scenarios = (base) => ({
       if (pair.includes(s.pile[0]) && s.board.some((x) => pair.includes(x))) break
       await h.drag(...SWIPES[pair.includes(s.pile[0]) ? 'droite' : 'gauche'])
     }
+    await h.page.locator('button.slot .mark', { hasText: /^(gare|train)$/ }).first().waitFor()
     await h.drag(...SWIPES.haut)
     await h.page.locator(`[data-key^="carte-"][data-key$="-${honest}"]`).click()
     assert.equal(await h.page.locator('dialog .mark').count(), 2)

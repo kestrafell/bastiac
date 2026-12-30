@@ -44,7 +44,8 @@ test('la carte des montres dit vrai, et chaque heure dit laquelle elle est', () 
   const [station, train] = watches.split('À l\'heure du train')
   for (const { id, name, mark } of c.suspects) {
     expect((GARE.includes(id) ? station : train)).toContain(name.split(' ')[0])
-    expect(mark).toBe(`montre : ${GARE.includes(id) ? 'gare' : 'train'}`)
+    const watch = GARE.includes(id) ? 'gare' : 'train'
+    expect(mark).toEqual({ text: `montre : ${watch}`, short: watch })
   }
   for (const card of c.cards.filter((x) => /^(dit|temoin|aveu|trace)-/.test(x.id))) for (const v of card.versions) expect(v.text).toMatch(/à ma montre|l'heure de la gare|l'heure du train/)
 })

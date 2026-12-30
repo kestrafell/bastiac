@@ -135,7 +135,10 @@ function checkWriting(c: Case): Problem[] {
   text(c.intro, 'l\'introduction')
   for (const { id, who, mark } of c.suspects) {
     text(who, `qui est ${id}`, undefined, 40)
-    if (mark !== undefined) text(mark, `le rappel à côté du nom de ${id}`, undefined, 20)
+    if (mark !== undefined) {
+      text(mark.text, `le rappel à côté du nom de ${id}`, undefined, 20)
+      text(mark.short, `le rappel de ${id} sur le tableau`, undefined, 6)
+    }
   }
   for (const { id, name } of [...c.suspects, ...c.methods, ...c.motives]) text(name, `le nom de ${id}`)
 

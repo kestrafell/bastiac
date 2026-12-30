@@ -49,8 +49,8 @@ const say = (text: string): void => { note = text; live.textContent = text }
 const card = (id: string): ShownCard => cardsOf(c, s).get(id)!
 const speakerOf = (x: ShownCard): string | undefined => c.suspects.find((p) => p.id === x.speaker)?.name
 /** Ce qu'il faut garder en tête sur cette personne : l'heure de sa montre, par exemple. */
-const mark = (x: ShownCard): HTMLElement | undefined => {
-  const text = c.suspects.find((p) => p.id === x.speaker)?.mark
+const mark = (x: ShownCard, size: 'text' | 'short' = 'text'): HTMLElement | undefined => {
+  const text = c.suspects.find((p) => p.id === x.speaker)?.mark?.[size]
   return text === undefined ? undefined : h('span', { class: 'mark' }, text)
 }
 const whoIs = (x: ShownCard): string => c.suspects.find((p) => p.id === x.speaker)!.who
@@ -341,7 +341,7 @@ function play(): void {
           const y = card(id)
           const slot = h('button', { type: 'button', class: `slot ${y.kind}`, 'data-key': `carte-${id}`, disabled: picking?.card === id, click: () => touch(id) },
             y.kind === 'dit' && y.speaker !== undefined && h('img', { class: 'photo', src: image(y.speaker), alt: '', draggable: 'false' }),
-            h('small', {}, y.kind === 'dit' ? '❝' : '◉'), ' ', label(y))
+            h('small', {}, y.kind === 'dit' ? '❝' : '◉'), ' ', label(y), ' ', mark(y, 'short'))
           if (!choosing && !s.over) followSwipe(slot, (d) => { if (d === 'gauche') putAway(id) })
           return slot
         }))),

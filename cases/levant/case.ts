@@ -204,7 +204,7 @@ export const levant: Case = {
   summary: 'Un train de luxe arrêté à la frontière, avril 1934',
   intro: 'Avril 1934. Le « Levant », train de luxe, roule de Paris vers Istanbul. Il s\'arrête à la frontière bulgare : la crue a emporté le pont. Ici, on change d\'heure. Quand le train dit minuit, la gare dit une heure. À une heure vingt à la gare, la vitre de la cabine 7 éclate. Quand on ouvre, Edgar Morvane, marchand d\'armes, est au sol, au pied du lit. Il est seul, et il est mort. De quoi ? Le premier médecin est de l\'autre côté du pont. Cinq personnes ne dormaient pas. La compagnie du train a deux enquêteurs à bord : Judith Bastiac, et toi, qui la secondes. Au petit jour, elle réunit les cinq au wagon-restaurant.',
   advice: 'Minuit vingt au train, c\'est une heure vingt à la gare. Chaque montre suit l\'un ou l\'autre : ta première carte dit laquelle. Une déclaration peut mentir. Un témoignage est toujours vrai.',
-  suspects: NAMES.map(([id, name, who]) => ({ id, name, who, mark: `montre : ${watchOf(id)}`, secret: suspects.find((x) => x.id === id)!.secret })),
+  suspects: NAMES.map(([id, name, who]) => ({ id, name, who, mark: { text: `montre : ${watchOf(id)}`, short: watchOf(id) }, secret: suspects.find((x) => x.id === id)!.secret })),
   methods: [{ id: 'oreiller', name: 'Étouffé sous un oreiller' }, { id: 'aiguille', name: 'Percé au pic à glace' }, { id: 'coup', name: 'Frappé à la nuque' }],
   motives: [{ id: 'vente', name: 'Pour empêcher une vente d\'armes' }, { id: 'chantage', name: 'Pour ne plus payer un chantage' }, { id: 'vol', name: 'Pour prendre un diamant' }],
   cards: [...suspectCards, ...optionCards, watches],

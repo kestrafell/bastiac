@@ -74,7 +74,7 @@ export interface Case {
   /** Combien d'innocents mentent dans chaque partie. */
   liars: number
   /** `who` : qui il est, en quelques mots. Écrit sous son nom, sur chaque carte. `secret` : pourquoi il ment quand il est innocent, et où il était. Raconté à la fin. */
-  suspects: (Named & { who: string; /** Un rappel court, montré à côté du nom sur ses cartes. */ mark?: string; secret?: string })[]
+  suspects: (Named & { who: string; /** Un rappel montré à côté du nom sur ses cartes, et en un mot sur le tableau. */ mark?: { text: string; short: string }; secret?: string })[]
   methods: Named[]
   motives: Named[]
   cards: Card[]

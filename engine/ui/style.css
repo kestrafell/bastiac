@@ -133,6 +133,7 @@ button.slot:nth-child(3n + 2) { rotate: .7deg; }
 button.slot:nth-child(4n + 3) { rotate: 1.2deg; }
 button.slot::before { content: ""; position: absolute; top: -.35rem; left: calc(50% - 1.1rem); width: 2.2rem; height: .7rem; background: #e6d48fb8; box-shadow: 0 1px 1px #0002; }
 span.slot { border: 1px dashed var(--edge); text-align: center; color: var(--soft); }
+.slot .mark { float: right; padding: 0 .2rem; font-size: .68rem; line-height: 1.2; }
 .photo { float: right; width: 1.3rem; height: 1.3rem; margin: 0 0 0 .1rem; object-fit: cover; border: 1px solid var(--edge); background: var(--paper); }
 .choosing button.slot:not(:disabled) { background: var(--white); border: 3px solid var(--lead); }
 footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; padding: .5rem 0; }
