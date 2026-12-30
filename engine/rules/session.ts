@@ -157,6 +157,9 @@ export function finished(c: Case, s: Session, card: string): boolean {
   const cards = cardsOf(c, s)
   const mine = c.contradictions.filter(({ cards: [a, b] }) =>
     (a === card || b === card) && cards.has(a) && cards.has(b) && clash(cards.get(a)!, cards.get(b)!) === 'oui')
+  const used = mine.some(({ cards: [a, b] }) => s.found.includes(pairKey(a, b)))
+  // Un alibi jamais confronté dit encore où était quelqu'un : il reste sous les yeux.
+  if (!used && mine.some(({ clears }) => clears !== undefined)) return dropped(c, s, card)
   return dropped(c, s, card) || (mine.length > 0 && mine.every(({ cards: [a, b] }) =>
     s.found.includes(pairKey(a, b)) || dropped(c, s, a === card ? b : a)))
 }

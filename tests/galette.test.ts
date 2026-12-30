@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { galette as c } from '../minis/galette/case'
 import { clash } from '../engine/rules/clash'
 import { allParties, deal, intrigueOf } from '../engine/rules/party'
-import { canAccuse, confront, contradictionOf, pairKey, pin, archive, start, type Session } from '../engine/rules/session'
+import { canAccuse, confront, contradictionOf, finished, pairKey, pin, archive, start, type Session } from '../engine/rules/session'
 import { judge, truthOf } from '../engine/rules/verdict'
 
 const [party] = allParties(c)
@@ -39,4 +39,13 @@ test('le tableau de six places suffit pour tout trouver sans payer', () => {
   expect([s.credibility, canAccuse(s), s.found.length]).toEqual([9, true, 5])
   const { verdict, proven, missed } = judge(c, s, truthOf(c, party))
   expect([verdict, proven, missed]).toEqual(['resolue', ['qui', 'pourquoi'], []])
+})
+test('un alibi reste au tableau tant qu’on ne l’a pas confronté : il confirme, il ne contredit plus', () => {
+  const at = (pile: string[], board: string[]): Session => ({ ...start(c, party, Math.random), pile, second: [], board })
+  const first = confront(c, at(['temoin-marius', 'boite'], ['dit-marius']), 'temoin-marius', 'dit-marius').state
+  const s = { ...first, pile: ['poubelles'], board: ['aveu-marius', 'boite', 'dit-odette'] }
+  expect(finished(c, s, 'boite')).toBe(false)
+  expect(confront(c, s, 'poubelles', 'dit-odette').state.board).toEqual(['aveu-marius', 'boite'])
+  // Confronté directement, il a servi.
+  expect(confront(c, at(['boite', 'feve'], ['dit-marius']), 'boite', 'dit-marius').state.archive).toContain('boite')
 })
