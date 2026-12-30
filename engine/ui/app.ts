@@ -119,6 +119,8 @@ function casePage(): void {
         sent && button('Jouer la partie reçue', () => begin(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
         button(saved || sent ? 'Commencer une partie neuve' : 'Commencer', () => begin(drawParty(c, Math.random)), { class: saved || sent ? '' : 'main' })),
+      heading('h2', 'Ce que tu cherches'),
+      h('p', {}, `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. À la fin, dis qui, comment et pourquoi.`),
       heading('h2', 'Les gestes'),
       h('p', { class: 'rule' }, 'Ce que quelqu\'un dit ou écrit peut être faux. Ce que tu constates est toujours vrai.'),
       h('ul', {},
@@ -126,7 +128,7 @@ function casePage(): void {
         h('li', {}, h('b', {}, '← Gauche'), ' : archiver. Tu peux relire, mais reprendre une carte coûte 1 point. Le geste marche aussi sur une carte épinglée.'),
         h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte passe sous la pile, ${LATER} fois par partie.`),
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter à une carte épinglée. Si rien ne se contredit, tu perds 3 points.')),
-      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, il faut accuser. Trois personnes mentent, une seule a tué. À la fin, dis qui, comment et pourquoi.`)))
+      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, il faut accuser.`)))
 }
 
 function begin(p: Party): void {
