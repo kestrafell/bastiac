@@ -210,7 +210,7 @@ export const ecluse: Case = {
   suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret })),
   methods: [{ id: 'passerelle', name: 'Une passerelle sabotée' }, { id: 'somnifere', name: 'Endormi, puis poussé à l\'eau' }, { id: 'vannes', name: 'Emporté par les vannes' }],
   motives: [{ id: 'dette', name: 'Pour effacer une dette' }, { id: 'silence', name: 'Pour le faire taire' }, { id: 'vengeance', name: 'Pour venger un mort' }],
-  twist: 'Tu choisis tes pistes. Après le premier tri, il en reste huit : la nuit de chaque suspect, et trois lieux. Le juge arrive à midi, tu as le temps d\'en suivre cinq. Au-delà, chaque piste coûte 1 point. Une piste donne une ou deux cartes. Tu peux accuser sans tout voir.',
+  twist: { title: 'Tes pistes', text: 'Tu tries d\'abord quatorze cartes. Ensuite, tu choisis où enquêter, parmi huit pistes : la nuit de chaque suspect, et trois lieux. Chaque piste donne une ou deux cartes. Le juge arrive à midi : tu as le temps d\'en suivre cinq, puis chacune coûte 1 point. Tu peux accuser sans tout voir.' },
   leads: { free: 5, list: [
     ...suspects.map(({ id }, i): Lead => ({ id, suspect: id, title: NAMES[i][1], cards: [...(i < 3 ? [] : [`temoin-${id}`]), `trace-${id}`, `loin-${id}`] })),
     ...PLACES,

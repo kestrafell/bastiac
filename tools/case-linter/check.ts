@@ -178,7 +178,8 @@ function checkWriting(c: Case): Problem[] {
     for (const id of list.flatMap((x) => x.cards)) if (c.cards.some((card) => card.id === id && card.pile !== 2)) add(`La carte ${id} vient d'une piste : sa pile doit être 2.`, id)
     if (free < 1 || free >= list.length) add('Le nombre de pistes gratuites doit laisser un choix : au moins une, et moins que toutes.')
     if ((list.length - free) * LEAD >= CREDIBILITY) add('Suivre toutes les pistes viderait la crédibilité. Une partie sans erreur doit toujours pouvoir aboutir.')
-    text(c.twist ?? '', 'la règle propre à cette enquête (twist)', undefined, 400)
+    text(c.twist?.title ?? '', 'le titre de la règle propre à cette enquête (twist)', undefined, 30)
+    text(c.twist?.text ?? '', 'la règle propre à cette enquête (twist)', undefined, 400)
   }
   for (const i of c.intrigues) {
     known(c.suspects, i.culprit, 'Suspect')

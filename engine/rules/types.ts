@@ -67,8 +67,8 @@ export interface Case {
   advice?: string
   /** Avec des pistes, la pile 2 ne vient pas toute seule. */
   leads?: Leads
-  /** La règle propre à cette enquête, en quelques phrases. */
-  twist?: string
+  /** La règle propre à cette enquête. Elle se comprend sans avoir joué aux autres. */
+  twist?: { title: string; text: string }
   /** Chaque enquête peut avoir son identité. Sans valeur : la mine de plomb sur papier crème. */
   look?: Look
   /** Combien d'innocents mentent dans chaque partie. */

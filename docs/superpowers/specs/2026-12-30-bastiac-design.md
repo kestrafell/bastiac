@@ -147,7 +147,7 @@ Une énumération de toutes les parties a confirmé que cette structure respecte
 
 ### Une règle propre à chaque enquête
 
-Mesuré : les trois premières enquêtes avaient le même squelette (30 cartes, trois menteurs, le même chemin). Chaque enquête doit donc changer une chose dans la façon de jouer, écrite dans `twist` et annoncée avant la partie. Les quatre gestes et l'accusation ne changent pas.
+Mesuré : les trois premières enquêtes avaient le même squelette (30 cartes, trois menteurs, le même chemin). Chaque enquête doit donc changer une chose dans la façon de jouer, écrite dans `twist` et annoncée avant la partie. Ce texte se comprend sans avoir joué aux autres enquêtes. Les quatre gestes et l'accusation ne changent pas.
 
 - **Le manoir :** aucune. Il apprend à jouer.
 - **Le bief (essai) :** les pistes. Après le premier tri, la pile 2 ne vient plus toute seule. Huit pistes, cinq gratuites, puis 1 point chacune. Une piste ne prend jamais le dernier point. On peut accuser dès le premier tri.
