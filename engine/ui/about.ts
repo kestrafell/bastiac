@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { h } from './dom'
+import logotype from './kestrafell/logotype.svg'
+
+export const logo = (): HTMLElement => h('div', { class: 'logo' },
+  h('img', { src: logotype, width: '525', height: '121', alt: 'Kestrafell, jeux libres, open games', draggable: 'false' }))
+
+const link = (href: string, text: string): HTMLElement => h('a', { href, target: '_blank', rel: 'noopener' }, text)
+
+/** Ce qu'est le jeu, et qui le fait. */
+export const about = (): HTMLElement[] => [
+  logo(),
+  h('p', {}, 'Bastiac est une série d\'enquêtes. Tu tries des cartes, tu opposes celles qui se contredisent, puis tu dis qui, comment et pourquoi. L\'histoire et les personnages sont inventés.'),
+  h('p', {}, 'Aucune publicité, aucun achat. Rien n\'est envoyé : ta partie et tes solutions trouvées restent dans ce navigateur.'),
+  h('p', {}, 'C\'est un jeu libre, sans garantie : tu peux le copier, le modifier et le partager, dessins et textes compris. Seuls le nom et le logo Kestrafell n\'en font pas partie.'),
+  h('p', {}, 'Licence : ', link('https://www.gnu.org/licenses/gpl-3.0.html', 'GPL 3 ou ultérieure'), h('br'),
+    'Polices Gloock et Atkinson Hyperlegible : ', link('https://openfontlicense.org/', 'OFL 1.1')),
+  h('p', {}, 'Nous écrire, voir les autres jeux : ', link('https://kestrafell.com/', 'kestrafell.com')),
+  h('p', { class: 'small' }, '© 2026 Kestrafell. Conçu avec l\'aide de Claude.'),
+]

@@ -10,6 +10,7 @@ import type { ClashType, Party, ShownCard } from '../rules/types'
 import { AXES, judge, truthOf, type Answer } from '../rules/verdict'
 import { HELLO, OVER_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
 import { h } from './dom'
+import { about, logo } from './about'
 import bastiacFace from './images/bastiac.webp'
 import { addSolved, forget, load, save, solved } from './save'
 import { followSwipe, type Direction } from './swipe'
@@ -80,7 +81,9 @@ function shelf(): void {
       h('span', { class: 'under' },
         h('span', {}, count === 0 ? `${total} solutions possibles, une par partie` : `${count} solution${count > 1 ? 's' : ''} trouvée${count > 1 ? 's' : ''} sur ${total}`),
         h('span', { class: 'marks', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => h('i', { class: i < count ? 'on' : '' })))),
-      load(c) && h('span', { class: 'tag' }, 'Partie en cours'))))
+      load(c) && h('span', { class: 'tag' }, 'Partie en cours')),
+    h('div', { class: 'maker' }, logo(),
+      button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }))))
 }
 
 /** Sur un nouvel écran, la lecture reprend au titre. */

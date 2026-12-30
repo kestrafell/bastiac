@@ -34,6 +34,7 @@ Les tests dans le navigateur demandent Playwright, installé à part : `npm inst
 
 - `engine/rules` : les règles, sans écran.
 - `engine/ui` : l'écran.
+- `engine/ui/kestrafell` : le logo du studio, à garder tel quel. Une version modifiée du jeu doit le retirer.
 - `cases` : les enquêtes, et donc les solutions. `images/` contient une couverture et un portrait par suspect.
 - `maquettes` : les dessins, tracés par du code. `node maquettes/render.cjs` refait les images du jeu.
 - `tools/case-linter` : le contrôle de la logique d'une enquête.

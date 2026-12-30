@@ -62,6 +62,13 @@ span.slot { border: 1px dashed var(--edge); text-align: center; color: var(--sof
 .choosing button.slot:not(:disabled) { background: var(--white); border: 3px solid var(--lead); }
 footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; padding: .5rem 0; }
 footer button { font-size: .85rem; overflow-wrap: anywhere; }
+/* Kestrafell : son logo garde son ardoise, son crème et son or. On ne le redessine pas. */
+.logo { padding: 1rem; background: #2b3640; border-radius: .5rem; }
+.logo img { width: min(100%, 17rem); }
+.maker { display: grid; gap: .6rem; margin-top: 1rem; }
+.maker .logo { padding: .8rem; }
+.maker .logo img { width: min(100%, 11rem); margin: auto; }
+a { display: inline-block; padding: .65rem 0; color: inherit; }
 dialog { width: min(100vw - 1rem, 29rem); max-width: none; max-height: calc(100dvh - 1rem); padding: 1rem; border: 1px solid var(--edge); border-radius: .75rem; background: var(--paper); color: inherit; overflow-y: auto; }
 dialog[open] { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); }
 dialog::backdrop { background: #0008; }

@@ -18,4 +18,4 @@ En français : tu peux distribuer ce programme, modifié ou non, par une boutiqu
 
 ## Nom
 
-Le nom et le logo Kestrafell ne sont pas couverts par la GPL. Une version modifiée doit les retirer et ne pas se présenter comme venant de Kestrafell.
+Le nom et le logo Kestrafell (dossier `engine/ui/kestrafell/`) ne sont pas couverts par la GPL. Une version modifiée doit les retirer et ne pas se présenter comme venant de Kestrafell.

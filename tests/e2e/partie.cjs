@@ -129,6 +129,22 @@ const scenarios = (base) => ({
     assert.deepEqual(g.errors, [])
   },
 
+  async 'à propos : le logo, les licences, et rien ne part sans un toucher'(browser) {
+    const g = await open(browser, base, { shelf: true })
+    await g.press('À propos')
+    const box = g.page.locator('dialog')
+    for (const logo of await g.page.getByRole('img', { name: 'Kestrafell, jeux libres, open games', includeHidden: true }).all()) {
+      assert.ok(await logo.evaluate((x) => x.decode().then(() => x.naturalWidth > 0)))
+    }
+    assert.equal(await box.getByRole('img').count(), 1)
+    assert.match(await box.innerText(), /GPL 3/)
+    const links = await box.locator('a').evaluateAll((all) => all.map((x) => [x.href, x.target, x.rel]))
+    assert.deepEqual(links, ['https://www.gnu.org/licenses/gpl-3.0.html', 'https://openfontlicense.org/', 'https://kestrafell.com/'].map((x) => [x, '_blank', 'noopener']))
+    await g.press('Fermer')
+    assert.equal(await g.page.evaluate(() => document.activeElement.dataset.key), 'apropos')
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
   async 'sans JavaScript, la page dit quoi faire'(browser) {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
