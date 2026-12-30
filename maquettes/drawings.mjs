@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Les esquisses. Chaque dessin fait 600 × 800. Une seule lumière par couverture.
-import { ink, LEAD, PAPER, pencil } from './pencil.mjs'
-import { ECLUSE, shirt } from './ecluse.mjs'
-import { shoulders, SUSPECTS } from './suspects.mjs'
+import { LEAD, PAPER, pencil } from './pencil.mjs'
+import { SUSPECTS } from './suspects.mjs'
 
 const titled = (p, title) => `${p.svg()}<g stroke="none" font-family="Gloock">`
   + `<text x="44" y="66" font-size="21" letter-spacing="6" fill="${LEAD}">BASTIAC</text></g><g stroke="none" fill="${LEAD}" font-family="Gloock"><text x="42" y="748" font-size="66">${title}</text></g>`
@@ -34,21 +33,6 @@ function back(p, x, y, h) {
   p.fill(hair); p.line(hair, { w: 1.7 })
   p.hatch(hair, 84, Math.max(2.5, h * .012), { o: .6, w: 1.4 })
   for (let i = -5; i <= 5; i++) p.soft([at(.005, -.985), at(i * .0125, -.94), at(i * .0115, -.865)], { w: 1.2, passes: 1, o: .65 })
-}
-
-/** La même en été : chemisier à manches courtes, jupe longue, cheveux relevés. */
-function summer(p, x, y, h) {
-  const at = (a, b) => [x + a * h, y + b * h]
-  for (const s of [-1, 1]) {
-    p.line([at(s * .045, -.14), at(s * .04, -.02)], { w: 2.4 }); p.soft([at(s * .025, 0), at(s * .055, -.025), at(s * .08, 0)], { w: 2.2 })
-    p.soft([at(s * .125, -.62), at(s * .15, -.52), at(s * .135, -.4)], { w: 2.6 })
-  }
-  const skirt = p.curve([at(-.08, -.52), at(-.115, -.36), at(-.15, -.13), at(0, -.11), at(.15, -.13), at(.115, -.36), at(.08, -.52)])
-  p.fill(skirt); p.line(p.shut(skirt), { w: 2 }); p.hatch(skirt, 84, 4.5, { o: .7, w: 1.6 })
-  const top = p.curve([at(-.045, -.83), at(-.12, -.79), at(-.155, -.63), at(-.105, -.61), at(-.08, -.51), at(.08, -.51), at(.105, -.61), at(.155, -.63), at(.12, -.79), at(.045, -.83)])
-  p.solid(top, { w: 2 }); p.hatch(top.filter(([a]) => a > x), 60, 8, { o: .3 }); p.line([at(-.085, -.515), at(.085, -.515)], { w: 2.6 })
-  p.solid([at(-.03, -.82), at(-.03, -.88), at(.03, -.88), at(.03, -.82)], { w: 1.5 })
-  for (const [cx, cy, a, b] of [[0, -.93, .062, .068], [.004, -1.005, .036, .032]]) { const o = p.oval(...at(cx, cy), a * h, b * h); p.fill(o); p.line(o, { w: 1.7 }); p.hatch(o, 76, 2.6, { o: .75, w: 1.4 }) }
 }
 
 // ---- 1. De loin : beaucoup de papier blanc, le lieu tout petit ----
@@ -104,67 +88,13 @@ const far = {
     return titled(p, 'La loge 12')
   },
   // Une nuit de canicule : le canal file vers une petite écluse, une seule lampe chez l'éclusier.
-  ecluse() {
-    const p = pencil(53)
-    p.soft([[0, 300], [120, 290], [250, 298], [400, 288], [600, 296]], { w: 1.1, o: .45 })
-    // Peupliers
-    for (const [x, y, h] of [[60, 366, 150], [104, 360, 128], [140, 354, 108], [446, 352, 104], [486, 358, 130], [534, 366, 156]]) {
-      const tree = p.curve([[x, y - h], [x + h * .1, y - h * .6], [x + h * .09, y - h * .18], [x, y - h * .1], [x - h * .09, y - h * .18], [x - h * .1, y - h * .6]], true)
-      p.fill(tree); p.hatch(tree, 78, 5, { o: .5, w: 1.3 }); p.line([[x, y - h * .16], [x, y]], { w: 1.6 })
-    }
-    // Berges et eau
-    p.soft([[250, 372], [180, 450], [84, 560], [0, 640]], { w: 1.8 }); p.soft([[350, 372], [368, 450], [388, 560], [412, 700]], { w: 1.8 })
-    for (let i = 0; i < 17; i++) { const y = 400 + i * 14, half = 42 + (y - 372) * .5; for (let k = 0; k < 2; k++) { const x = 306 - (y - 372) * .3 + (p.r() - .5) * half * 1.1; p.soft([[x - half * .22, y], [x, y - 2], [x + half * .22, y + 1]], { w: 1.1, o: .38, passes: 1 }) } }
-    // Portes de l'écluse et passerelle
-    for (const s of [-1, 1]) { const m = (x) => 300 + s * x, gate = [[m(2), 340], [m(52), 326], [m(52), 374], [m(2), 390]]; p.solid(gate); p.hatch(gate, s > 0 ? 80 : 96, 6, { o: .5 }); p.line([[m(2), 330], [m(92), 306]], { w: 3 }) }
-    p.line([[242, 316], [358, 316]], { w: 1.6 }); for (let i = 0; i < 7; i++) p.line([[246 + i * 18, 316], [246 + i * 18, 330]], { w: 1.1, passes: 1 })
-    // Maison de l'éclusier
-    p.solid(p.box(372, 288, 66, 54)); p.hatch(p.box(372, 288, 66, 54), 82, 7, { o: .3 })
-    const roof = [[364, 288], [384, 258], [426, 258], [446, 288]]; p.solid(roof); p.hatch(roof, 12, 5, { o: .4 })
-    const lit = p.box(384, 302, 14, 18); p.fill(lit); p.glow(lit, 4); p.line(p.shut(lit), { w: 1.5 }); p.solid(p.box(412, 306, 14, 36), { w: 1.3 }); p.hatch(p.box(412, 306, 14, 36), 88, 3)
-    // Péniche à quai
-    const hull = p.curve([[104, 566], [112, 604], [150, 616], [196, 596], [252, 492], [258, 456], [236, 458]]); p.fill(hull); p.line(p.shut(hull), { w: 2 }); p.hatch(hull, 62, 6, { o: .5 })
-    const deck = [[104, 566], [236, 458], [258, 456], [180, 570]]; p.fill(deck); p.line(p.shut(deck), { w: 1.8 })
-    const cabin = [[124, 556], [124, 520], [168, 520], [168, 562]], side = [[168, 562], [168, 520], [208, 476], [208, 520]]
-    p.solid(cabin); p.solid(side); p.hatch(side, 80, 5, { o: .45 }); p.solid(p.box(137, 530, 18, 14), { w: 1.2 })
-    // Le toit de la cabine déborde un peu, avec une épaisseur
-    const top = [[118, 516], [171, 516], [214, 470], [174, 470]]
-    p.solid([[118, 516], [171, 516], [171, 523], [118, 523]], { w: 1.5 }); p.solid([[171, 516], [214, 470], [214, 477], [171, 523]], { w: 1.5 })
-    p.solid(top, { w: 1.8 }); p.hatch(top, 12, 6, { o: .4 })
-    // Lune et derniers nuages de l'orage
-    p.line(p.oval(188, 156, 24), { w: 1.5 })
-    for (const [x, y, w] of [[250, 176, 120], [400, 130, 150], [480, 190, 100]]) for (let i = 0; i < 4; i++) p.soft([[x - w / 2 + i * 9, y + i * 7], [x, y - 7 + i * 7], [x + w / 2 - i * 11, y + i * 7]], { w: 1.2, o: .35 })
-    p.soft([[560, 700], [500, 560], [440, 440], [396, 372]], { o: .4, w: 1.2 })
-    for (const [x, y] of [[30, 690], [62, 676], [100, 694], [574, 600], [584, 640]]) for (let i = -3; i < 4; i++) p.soft([[x + i * 2, y], [x + i * 4, y - 24], [x + i * 7, y - 40 - p.r() * 12]], { w: 1.2, o: .6, passes: 1 })
-    summer(p, 474, 668, 122)
-    return titled(p, 'Le bief')
-  },
-}
-
-/** Cheveux gris relevés en chignon, lunettes de soleil posées dessus. */
-function relax(p) {
-  const bun = p.oval(306, 134, 54, 36); p.fill(bun); p.line(bun, { w: 1.9 })
-  for (let i = 0; i < 9; i++) p.soft([[258 + i * 4, 140 - i * 4], [306, 106 + i * 6], [354 - i * 3, 128 + i * 3]], { w: 1.3, o: .55, passes: 1 })
-  for (const s of [-1, 1]) { const m = (x) => 298 + s * x, ear = p.curve([[m(89), 306], [m(105), 300], [m(107), 326], [m(99), 354], [m(86), 360]]); p.fill(ear); p.line(ear, { w: 1.7 }); p.line(p.oval(m(97), 366, 3.5), { w: 1.5, passes: 1 }) }
-  const cap = p.curve([[206, 312], [208, 262], [232, 226], [270, 208], [312, 206], [352, 222], [380, 256], [390, 312], [402, 262], [390, 198], [350, 154], [298, 140], [246, 154], [206, 198], [194, 262]], true)
-  p.fill(cap); p.soft([[196, 290], [198, 250], [212, 204], [248, 164], [298, 148], [348, 162], [386, 202], [400, 250], [402, 290]], { w: 1.8 })
-  for (let i = 0; i < 40; i++) { const t = i / 39, a = Math.PI * (1.02 + t * .96); p.soft([[298 + Math.cos(a) * 93, 296 + Math.sin(a) * 90 + (Math.abs(t - .5) < .4 ? 0 : 6)], [299 + Math.cos(a) * 94, 246 + Math.sin(a) * 62], [302 + Math.cos(a) * 78, 206 + Math.sin(a) * 52], [308 + Math.cos(a) * 34, 156 + Math.sin(a) * 8]], { w: 1.4, o: .55, passes: 1, shake: 1.5 }) }
-  p.hatch(cap, 82, 6, { o: .3, w: 1.2 })
-  // Deux mèches échappées
-  p.soft([[212, 270], [200, 312], [206, 356], [200, 388]], { w: 1.5, o: .7 }); p.soft([[386, 268], [396, 316], [391, 352]], { w: 1.5, o: .7 })
-  for (const s of [-1, 1]) { const g = p.curve([[298 + s * 10, 206], [298 + s * 60, 200], [298 + s * 74, 218], [298 + s * 56, 242], [298 + s * 20, 238]], true); p.fill(g); p.line(g, { w: 2.3 }); p.hatch(g, 58, 4, { o: .75, w: 1.6 }) }
-  p.soft([[288, 212], [298, 207], [308, 212]], { w: 2.2 })
 }
 
 /** Judith Bastiac, de face, calme ou souriante. Cinquante-cinq ans environ, cheveux gris courts, écharpe, manteau. */
-function portrait(smile, warm = false) {
+function portrait(smile) {
   const p = pencil(101)
-  if (!warm) {
   const coat = p.curve([[60, 800], [78, 690], [130, 610], [214, 566], [300, 590], [390, 564], [474, 608], [528, 692], [546, 800]])
   p.line(coat, { w: 2.2 }); p.hatch([...coat], 74, 10, { o: .4, w: 1.5 }); p.hatch(coat.filter(([x]) => x > 318).concat([[318, 800]]), 50, 11, { o: .36, w: 1.4 })
-  } else {
-    shoulders(p, 200, 572, .1, 78); shirt(p, 562); p.move(24)
-  }
   // Visage
   const face = p.curve([[208, 268], [206, 322], [213, 378], [231, 426], [262, 459], [300, 470], [338, 459], [367, 426], [383, 378], [389, 322], [386, 268], [350, 190], [240, 190]], true)
   const neck = [[250, 430], [248, 560], [352, 560], [350, 430]]; p.fill(neck); p.hatch(neck, 70, 7, { o: .5 })
@@ -185,8 +115,6 @@ function portrait(smile, warm = false) {
   p.soft([[288, 447], [300, 450], [312, 446]], { w: 1, o: .4 })
   const cheek = p.curve([[388, 300], [386, 340], [378, 380], [362, 424], [334, 456], [340, 420], [358, 380], [364, 340]], true); p.hatch(cheek, 56, 9, { o: .3 })
   p.soft([[262, 250], [296, 246], [330, 251]], { w: .9, o: .35, passes: 1 })
-  if (warm) relax(p)
-  else {
   // Cheveux gris au menton, raie de côté
   const parting = (t) => [262 - t * 8, 200 - t * 58]
   const mop = p.curve([[262, 200], [310, 212], [360, 234], [382, 272], [386, 330], [384, 392], [402, 412], [426, 396], [434, 316], [424, 236], [388, 174], [326, 142], [256, 138], [204, 160], [172, 216], [162, 300], [168, 390], [190, 410], [210, 392], [206, 330], [208, 270], [226, 226]], true)
@@ -200,7 +128,6 @@ function portrait(smile, warm = false) {
   for (let i = 0; i < 6; i++) p.soft([[202, 530 + i * 8], [250, 520 + i * 13], [300, 528 + i * 13], [354, 518 + i * 13], [400, 530 + i * 7]], { w: 1.3, o: .5, passes: 1 })
   p.hatch(wrap.filter(([x]) => x > 312), 62, 8, { o: .42 })
   const tail = [[262, 598], [322, 602], [334, 742], [268, 746]]; p.fill(tail); p.line(p.shut(tail), { w: 2 }); for (let i = 0; i < 6; i++) { p.line([[270 + i * 11, 606], [274 + i * 11, 740]], { w: 1.1, o: .42, passes: 1 }); p.line([[270 + i * 12, 744], [268 + i * 12, 766]], { w: 1.5 }) }
-  }
   // La bouche en dernier : tout le reste est le même trait pour trait d'un visage à l'autre.
   if (smile) {
     p.soft([[261, 408], [279, 414], [299, 417], [319, 413], [340, 405]], { w: 2.3 }); p.soft([[258, 403], [261, 409]], { w: 1.3, o: .7 }); p.soft([[340, 405], [345, 399]], { w: 1.4, o: .7 })
@@ -213,17 +140,9 @@ function portrait(smile, warm = false) {
   return p.svg()
 }
 
-/** Chaque enquête a son papier et sa mine. « Le bief » : craie sur nuit bleue en couverture, encre bleue à l'intérieur. */
-export const NIGHT = ['#17303f', '#e8ecdf'], BLUE = ['#e3ecec', '#1b384a']
-const on = (colors, draw) => Object.assign(() => { ink(...colors); try { return draw() } finally { ink() } }, { paper: colors[0] })
-
 export const DRAWINGS = {
   ...Object.fromEntries(Object.entries({ loin: far }).flatMap(([k, set]) => Object.entries(set).map(([id, draw]) => [`${k}-${id}`, draw]))),
   bastiac: () => portrait(false),
   'bastiac-sourire': () => portrait(true),
   ...SUSPECTS,
-  'bief-bastiac': on(BLUE, () => portrait(false, true)),
-  'bief-bastiac-sourire': on(BLUE, () => portrait(true, true)),
-  'loin-ecluse': on(NIGHT, far.ecluse),
-  ...Object.fromEntries(Object.entries(ECLUSE).map(([id, draw]) => [id, on(BLUE, draw)])),
 }

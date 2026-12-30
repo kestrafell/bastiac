@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-/** Les couleurs d'une enquête : papier, trait, texte discret, bords, cartes. */
-export interface Look { paper: string; lead: string; soft: string; edge: string; white: string }
+/** L'allure d'une enquête : papier, trait, texte discret, bords, cartes, couleur forte. */
+export interface Look {
+  paper: string; lead: string; soft: string; edge: string; white: string; accent: string
+  /** Une mise en page prévue par le moteur : « roman », un poche des années 90. */
+  style?: 'roman'
+}
 
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
 export type Role = 'honnete' | 'menteur' | 'coupable'

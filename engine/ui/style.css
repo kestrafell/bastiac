@@ -2,8 +2,11 @@
 @font-face { font-family: Gloock; src: url(./fonts/gloock-latin-400-normal.woff2); }
 @font-face { font-family: "Atkinson Hyperlegible"; src: url(./fonts/atkinson-hyperlegible-latin-400-normal.woff2); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 600 700; src: url(./fonts/atkinson-hyperlegible-latin-700-normal.woff2); }
+@font-face { font-family: Playfair; font-weight: 900; src: url(./fonts/playfair-display-latin-900-normal.woff2); }
+@font-face { font-family: Baskerville; src: url(./fonts/libre-baskerville-latin-400-normal.woff2); }
+@font-face { font-family: Baskerville; font-weight: 600 700; src: url(./fonts/libre-baskerville-latin-700-normal.woff2); }
 /* Une mine de plomb sur du papier : les mêmes teintes que les dessins. */
-:root { --paper: #f4f0e7; --lead: #37363a; --soft: #5a5756; --edge: #837d72; --white: #fbf9f4; }
+:root { --paper: #f4f0e7; --lead: #37363a; --soft: #5a5756; --edge: #837d72; --white: #fbf9f4; --accent: #37363a; }
 * { box-sizing: border-box; }
 html { color-scheme: light; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--lead); font: 1rem/1.4 "Atkinson Hyperlegible", system-ui, sans-serif; overflow-x: hidden; }
@@ -14,7 +17,7 @@ h1 { font-size: 2.1rem; line-height: 1.1; } h2 { font-size: 1.25rem; line-height
 h1:focus, h2:focus { outline: none; }
 button, textarea { font: inherit; color: inherit; }
 button { min-height: 2.75rem; padding: .35rem .6rem; background: var(--white); border: 1px solid var(--edge); border-radius: .5rem; cursor: pointer; touch-action: manipulation; }
-button.main { background: var(--lead); color: var(--white); }
+button.main { background: var(--accent); color: var(--white); }
 button.wait { color: var(--soft); border-style: dashed; }
 button:disabled { color: var(--soft); background: var(--paper); border-style: dashed; cursor: default; }
 :focus-visible { outline: 3px solid var(--lead); outline-offset: 2px; }
@@ -91,3 +94,17 @@ td { hyphens: auto; }
 table { border-collapse: collapse; font-size: .85rem; width: 100%; table-layout: fixed; }
 th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .live { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* « roman » : un poche policier des années 90. Les boutons gardent la police du jeu, plus lisible en petit. */
+[data-style=roman] body { font: .95rem/1.55 Baskerville, Georgia, serif; }
+[data-style=roman] :is(button, .moves, .note, .small, .kind, .tag, table, textarea) { font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+[data-style=roman] :is(h1, h2) { font-family: Playfair, Georgia, serif; font-weight: 900; color: var(--accent); }
+[data-style=roman] h1 { font-size: 3rem; line-height: .95; text-transform: uppercase; letter-spacing: -.02em; }
+[data-style=roman] h2 { font-size: 1.4rem; }
+[data-style=roman] :is(button, .card, .mini, .slot, .face, dialog, fieldset, textarea, .head img) { border-radius: 0; }
+[data-style=roman] .head { padding-bottom: .9rem; border-bottom: 6px double var(--accent); }
+[data-style=roman] .head img { width: 9.5rem; border: 0; box-shadow: 4px 4px 0 #1e131655; }
+[data-style=roman] .intro::first-letter { float: left; padding: .06em .08em 0 0; font: 900 4.1rem/.78 Playfair, Georgia, serif; color: var(--accent); }
+[data-style=roman] .rule { border-left-color: var(--accent); }
+[data-style=roman] .card { border-top: 6px double var(--accent); }
+[data-style=roman] .cred { color: var(--accent); }

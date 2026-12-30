@@ -14,7 +14,7 @@ export const about = (): HTMLElement[] => [
   h('p', {}, 'Aucune publicité, aucun achat. Rien n\'est envoyé : ta partie et tes solutions trouvées restent dans ce navigateur.'),
   h('p', {}, 'C\'est un jeu libre, sans garantie : tu peux le copier, le modifier et le partager, dessins et textes compris. Seuls le nom et le logo Kestrafell n\'en font pas partie.'),
   h('p', {}, 'Licence : ', link('https://www.gnu.org/licenses/gpl-3.0.html', 'GPL 3 ou ultérieure'), h('br'),
-    'Polices Gloock et Atkinson Hyperlegible : ', link('https://openfontlicense.org/', 'OFL 1.1')),
+    'Polices Gloock, Atkinson Hyperlegible, Playfair Display et Libre Baskerville : ', link('https://openfontlicense.org/', 'OFL 1.1')),
   h('p', {}, 'Nous écrire, voir les autres jeux : ', link('https://kestrafell.com/', 'kestrafell.com')),
   h('p', { class: 'small' }, '© 2026 Kestrafell. Conçu avec l\'aide de Claude.'),
 ]

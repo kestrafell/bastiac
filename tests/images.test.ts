@@ -40,6 +40,7 @@ test('les couleurs d’une enquête restent lisibles', () => {
       expect(contrast(look.lead, ground)).toBeGreaterThan(7)
       expect(contrast(look.soft, ground)).toBeGreaterThan(4.5)
       expect(contrast(look.edge, ground)).toBeGreaterThan(3)
+      expect(contrast(look.accent, ground)).toBeGreaterThan(4.5)
     }
   }
 })

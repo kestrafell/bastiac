@@ -1,12 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Un crayon : des traits qui tremblent un peu, se repassent et changent de pression.
-export let PAPER = '#f4f0e7', LEAD = '#37363a'
-export const LAMP = '#e9a63a'
-/** Change de papier et de mine pour les dessins qui suivent. */
-export const ink = (paper = '#f4f0e7', lead = '#37363a') => { PAPER = paper; LEAD = lead }
-
-/** Sur un papier sombre, une lampe éclaire plus fort que le trait. */
-const dark = () => parseInt(PAPER.slice(1, 3), 16) < 128
+export const PAPER = '#f4f0e7', LEAD = '#37363a', LAMP = '#e9a63a'
 
 export function pencil(seed) {
   let state = seed
@@ -82,6 +76,6 @@ export function pencil(seed) {
   const oval = (x, y, a, b = a, from = 0, to = 360) => Array.from({ length: 41 }, (_, i) => { const t = (from + (to - from) * i / 40) * Math.PI / 180; return [x + Math.cos(t) * a, y + Math.sin(t) * b] })
   /** Une forme posée devant le reste. */
   const solid = (points, more) => { fill(points); line(shut(points), more) }
-  const glow = (shape, gap = 5) => { fill(shape, LAMP, dark() ? 1 : .5); hatch(shape, 62, gap, { color: dark() ? '#ffd27a' : '#c98220', o: .55, w: 1.6, loose: 2 }) }
+  const glow = (shape, gap = 5) => { fill(shape, LAMP, .5); hatch(shape, 62, gap, { color: '#c98220', o: .55, w: 1.6, loose: 2 }) }
   return { r, line, soft, curve, fill, hatch, box, oval, solid, shut, glow, move: (dy) => { down = dy }, svg: () => out }
 }

@@ -105,7 +105,8 @@ function cover(x: Case): HTMLElement {
 /** Met les couleurs de l'enquête ouverte. L'étagère garde celles du jeu. */
 function wear(look?: Look): void {
   const root = document.documentElement
-  for (const name of ['paper', 'lead', 'soft', 'edge', 'white'] as const) {
+  root.dataset.style = look?.style ?? 'crayon'
+  for (const name of ['paper', 'lead', 'soft', 'edge', 'white', 'accent'] as const) {
     if (look) root.style.setProperty(`--${name}`, look[name])
     else root.style.removeProperty(`--${name}`)
   }
@@ -139,7 +140,7 @@ function casePage(): void {
         h('img', { src: image('couverture'), alt: '', width: '900', height: '1200' }),
         h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
       code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une nouvelle partie.'),
-      h('p', {}, c.intro),
+      h('p', { class: 'intro' }, c.intro),
       bastiac(HELLO, true),
       heading('h2', 'Ce que tu cherches'),
       h('p', {}, `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. À la fin, dis qui, comment et pourquoi.`),
