@@ -269,7 +269,7 @@ function casePage(): void {
       ...coached() ? [] : [heading('h2', 'Les gestes'),
       h('ul', {},
         h('li', {}, h('b', {}, '→ Droite'), ` : épingler la carte au tableau, pour la garder sous les yeux. Il a ${PLACES} places.`),
-        h('li', {}, h('b', {}, '← Gauche'), ' : ranger la carte aux archives. Tu peux la relire, mais la remettre au tableau est gratuit la première fois, puis coûte 1 point. Le geste marche aussi sur une carte épinglée.'),
+        h('li', {}, h('b', {}, '← Gauche'), ' : ranger la carte aux archives. Tu peux la relire, et la remettre au tableau. La première reprise de la partie est gratuite, les suivantes coûtent 1 point. Le geste marche aussi sur une carte épinglée.'),
         h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte revient après toutes les autres. Tu peux le faire ${LATER} fois dans la partie.`),
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter la carte à une autre, déjà épinglée. Si elles ne se contredisent pas, tu perds 3 points.')),
       h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut accuser.`),
@@ -576,7 +576,7 @@ function accuse(): void {
   } },
   ...axesOf(c).map((axis) => h('fieldset', {}, h('legend', {}, question(axis)),
     // Dans une grande enquête, le dire désignerait la personne qu'on vient de confondre.
-    c.mini && !c.mini.hard && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
+    c.mini && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
     ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name, axis === 'qui' && h('span', { class: 'small job' }, c.suspects.find((x) => x.id === id)!.who)))))),
   h('button', { type: 'submit', class: 'main' }, 'J\'accuse'))
   dialog('Ton accusation', [

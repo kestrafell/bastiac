@@ -365,8 +365,7 @@ const scenarios = (base) => ({
     assert.equal((await g.state()).credibility, 9)
     await g.press('Accuser')
     assert.deepEqual(await g.page.locator('dialog legend').allInnerTexts().then((x) => x.map((y) => y.replace(/\u00a0/g, ' '))), ['Qui a ouvert l\'enveloppe ?', 'Qui a écrit le billet ?', 'Pourquoi ouvrir l\'enveloppe ?'])
-    // Elle est plus difficile : rien ne dit quelle réponse a sa preuve.
-    assert.equal(await g.page.getByText('dans ton carnet.', { exact: false }).count(), 1)
+    assert.equal(await g.page.getByText('Tu as une preuve dans ton carnet.').count(), 3)
     for (const [axis, id] of [['qui', 'suzanne'], ['comment', 'armand'], ['pourquoi', 'papier']]) await g.page.locator(`dialog input[name="${axis}"][value="${id}"]`).check()
     await g.press('J\'accuse')
     await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()

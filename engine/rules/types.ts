@@ -64,7 +64,7 @@ export interface Mini {
   minutes: number
   /** Comment on appelle ces gens : « voisins », « suspects ». */
   people: string
-  /** Plus difficile : l'écran d'accusation ne dit pas quelle réponse a sa preuve. */
+  /** Annoncée comme plus difficile. */
   hard?: true
   /** Les questions de la fin, si elles ne sont pas « Qui ? », « Comment ? », « Pourquoi ? ». */
   questions?: Partial<Record<Axis, string>>

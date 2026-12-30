@@ -36,7 +36,7 @@ test('le tableau de six places suffit pour tout trouver sans payer', () => {
     s = (other ? confront(c, s, top, other) : c.contradictions.some((x) => x.cards.includes(top)) ? pin(s) : archive(s)).state
     if (other) expect(contradictionOf(c, top, other)).toBeDefined()
   }
-  expect([s.credibility, canAccuse(s), s.found.length]).toEqual([9, true, 7])
+  expect([s.credibility, canAccuse(s), s.found.length]).toEqual([9, true, 8])
   const { verdict, proven, missed } = judge(c, s, truthOf(c, party))
   expect([verdict, proven, missed]).toEqual(['resolue', ['qui', 'comment', 'pourquoi'], []])
 })
