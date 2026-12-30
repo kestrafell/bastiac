@@ -8,7 +8,7 @@
 body{margin:0;font:1rem/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%}
 body{--bg:#f4f0e7;--fg:#37363a;--soft:#5f5c5c;--line:#b9b3a7;--panel:#fbf9f4;--act:#37363a;--on:#f4f0e7;--title:Gloock,serif;--round:.3rem;--edge:1px solid #b9b3a7}
 .tools{position:sticky;top:0;z-index:2;background:#fff;color:#222;padding:calc(.4rem + env(safe-area-inset-top)) .5rem .4rem;border-bottom:1px solid #bbb;font-size:.85rem}
-.tools div{max-width:30rem;margin:auto;display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:.3rem}
+.tools div{max-width:30rem;margin:auto;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:.3rem}
 .tools button{min-height:2.75rem;padding:.2rem;border:1px solid #888;border-radius:.4rem;background:#fff;color:#222;font:inherit;cursor:pointer}
 .tools button[aria-pressed=true]{background:#222;color:#fff;border-color:#222}
 main{max-width:30rem;margin:auto;padding:1.1rem 1rem 3rem}
@@ -33,9 +33,11 @@ section{margin-top:1.6rem;padding-top:1rem;border-top:1px solid var(--line);disp
 .who{display:grid;gap:.35rem}.links{display:flex;flex-wrap:wrap;gap:.4rem}
 .links span{min-height:2.75rem;display:inline-flex;align-items:center;padding:0 .8rem;border:1px solid var(--line);border-radius:var(--round);background:var(--panel)}
 .back{min-height:2.75rem;padding:0;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.name{margin-top:.5rem}.card{padding:1.1rem;background:var(--panel);border:1px solid var(--line);border-radius:.7rem;display:grid;gap:1rem;font-size:1.1rem}
+.say{display:flex;gap:1rem;align-items:center}.face{flex:none;width:6rem;height:6rem;border-radius:50%;overflow:hidden;border:1px solid var(--line)}.face img{width:150%;margin:-28% 0 0 -25%}
 </style></head><body>
 <nav class="tools" aria-label="Maquette"><div>
-<button data-go="esquisses">Esquisses</button><button data-go="loin">1. De loin</button><button data-go="pres">2. De près</button><button data-go="seuil">3. Le seuil</button></div></nav>
+<button data-go="etagere">Étagère</button><button data-go="personnages">Personnages</button><button data-go="carte">Une carte</button></div></nav>
 <main></main>
 <script>
 const IMAGES = /*IMAGES*/
@@ -44,46 +46,48 @@ const CASES = [
   { id: 'ferry', title: 'Le dernier ferry', pitch: 'Une traversée de nuit, dans le brouillard. Un passager manque à l\'arrivée.', total: 5, found: 0, sample: true },
   { id: 'loge', title: 'La loge 12', pitch: 'Le rideau se lève. Dans la loge 12, quelqu\'un ne regarde plus la scène.', total: 7, found: 0, sample: true },
 ]
-const STYLES = {
-  loin: ['1. De loin', 'Beaucoup de papier blanc. Le lieu est petit, Bastiac arrive, une seule fenêtre est allumée.'],
-  pres: ['2. De près', 'La nuit au crayon gras. On regarde par une ouverture, et quelqu\'un est là.'],
-  seuil: ['3. Le seuil', 'Bastiac de dos, dans l\'ouverture. Elle change de lieu à chaque enquête, jamais de manteau.'],
-}
-const cover = (style, id, alt) => `<img width="600" height="800" alt="${alt}" src="${IMAGES[`${style}-${id}`]}">`
+const PEOPLE = [
+  ['solange', 'Solange Maes', 'Médecin de la famille'], ['victor', 'Victor Sauvaire', 'Neveu de la victime'], ['irene', 'Irène Colson', 'Secrétaire'],
+  ['basile', 'Basile Renard', 'Intendant'], ['nadia', 'Nadia Ferrand', 'Pianiste'],
+]
+const picture = (name, alt) => `<img width="600" height="800" alt="${alt}" src="${IMAGES[name]}">`
+const cover = (id, alt) => picture(`loin-${id}`, alt)
 const main = document.querySelector('main')
-let style = 'loin'
 const progress = (c) => `<span class="found" role="img" aria-label="${c.found} intrigues découvertes sur ${c.total}">${Array.from({ length: c.total }, (_, i) => `<i class="${i < c.found ? 'on' : ''}"></i>`).join('')}</span>`
 function show(html, pressed) {
   main.innerHTML = html
   for (const b of document.querySelectorAll('.tools button')) b.setAttribute('aria-pressed', b.dataset.go === pressed)
   scrollTo(0, 0)
 }
-function sketches() {
-  show(`<h1 tabindex="-1">Trois directions</h1><p class="soft" style="margin-top:.5rem">Touche une couverture pour voir l'étagère avec cette composition.</p><div class="compare">${Object.entries(STYLES).map(([key, [name, text]]) =>
-    `<div><h2>${name}</h2><p class="soft">${text}</p><button class="plain" data-go="${key}"><span class="cover">${cover(key, 'manoir', `Couverture du Manoir, direction ${name}`)}</span></button></div>`).join('')}
-    <div><h2>Judith Bastiac</h2><p class="soft">Premier portrait. Les suspects suivront, tous dessinés de la même façon.</p><span class="cover"><img width="600" height="800" alt="Portrait au crayon de la commissaire Judith Bastiac" src="${IMAGES.bastiac}"></span></div></div>`, 'esquisses')
+function people() {
+  show(`<h1 tabindex="-1">Personnages</h1><div class="shelf"><div class="first"><span class="cover">${picture('bastiac', 'Portrait au crayon de Judith Bastiac')}</span><h2 class="name">Judith Bastiac</h2><p class="soft">Commissaire</p></div>${PEOPLE.map(([id, name, job]) =>
+    `<div><span class="cover">${picture(id, `Portrait au crayon de ${name}`)}</span><h3 class="name">${name}</h3><p class="soft">${job}</p></div>`).join('')}</div>`, 'personnages')
+}
+function sample() {
+  show(`<h1 tabindex="-1">Une carte</h1><p class="soft" style="margin:.5rem 0 1rem">Un essai : le portrait accompagne ce qu'une personne dit.</p>
+  <article class="card"><div class="say"><span class="face">${picture('nadia', '')}</span><div><p class="soft">Déclaration</p><h2>Nadia Ferrand</h2></div></div>
+  <p>« Edmond m'avait invitée à jouer demain. J'ai répété au piano jusqu'à onze heures. Personne n'a applaudi, je m'en souviens. »</p></article>`, 'carte')
 }
 function shelf() {
   show(`<h1 tabindex="-1">Bastiac</h1><p class="soft" style="margin-top:.4rem">Choisis une enquête.</p><div class="shelf">${CASES.map((c, i) =>
-    `<button class="plain ${i ? '' : 'first'}" data-case="${c.id}"><span class="cover">${cover(style, c.id, c.title)}</span><span class="under">${c.sample ? '<span class="tag">Exemple fictif</span>' : `<span>${c.found} intrigues sur ${c.total}</span>${progress(c)}`}</span></button>`).join('')}</div>`, style)
+    `<button class="plain ${i ? '' : 'first'}" data-case="${c.id}"><span class="cover">${cover(c.id, c.title)}</span><span class="under">${c.sample ? '<span class="tag">Exemple fictif</span>' : `<span>${c.found} intrigues sur ${c.total}</span>${progress(c)}`}</span></button>`).join('')}</div>`, 'etagere')
 }
 function sheetOf(id) {
   const c = CASES.find((x) => x.id === id)
-  show(`<button class="back" data-go="${style}">← Toutes les enquêtes</button>
-  <div class="head"><span class="cover">${cover(style, id, `Couverture : ${c.title}`)}</span><div><h1 tabindex="-1" style="font-size:1.9rem">${c.title}</h1>${c.sample ? '<p style="margin-top:.5rem"><span class="tag">Exemple fictif</span></p>' : ''}</div></div>
+  show(`<button class="back" data-go="etagere">← Toutes les enquêtes</button>
+  <div class="head"><span class="cover">${cover(id, `Couverture : ${c.title}`)}</span><div><h1 tabindex="-1" style="font-size:1.9rem">${c.title}</h1>${c.sample ? '<p style="margin-top:.5rem"><span class="tag">Exemple fictif</span></p>' : ''}</div></div>
   <p>${c.pitch}</p><button class="act">Ouvrir l'enquête</button>
   <section><h2>Intrigues découvertes</h2>${progress(c)}<p class="soft">${c.found} sur ${c.total}. Le coupable, la méthode et le mobile changent d'une partie à l'autre.</p></section>
   <section><h2>Qui l'a faite</h2><div class="who"><h3>Kestrafell</h3><p class="soft">Récit et règles</p><div class="links"><span>Site web</span></div></div>
   <div class="who"><h3>Camille Exemple</h3><p class="soft">Deux intrigues, couverture</p><div class="links"><span>Site web</span><span>Instagram</span><span>Facebook</span></div></div>
-  <p class="soft">Relue par trois personnes. Noms et liens inventés pour la maquette.</p></section>`, style)
+  <p class="soft">Relue par trois personnes. Noms et liens inventés pour la maquette.</p></section>`, 'etagere')
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-go],[data-case]')
   if (!b) return
   if (b.dataset.case) sheetOf(b.dataset.case)
-  else if (b.dataset.go === 'esquisses') sketches()
-  else { style = b.dataset.go; shelf() }
+  else ({ etagere: shelf, personnages: people, carte: sample })[b.dataset.go]()
   if (!b.closest('.tools')) main.querySelector('h1').focus({ preventScroll: true })
 })
-sketches()
+shelf()
 </script></body></html>

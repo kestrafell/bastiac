@@ -6,7 +6,7 @@ export function pencil(seed) {
   let state = seed
   const r = () => (state = (state * 16807) % 2147483647) / 2147483647
   const n = (x) => x.toFixed(1)
-  let out = ''
+  let out = '', down = 0
 
   /** Points réguliers le long d'une ligne brisée. */
   function sample(points, step = 9) {
@@ -36,7 +36,7 @@ export function pencil(seed) {
     let [dx, dy] = [0, 0]
     const moved = points.map(([x, y]) => {
       dx = dx * .8 + (r() - .5) * shake; dy = dy * .8 + (r() - .5) * shake
-      return [x + dx, y + dy]
+      return [x + dx, y + dy + down]
     })
     // La pression change par morceaux.
     for (let i = 0; i < moved.length - 1; i += 5) {
@@ -49,7 +49,7 @@ export function pencil(seed) {
     for (let i = 0; i < passes; i++) pass(s, i ? w * .6 : w, i ? o * .6 : o, shake * (1 + i * .5), color)
   }
   const soft = (points, more = {}) => line(curve(points, more.closed), more)
-  const fill = (points, color = PAPER, o = 1) => { out += `<path d="M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z" fill="${color}" stroke="none" opacity="${o}"/>` }
+  const fill = (points, color = PAPER, o = 1) => { out += `<path d="M${points.map(([x, y]) => `${n(x)} ${n(y + down)}`).join('L')}Z" fill="${color}" stroke="none" opacity="${o}"/>` }
   /** Des hachures à l'intérieur d'une forme. */
   function hatch(shape, angle = 55, gap = 8, { w = 1.2, o = .5, loose = 5, color = LEAD, skip = 0 } = {}) {
     const t = angle * Math.PI / 180, [cos, sin] = [Math.cos(t), Math.sin(t)]
@@ -77,5 +77,5 @@ export function pencil(seed) {
   /** Une forme posée devant le reste. */
   const solid = (points, more) => { fill(points); line(shut(points), more) }
   const glow = (shape, gap = 5) => { fill(shape, LAMP, .5); hatch(shape, 62, gap, { color: '#c98220', o: .55, w: 1.6, loose: 2 }) }
-  return { r, line, soft, curve, fill, hatch, box, oval, solid, shut, glow, svg: () => out }
+  return { r, line, soft, curve, fill, hatch, box, oval, solid, shut, glow, move: (dy) => { down = dy }, svg: () => out }
 }

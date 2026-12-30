@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Les esquisses. Chaque dessin fait 600 × 800. Une seule lumière par couverture.
 import { LEAD, PAPER, pencil } from './pencil.mjs'
+import { SUSPECTS } from './suspects.mjs'
 
-const titled = (p, title, dark = false) => `${p.svg()}<g stroke="none" font-family="Gloock">`
-  + `${dark ? `<rect x="36" y="38" width="150" height="42" fill="${PAPER}"/>` : ''}<text x="${dark ? 50 : 44}" y="66" font-size="21" letter-spacing="${dark ? 4 : 6}" fill="${LEAD}">BASTIAC</text></g><g stroke="none" fill="${LEAD}" font-family="Gloock"><text x="42" y="748" font-size="66">${title}</text></g>`
+const titled = (p, title) => `${p.svg()}<g stroke="none" font-family="Gloock">`
+  + `<text x="44" y="66" font-size="21" letter-spacing="6" fill="${LEAD}">BASTIAC</text></g><g stroke="none" fill="${LEAD}" font-family="Gloock"><text x="42" y="748" font-size="66">${title}</text></g>`
 
 function fir(p, x, y, h) {
   p.line([[x, y - h], [x + 1, y]], { w: 1.3 })
@@ -88,102 +89,6 @@ const far = {
   },
 }
 
-// ---- 2. De près : la nuit au crayon gras, une ouverture éclairée ----
-const night = (p, hole) => {
-  const wall = [...p.box(0, 0, 600, 664), [0, 0], hole[0], ...[...hole].reverse(), [0, 0]]
-  p.hatch(wall, 62, 7, { w: 2, o: .62 }); p.hatch(wall, 112, 9, { w: 1.7, o: .5 }); p.hatch(wall, 20, 13, { w: 1.4, o: .35 })
-}
-const near = {
-  manoir() {
-    const p = pencil(19), frame = p.box(150, 150, 300, 400)
-    night(p, frame)
-    const pane = p.box(172, 172, 256, 356); p.fill(pane); p.glow(pane, 9)
-    for (const s of [0, 1]) {
-      const m = (x) => s ? 600 - x : x, drape = [...p.curve([[292, 172], [278, 250], [236, 330], [186, 384]].map(([x, y]) => [m(x), y])), ...p.curve([[186, 384], [204, 440], [212, 528]].map(([x, y]) => [m(x), y])), [m(172), 528], [m(172), 172]]
-      p.fill(drape); p.hatch(drape, s ? 100 : 80, 7, { o: .5 }); p.line(p.shut(drape)); p.line([[m(172), 378], [m(192), 390]], { w: 3 })
-    }
-    // Quelqu'un, derrière le rideau. On ne voit pas qui.
-    const who = p.curve([[262, 528], [264, 420], [286, 388], [288, 372], [276, 346], [284, 312], [304, 304], [322, 316], [326, 346], [314, 372], [318, 388], [342, 420], [346, 528]])
-    p.hatch(who, 84, 5, { o: .6, w: 1.7 }); p.hatch(who, 50, 7, { o: .45, w: 1.4 })
-    for (const x of [296, 304]) p.line([[x, 172], [x, 528]], { w: 2.2 })
-    for (const y of [286, 294]) p.line([[172, y], [428, y]], { w: 2.2 })
-    p.line(p.shut(frame), { w: 2.8 }); p.line(p.shut(pane), { w: 2 })
-    const snow = p.curve([[126, 584], [122, 556], [170, 538], [240, 546], [310, 534], [390, 546], [450, 536], [478, 558], [474, 584]])
-    p.solid(snow); p.line([[118, 584], [482, 584], [476, 606], [124, 606]].concat([[118, 584]]), { w: 2 })
-    return titled(p, 'Le manoir', true)
-  },
-  ferry() {
-    const p = pencil(23), out = p.oval(300, 360, 196)
-    night(p, out)
-    const glass = p.oval(300, 360, 148); p.fill(out); p.fill(glass); p.glow(glass, 9)
-    p.hatch([...out, ...[...glass].reverse()], 30, 9, { o: .35 }); p.line(out, { w: 2.8 }); p.line(glass, { w: 2.4 }); p.line(p.oval(300, 360, 160), { w: 1.2 })
-    for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4 + .4, o = p.oval(300 + Math.cos(t) * 178, 360 + Math.sin(t) * 178, 9); p.solid(o); p.hatch(o, 60, 4) }
-    const who = p.curve([[204, 474], [222, 420], [274, 400], [280, 378], [262, 346], [272, 304], [304, 292], [334, 308], [340, 346], [326, 378], [332, 400], [382, 420], [398, 470], [352, 498], [300, 508], [250, 498]])
-    p.hatch(who, 84, 5, { o: .6, w: 1.7 }); p.hatch(who, 50, 7, { o: .45 })
-    for (const x of [130, 190, 420, 476]) p.soft([[x, 560 + p.r() * 20], [x + 3, 610], [x - 2, 650]], { o: .4, w: 3, color: PAPER })
-    return titled(p, 'Le dernier ferry', true)
-  },
-  loge() {
-    const p = pencil(29), arch = [[150, 440], ...p.oval(300, 290, 150, 150, 180, 360), [450, 440]]
-    night(p, arch); p.fill(arch); p.glow(arch, 9)
-    for (const s of [0, 1]) {
-      const m = (x) => s ? 600 - x : x, drape = [...p.curve([[150, 440], [150, 290], [190, 188], [292, 141]].map(([x, y]) => [m(x), y])), ...p.curve([[292, 141], [276, 220], [228, 296], [166, 342]].map(([x, y]) => [m(x), y])), ...p.curve([[166, 342], [186, 390], [192, 440]].map(([x, y]) => [m(x), y]))]
-      p.fill(drape); p.hatch(drape, s ? 108 : 72, 8, { o: .55 }); p.line(drape)
-    }
-    const who = p.curve([[222, 440], [238, 392], [280, 374], [284, 356], [268, 328], [278, 290], [304, 280], [330, 294], [336, 328], [320, 356], [324, 374], [366, 392], [380, 440]])
-    p.hatch(who, 84, 5, { o: .6, w: 1.7 }); p.hatch(who, 50, 7, { o: .45 })
-    p.line(arch, { w: 2.8 })
-    const rail = [[110, 440], [490, 440], [476, 600], [124, 600]]; p.solid(rail, { w: 2.4 }); p.line([[106, 462], [494, 462]], { w: 2 })
-    for (let i = 0; i < 6; i++) p.soft([[140 + i * 54, 490], [166 + i * 54, 540], [192 + i * 54, 490]], { w: 1.6 })
-    p.hatch(rail, 80, 12, { o: .28 }); p.solid(p.oval(300, 566, 25)); p.fill(p.oval(300, 566, 22))
-    return `${titled(p, 'La loge 12', true)}<text x="300" y="576" text-anchor="middle" font-family="Gloock" font-size="28" fill="${LEAD}" stroke="none">12</text>`
-  },
-}
-
-// ---- 3. Le seuil : Bastiac de dos, dans l'ouverture ----
-function threshold(p, hole, view) {
-  p.fill(hole); view()
-  p.hatch(p.box(0, 0, hole[0][0], 590), 84, 7, { w: 1.8, o: .6 }); p.hatch(p.box(0, 0, hole[0][0], 590), 48, 9, { w: 1.5, o: .42 })
-  p.hatch(p.box(hole[1][0], 0, 600 - hole[1][0], 590), 96, 7, { w: 1.8, o: .6 }); p.hatch(p.box(hole[1][0], 0, 600 - hole[1][0], 590), 132, 9, { w: 1.5, o: .42 })
-  p.hatch(p.box(hole[0][0], 0, hole[1][0] - hole[0][0], hole[0][1]), 90, 7, { w: 1.8, o: .6 }); p.hatch(p.box(hole[0][0], 0, hole[1][0] - hole[0][0], hole[0][1]), 48, 9, { w: 1.5, o: .42 })
-  const [l, rr] = [hole[0][0], hole[1][0]]
-  p.line([[0, 590], [l, 590]], { w: 1.8 }); p.line([[rr, 590], [600, 590]], { w: 1.8 }); p.line(p.shut(hole), { w: 2.8 })
-  const floor = [[l, 590], [rr, 590], [rr + 95, 680], [l - 95, 680]]
-  p.fill(floor, '#e9a63a', .22); p.hatch(floor, 98, 12, { color: '#c98220', o: .3 })
-  for (const s of [-1, 1]) { const e = s < 0 ? l : rr; p.hatch([[e, 590], [s < 0 ? 0 : 600, 590], [s < 0 ? 0 : 600, 680], [e + s * 95, 680]], 4, 7, { o: .5, w: 1.5 }) }
-  back(p, (l + rr) / 2 + 12, 612, 372)
-  const shade = [[(l + rr) / 2 - 28, 614], [(l + rr) / 2 + 54, 614], [(l + rr) / 2 + 92, 680], [(l + rr) / 2 - 46, 680]]; p.hatch(shade, 80, 5, { o: .5 })
-}
-const door = {
-  manoir() {
-    const p = pencil(37), hole = p.box(166, 130, 268, 460)
-    threshold(p, hole, () => {
-      p.soft([[170, 432], [250, 418], [340, 426], [430, 412]], { o: .6 }); for (const [x, h] of [[196, 96], [226, 130], [392, 116], [418, 84]]) fir(p, x, 430, h)
-      for (let i = 0; i < 46; i++) { const o = p.oval(176 + p.r() * 248, 142 + p.r() * 430, 1.2 + p.r() * 2); p.line(o, { w: 1, passes: 1, o: .5, shake: .3 }) }
-    })
-    p.line([[154, 118], [446, 118], [446, 590]], { w: 1.8 }); p.line([[154, 118], [154, 590]], { w: 1.8 })
-    return titled(p, 'Le manoir', true)
-  },
-  ferry() {
-    const p = pencil(43), hole = p.box(166, 130, 268, 460)
-    threshold(p, hole, () => {
-      p.line([[168, 392], [432, 392]], { o: .6 }); for (let i = 0; i < 44; i++) { const [x, y] = [172 + p.r() * 222, 400 + p.r() * 180]; p.soft([[x, y], [x + 16, y - 3], [x + 32, y]], { o: .45, w: 1.1, passes: 1 }) }
-      p.line([[168, 470], [432, 470]], { w: 2.4 }); p.line([[168, 520], [432, 520]], { w: 1.8 }); for (const x of [196, 262, 338, 404]) p.line([[x, 470], [x, 588]], { w: 2 })
-      const buoy = p.oval(386, 500, 30); p.solid(buoy); p.solid(p.oval(386, 500, 16))
-    })
-    for (const y of [160, 280, 430, 560]) for (const x of [146, 454]) p.solid(p.oval(x, y, 6))
-    return titled(p, 'Le dernier ferry', true)
-  },
-  loge() {
-    const p = pencil(47), hole = p.box(166, 130, 268, 460)
-    threshold(p, hole, () => {
-      for (let row = 0; row < 3; row++) { const y = 210 + row * 84; p.line([[168, y + 8], [432, y + 8]], { o: .7 }); p.line([[168, y + 22], [432, y + 22]], { o: .5 }); for (let i = 0; i < 6; i++) { const x = 190 + i * 44, a = [[x - 13, y + 8], ...p.oval(x, y - 20, 13, 13, 180, 360), [x + 13, y + 8]]; p.hatch(a, 66, 5, { o: .45 }); p.line(a, { w: 1.2 }) } }
-    })
-    for (const s of [0, 1]) for (let i = 0; i < 5; i++) { const x = s ? 440 + i * 32 : 160 - i * 32; p.soft([[x, 0], [x + 5, 200], [x - 5, 400], [x, 590]], { w: 2.4 }) }
-    return titled(p, 'La loge 12', true)
-  },
-}
-
 /** Judith Bastiac, de face. Cinquante-cinq ans environ, cheveux gris courts, écharpe, manteau. */
 function portrait() {
   const p = pencil(101)
@@ -229,6 +134,7 @@ function portrait() {
 }
 
 export const DRAWINGS = {
-  ...Object.fromEntries(Object.entries({ loin: far, pres: near, seuil: door }).flatMap(([k, set]) => Object.entries(set).map(([id, draw]) => [`${k}-${id}`, draw]))),
+  ...Object.fromEntries(Object.entries({ loin: far }).flatMap(([k, set]) => Object.entries(set).map(([id, draw]) => [`${k}-${id}`, draw]))),
   bastiac: portrait,
+  ...SUSPECTS,
 }
