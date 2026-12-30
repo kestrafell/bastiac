@@ -60,7 +60,7 @@ function show(html, pressed) {
   scrollTo(0, 0)
 }
 function people() {
-  show(`<h1 tabindex="-1">Personnages</h1><div class="shelf"><div class="first"><span class="cover">${picture('bastiac', 'Portrait au crayon de Judith Bastiac')}</span><h2 class="name">Judith Bastiac</h2><p class="soft">Commissaire</p></div>${PEOPLE.map(([id, name, job]) =>
+  show(`<h1 tabindex="-1">Personnages</h1><div class="shelf"><div class="first"><span class="cover">${picture('bastiac', 'Portrait au crayon de Judith Bastiac')}</span><h2 class="name">Judith Bastiac</h2><p class="soft">Commissaire</p></div><div><span class="cover">${picture('bastiac-sourire', 'Judith Bastiac, souriante')}</span><p class="soft">Quand elle sourit</p></div>${PEOPLE.map(([id, name, job]) =>
     `<div><span class="cover">${picture(id, `Portrait au crayon de ${name}`)}</span><h3 class="name">${name}</h3><p class="soft">${job}</p></div>`).join('')}</div>`, 'personnages')
 }
 function sample() {

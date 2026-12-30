@@ -11,7 +11,8 @@ import { AXES, judge, truthOf, type Answer } from '../rules/verdict'
 import { HELLO, OVER_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
 import { h } from './dom'
 import { about, logo } from './about'
-import bastiacFace from './images/bastiac.webp'
+import calm from './images/bastiac.webp'
+import smiling from './images/bastiac-sourire.webp'
 import { addSolved, forget, load, save, solved } from './save'
 import { followSwipe, type Direction } from './swipe'
 
@@ -53,8 +54,9 @@ function show(...children: (Node | false | undefined)[]): void {
 
 // Le nom est toujours écrit à côté : un lecteur d'écran n'a pas besoin de l'entendre deux fois.
 const face = (src: string): HTMLElement => h('span', { class: 'face' }, h('img', { src, alt: '', draggable: 'false' }))
-const bastiac = (...text: string[]): HTMLElement =>
-  h('div', { class: 'bastiac' }, face(bastiacFace), h('div', {}, h('p', { class: 'small' }, 'Bastiac'), ...text.map((x) => h('p', {}, x))))
+/** Elle ne sourit qu'à l'accueil et devant une affaire résolue : jamais en cours de partie, où ce serait un indice. */
+const bastiac = (text: string, smile = false): HTMLElement =>
+  h('div', { class: 'bastiac', 'data-face': smile ? 'sourire' : 'calme' }, face(smile ? smiling : calm), h('div', {}, h('p', { class: 'small' }, 'Bastiac'), h('p', {}, text)))
 
 const heading = (tag: 'h1' | 'h2', text: string): HTMLElement => h(tag, { tabindex: '-1' }, text)
 
@@ -112,7 +114,7 @@ function casePage(): void {
         h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
       code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une partie neuve.'),
       h('p', {}, c.intro),
-      bastiac(HELLO),
+      bastiac(HELLO, true),
       h('div', { class: 'stack' },
         sent && button('Jouer la partie reçue', () => begin(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
@@ -378,7 +380,7 @@ function end(answer: Answer): void {
   say(VERDICT_TITLES[verdict])
   show(h('main', { class: 'page' },
     heading('h1', VERDICT_TITLES[verdict]),
-    bastiac(VERDICT_LINES[verdict]),
+    bastiac(VERDICT_LINES[verdict], verdict === 'resolue'),
     h('table', {},
       h('tr', {}, h('td', {}), h('th', { scope: 'col' }, 'Ta réponse'), h('th', { scope: 'col' }, 'La vérité'), h('th', { scope: 'col' }, 'Preuve')),
       ...AXES.map((axis) => h('tr', {}, h('th', { scope: 'row' }, QUESTIONS[axis]),

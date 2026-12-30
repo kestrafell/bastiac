@@ -39,6 +39,7 @@ const scenarios = (base) => ({
     }
     assert.equal((await g.state()).credibility, 0)
     await g.page.getByRole('heading', { name: 'Plus de crédibilité' }).waitFor()
+    assert.equal(await g.page.locator('main .bastiac').getAttribute('data-face'), 'calme')
     assert.equal(await g.page.locator('main .mini').getAttribute('data-card'), (await g.state()).pile[0])
     await g.press(/^Carnet/)
     await g.page.getByText('Aucune contradiction trouvée').waitFor()

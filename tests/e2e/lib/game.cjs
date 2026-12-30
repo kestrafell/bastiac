@@ -68,6 +68,7 @@ async function win(r, g, act) {
   for (const id of [culprit, method, motive]) await g.page.locator(`dialog input[value="${id}"]`).check()
   await g.press('J\'accuse')
   await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
+  assert.equal(await g.page.locator('.bastiac').getAttribute('data-face'), 'sourire')
   assert.ok((await g.page.locator('main').innerText()).replace(/\u00a0/g, ' ').includes(intrigue.story))
 }
 

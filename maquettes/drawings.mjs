@@ -89,8 +89,8 @@ const far = {
   },
 }
 
-/** Judith Bastiac, de face. Cinquante-cinq ans environ, cheveux gris courts, écharpe, manteau. */
-function portrait() {
+/** Judith Bastiac, de face, calme ou souriante. Cinquante-cinq ans environ, cheveux gris courts, écharpe, manteau. */
+function portrait(smile) {
   const p = pencil(101)
   const coat = p.curve([[60, 800], [78, 690], [130, 610], [214, 566], [300, 590], [390, 564], [474, 608], [528, 692], [546, 800]])
   p.line(coat, { w: 2.2 }); p.hatch([...coat], 74, 10, { o: .4, w: 1.5 }); p.hatch(coat.filter(([x]) => x > 318).concat([[318, 800]]), 50, 11, { o: .36, w: 1.4 })
@@ -111,9 +111,7 @@ function portrait() {
   }
   // Nez, bouche, plis
   p.soft([[308, 316], [313, 346], [320, 370], [316, 381], [302, 385]], { w: 1.7 }); p.soft([[282, 370], [277, 378], [284, 384]], { w: 1.4 }); p.soft([[290, 384], [298, 388], [304, 385]], { w: 1.8 }); p.hatch([[310, 330], [318, 368], [326, 372], [318, 326]], 70, 5, { o: .4 })
-  p.soft([[265, 412], [281, 414], [299, 416], [317, 413], [336, 408]], { w: 2.2 }); p.soft([[336, 408], [341, 404]], { w: 1.3, o: .7 })
-  p.soft([[274, 411], [290, 406], [299, 409], [308, 405], [326, 409]], { w: 1.1, o: .5 }); p.soft([[280, 426], [300, 431], [321, 425]], { w: 1.3, o: .6 })
-  p.soft([[262, 382], [252, 393], [248, 405]], { w: 1, o: .35 }); p.soft([[335, 381], [347, 391], [351, 403]], { w: 1, o: .38 }); p.soft([[288, 447], [300, 450], [312, 446]], { w: 1, o: .4 })
+  p.soft([[288, 447], [300, 450], [312, 446]], { w: 1, o: .4 })
   const cheek = p.curve([[388, 300], [386, 340], [378, 380], [362, 424], [334, 456], [340, 420], [358, 380], [364, 340]], true); p.hatch(cheek, 56, 9, { o: .3 })
   p.soft([[262, 250], [296, 246], [330, 251]], { w: .9, o: .35, passes: 1 })
   // Cheveux gris au menton, raie de côté
@@ -129,11 +127,21 @@ function portrait() {
   for (let i = 0; i < 6; i++) p.soft([[202, 530 + i * 8], [250, 520 + i * 13], [300, 528 + i * 13], [354, 518 + i * 13], [400, 530 + i * 7]], { w: 1.3, o: .5, passes: 1 })
   p.hatch(wrap.filter(([x]) => x > 312), 62, 8, { o: .42 })
   const tail = [[262, 598], [322, 602], [334, 742], [268, 746]]; p.fill(tail); p.line(p.shut(tail), { w: 2 }); for (let i = 0; i < 6; i++) { p.line([[270 + i * 11, 606], [274 + i * 11, 740]], { w: 1.1, o: .42, passes: 1 }); p.line([[270 + i * 12, 744], [268 + i * 12, 766]], { w: 1.5 }) }
+  // La bouche en dernier : tout le reste est le même trait pour trait d'un visage à l'autre.
+  if (smile) {
+    p.soft([[261, 408], [279, 414], [299, 417], [319, 413], [340, 405]], { w: 2.3 }); p.soft([[258, 403], [261, 409]], { w: 1.3, o: .7 }); p.soft([[340, 405], [345, 399]], { w: 1.4, o: .7 })
+    p.soft([[264, 380], [250, 390], [245, 404]], { w: 1.1, o: .42 }); p.soft([[333, 379], [350, 389], [356, 402]], { w: 1.1, o: .42 })
+  } else {
+    p.soft([[265, 412], [281, 414], [299, 416], [317, 413], [336, 408]], { w: 2.2 }); p.soft([[336, 408], [341, 404]], { w: 1.3, o: .7 })
+    p.soft([[262, 382], [252, 393], [248, 405]], { w: 1, o: .35 }); p.soft([[335, 381], [347, 391], [351, 403]], { w: 1, o: .38 });
+  }
+  p.soft([[274, 411], [290, 406], [299, 409], [308, 405], [326, 409]], { w: 1.1, o: .5 }); p.soft([[280, 426], [300, 431], [321, 425]], { w: 1.3, o: .6 })
   return p.svg()
 }
 
 export const DRAWINGS = {
   ...Object.fromEntries(Object.entries({ loin: far }).flatMap(([k, set]) => Object.entries(set).map(([id, draw]) => [`${k}-${id}`, draw]))),
-  bastiac: portrait,
+  bastiac: () => portrait(false),
+  'bastiac-sourire': () => portrait(true),
   ...SUSPECTS,
 }
