@@ -71,11 +71,8 @@ async function win(r, g, act) {
     await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
     await g.page.getByRole('heading', { name: 'Contradiction trouvée' }).waitFor()
     await g.press('Continuer')
-    // Le jeu propose d'accuser quand les trois preuves sont là, jamais avant.
-    const three = pairs.slice(1).every((x) => s.found.concat([...pair].sort().join('|')).includes([...x].sort().join('|')))
-    const offered = await g.page.locator('.note', { hasText: 'Tu as une preuve pour chacune' }).count()
-    assert.ok(three || offered === 0, 'accusation proposée trop tôt')
-    if (three && (await g.state()).second.length === 0 && !r.c.leads && pair !== pairs[0]) assert.equal(offered, 1)
+    // Le jeu ne souffle jamais que tout est trouvé.
+    assert.equal(await g.page.getByText(/preuve pour chacune|accuser dès maintenant/).count(), 0)
   }
   const s = await g.state()
   assert.equal(s.found.length, 4)

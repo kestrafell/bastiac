@@ -51,7 +51,7 @@ export function trial(show: (...children: Node[]) => void, done: () => void): (d
       h('h1', { tabindex: '-1' }, 'Contradiction trouvée'),
       h('p', {}, 'La neige fond encore : le facteur vient de rentrer. Il a menti.'),
       h('p', {}, 'Dans l\'enquête, une personne prise en défaut change de version. Vérifie aussi la nouvelle.'),
-      h('p', {}, 'Les cartes vont par deux : l\'une affirme, l\'autre dément. Un papier ou un objet peut donc servir bien plus tard. Aux archives, tu peux tout relire, mais reprendre une carte coûte 1 point.'),
+      h('p', {}, 'Les cartes vont par deux : l\'une affirme, l\'autre dément. Un papier ou un objet peut donc servir bien plus tard. Aux archives, tu peux tout relire, et reprendre une carte. La première reprise est gratuite, les suivantes coûtent 1 point.'),
       h('p', {}, 'Attention : confronter deux cartes qui ne se contredisent pas coûte 3 points.'),
       h('button', { type: 'button', class: 'main', click: done }, 'Continuer')))
     document.querySelector<HTMLElement>('#app h1')?.focus()

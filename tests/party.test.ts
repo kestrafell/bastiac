@@ -13,6 +13,17 @@ test('chaque suspect est coupable une fois sur cinq', () => {
     expect(Math.abs(culprits.filter((c) => c === s.id).length / 6000 - 0.2)).toBeLessThan(0.03)
   }
 })
+test('la même solution ne revient jamais deux fois de suite', () => {
+  const rng = seeded(2)
+  let last: string | undefined
+  const seen = new Set<string>()
+  for (let i = 0; i < 500; i++) {
+    const { intrigue } = drawParty(smallCase, rng, last)
+    expect(intrigue).not.toBe(last)
+    seen.add(last = intrigue)
+  }
+  expect(seen.size).toBe(6)
+})
 test('le coupable ne compte jamais parmi les innocents qui mentent', () => {
   for (const p of allParties(smallCase)) {
     expect(p.liars).not.toContain(smallCase.intrigues.find((i) => i.id === p.intrigue)!.culprit)

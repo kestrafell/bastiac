@@ -92,7 +92,7 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 - Toute contradiction réelle entre deux textes doit être acceptée. Deux preuves peuvent faire tomber la même déclaration : si la preuve dit où était la personne (`clears`), il n'y a pas de nouvelle version.
 - La toute première partie commence par un essai guidé de deux cartes, qu'on peut passer.
 - Chaque suspect a, dans sa déclaration, un lien visible avec au moins un mobile, qu'il soit coupable ou non.
-- Remettre une carte archivée au tableau coûte 1 point. On peut toujours la relire gratuitement.
+- Remettre une carte archivée au tableau est gratuit la première fois, puis coûte 1 point : au début, rien ne dit ce qui servira. On peut toujours la relire gratuitement.
 - On peut aussi confronter deux cartes déjà épinglées, au même prix.
 - Une confrontation déjà tentée est refusée, sans coût.
 - Après une confrontation, la carte du dessus reste à trier.
@@ -101,7 +101,7 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 
 ### La crédibilité
 
-Elle part de 9. Une confrontation fausse coûte 3, une carte reprise aux archives coûte 1. À zéro, l'enquête s'arrête et il faut accuser.
+Elle part de 9. Une confrontation fausse coûte 3, une carte reprise aux archives coûte 1, sauf la première. À zéro, l'enquête s'arrête et il faut accuser.
 
 Ces valeurs viennent de joueurs simulés, sur les vraies règles et les 36 parties. Le joueur « sans juger » oppose toutes les cartes qui parlent du même sujet.
 
@@ -182,7 +182,7 @@ L'écran final raconte la soirée, montre les contradictions trouvées et manqu�
 
 ### Le tirage
 
-L'enquête du manoir compte cinq suspects et **six intrigues** : un suspect en a deux. Il en faut six pour que chacune des trois méthodes et chacun des trois mobiles serve à deux coupables. Avec 6 façons de choisir les deux innocents qui mentent, cela fait 36 parties. On tire d'abord le coupable, puis son intrigue : tous les suspects gardent la même chance. Le tirage ne tient pas compte des parties passées : éviter les vérités déjà vues finirait par désigner le coupable.
+L'enquête du manoir compte cinq suspects et **six intrigues** : un suspect en a deux. Il en faut six pour que chacune des trois méthodes et chacun des trois mobiles serve à deux coupables. Avec 6 façons de choisir les deux innocents qui mentent, cela fait 36 parties. On tire d'abord le coupable, puis son intrigue : tous les suspects gardent la même chance. Une même solution ne revient jamais deux fois de suite. Au-delà, le tirage ne tient pas compte des parties passées : éviter toutes les vérités déjà vues finirait par désigner le coupable.
 
 **Limite assumée :** celui qui a vu toutes les intrigues connaît chaque trio. La méthode et le mobile suffisent alors à deviner le coupable, avant d'avoir sa preuve. Il doit encore la réunir, mais l'enquête a donné l'essentiel. La suite de la série prend le relais.
 

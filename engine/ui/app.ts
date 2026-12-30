@@ -5,7 +5,7 @@ import { levant } from '../../cases/levant/case'
 import { manoir } from '../../cases/manoir/case'
 import { drawParty, parseCode } from '../rules/party'
 import { follow, freeLeads, LEAD, leadsLeft,
-  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, start, unpin,
+  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, restoreCost, start, unpin,
   type Outcome, type Session,
 } from '../rules/session'
 import { otherTime } from '../rules/clash'
@@ -16,7 +16,7 @@ import { h } from './dom'
 import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
-import { addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
+import { lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
 import { backup, restore as useCode, shareShelf } from './backup'
 import { SERVICE } from './ballot'
 import { share, type Share } from './share'
@@ -246,13 +246,13 @@ function casePage(): void {
       h('div', { class: 'stack' },
         sent && button('Jouer la partie reçue', () => ready(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
-        button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => ready(drawParty(c, Math.random)), { class: saved || sent ? '' : 'main' })),
+        button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => ready(drawParty(c, Math.random, lastOf(c))), { class: saved || sent ? '' : 'main' })),
       heading('h2', 'Les suspects'),
       h('div', { class: 'cast' }, ...c.suspects.map(({ id, name, who }) => h('div', { class: 'who' }, face(image(id)!), h('div', {}, h('p', { class: 'speaker' }, name), h('p', { class: 'small' }, who))))),
       heading('h2', 'Les gestes'),
       h('ul', {},
         h('li', {}, h('b', {}, '→ Droite'), ` : épingler la carte au tableau, pour la garder sous les yeux. Il a ${PLACES} places.`),
-        h('li', {}, h('b', {}, '← Gauche'), ' : ranger la carte aux archives. Tu peux la relire, mais la remettre au tableau coûte 1 point. Le geste marche aussi sur une carte épinglée.'),
+        h('li', {}, h('b', {}, '← Gauche'), ' : ranger la carte aux archives. Tu peux la relire, mais la remettre au tableau est gratuit la première fois, puis coûte 1 point. Le geste marche aussi sur une carte épinglée.'),
         h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte revient après toutes les autres. Tu peux le faire ${LATER} fois dans la partie.`),
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter la carte à une autre, déjà épinglée. Si elles ne se contredisent pas, tu perds 3 points.')),
       h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut accuser.`),
@@ -277,9 +277,9 @@ function practise(then: () => void): void {
 function begin(p: Party): void {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   s = start(c, p, Math.random)
+  rememberLast(c, p.intrigue)
   // Une partie en cours doit se retrouver sur l'étagère.
   putOnShelf(CASES, c, true)
-  opened = false
   picking = undefined
   save(c, s)
   say('')
@@ -290,13 +290,8 @@ function begin(p: Party): void {
 
 // ---------- Partie ----------
 
-const PROVEN_LINE = 'Tu as une preuve pour chacune des trois questions. Tu peux accuser, ou continuer.'
-const hasProofs = (x: Session): boolean => AXES.every((axis) => x.found.some((key) => { const [a, b] = key.split('|'); return contradictionOf(c, a, b)?.proves === axis }))
-/** La dernière action vient de donner la troisième preuve. */
-let opened = false
 
 function apply(o: Outcome): void {
-  opened = !hasProofs(s) && hasProofs(o.state) && canAccuse(o.state)
   s = o.state
   save(c, s)
 }
@@ -329,7 +324,7 @@ function play(): void {
       s.over
         ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
         : view ?? (leads.length > 0 ? leadList(leads) : h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Pour confronter deux cartes du tableau, touche l\'une des deux. Tu peux aussi en reprendre aux archives. Sinon, accuse.'))),
-      h('p', { class: 'note' }, note || (opened ? PROVEN_LINE : left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
+      h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
       choosing
         ? h('div', { class: 'moves one' }, button('Annuler', cancel, { 'data-key': 'annuler' }))
         : leads.length === 0 && h('div', { class: 'moves' },
@@ -360,7 +355,8 @@ function leadList(leads: Lead[]): HTMLElement {
   const free = freeLeads(c, s)
   return h('div', { class: 'card leads' },
     heading('h2', 'Quelle piste suivre ?'),
-    h('p', { class: 'small' }, free > 0 ? `Encore ${free} avant midi. Ensuite, chaque piste coûtera 1 point.` : s.credibility > LEAD ? 'Midi est passé : chaque piste coûte 1 point. Tu peux aussi accuser.' : 'Il ne te reste qu\'un point. Confronte ce que tu as, ou accuse.'),
+    s.leads!.length === 0 && h('p', { class: 'small' }, `Le juge arrive à midi : tu as le temps d'en suivre ${free}. Ensuite, chacune coûtera 1 point. Tu peux accuser sans tout voir.`),
+    s.leads!.length > 0 && h('p', { class: 'small' }, free > 0 ? `Encore ${free} avant midi. Ensuite, chaque piste coûtera 1 point.` : s.credibility > LEAD ? 'Midi est passé : chaque piste coûte 1 point. Tu peux aussi accuser.' : 'Il ne te reste qu\'un point. Confronte ce que tu as, ou accuse.'),
     h('div', {}, ...leads.map((x) => h('button', { type: 'button', 'data-key': `piste-${x.id}`, disabled: picking !== undefined || follow(c, s, x.id).result !== 'fait', click: () => pursue(x) },
       x.suspect !== undefined && face(image(x.suspect)!),
       h('span', {}, h('b', {}, x.title), x.text !== undefined && h('small', {}, x.text), free === 0 && h('small', {}, '−1 point'))))))
@@ -395,11 +391,10 @@ function act(d: Direction): void {
   if (d === 'haut') chooseFor(id)
   if (d === 'droite') {
     const o = pin(s)
-    if (o.result === 'plein') { picking = { why: 'place', card: id }; say('Tableau plein. Quelle carte archiver ? La reprendre coûterait 1 point.') }
+    if (o.result === 'plein') { picking = { why: 'place', card: id }; say(`Tableau plein. Quelle carte archiver ?${s.restored ? ' La reprendre coûterait 1 point.' : ''}`) }
     else { apply(o); say('') }
   }
   play()
-  if (opened) live.textContent = PROVEN_LINE
 }
 
 function chooseFor(id: string): void {
@@ -421,8 +416,9 @@ function touch(id: string): void {
   const { why, card: source } = picking
   if (why === 'confronter') return oppose(source, id)
   picking = undefined
+  const back = backLine()
   apply(why === 'place' ? pin(s, id) : restore(s, source, id))
-  say(why === 'place' ? '' : 'Carte reprise. Tu perds 1 point.')
+  say(why === 'place' ? '' : back)
   play()
 }
 
@@ -483,7 +479,7 @@ function settle(a: string, b: string): void {
   if (o.result === 'juste') {
     const { explain, opens, clears, type } = contradictionOf(c, a, b)!
     dialog('Contradiction trouvée', [
-      h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. Les cartes devenues inutiles vont aux archives.`),
+      h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. Les cartes qui ne servent plus vont aux archives.`),
       opens !== undefined && h('p', {}, `${speakerOf(card(opens))} change de version. Sa nouvelle déclaration est sur le dessus de la pile.`),
       clears !== undefined && h('p', {}, `${lists().qui.find((x) => x.id === clears)!.name} n'a plus d'autre version à donner.`),
     ], button('Continuer', close, { class: 'main' }))
@@ -505,22 +501,26 @@ function settle(a: string, b: string): void {
 
 function archives(): void {
   dialog('Archives', s.archive.length === 0 ? [h('p', {}, 'Rien ici pour l\'instant.')] : [
-    h('p', { class: 'small' }, 'Relire est gratuit. Reprendre une carte au tableau coûte 1 point.'),
+    h('p', { class: 'small' }, s.restored ? 'Relire est gratuit. Reprendre une carte au tableau coûte 1 point.' : 'Relire est gratuit. La première carte reprise au tableau l\'est aussi. Les suivantes coûteront 1 point.'),
     ...[...s.archive].reverse().map((id) => {
       const box = full(id)
       const row = h('div', { class: 'row' },
-        finished(c, s, id) ? h('p', { class: 'small' }, 'Cette carte a tout dit.')
-          : !s.over && button('Reprendre (−1)', () => { close(); takeBack(id) }, { 'aria-label': `Reprendre pour 1 point : ${label(card(id))}` }))
+        finished(c, s, id) ? h('p', { class: 'small' }, 'Cette carte ne sert plus : ce qu\'elle contredit est trouvé.')
+          : !s.over && button(s.restored ? 'Reprendre (−1)' : 'Reprendre (gratuit)', () => { close(); takeBack(id) }, { 'aria-label': `Reprendre ${s.restored ? 'pour 1 point' : 'gratuitement'} : ${label(card(id))}` }))
       box.append(row)
       return box
     }),
   ], button('Fermer', close))
 }
 
+/** Ce que coûte la reprise qui vient. */
+const backLine = (): string => restoreCost(s) > 0 ? 'Carte reprise. Tu perds 1 point.' : 'Carte reprise. C\'était la reprise gratuite.'
+
 function takeBack(id: string): void {
+  const back = backLine()
   const o = restore(s, id)
   if (o.result === 'plein') { picking = { why: 'reprise', card: id }; say('Tableau plein. Quelle carte part aux archives ?') }
-  else { apply(o); say('Carte reprise. Tu perds 1 point.') }
+  else { apply(o); say(back) }
   play()
 }
 
@@ -580,22 +580,24 @@ function end(answer: Answer): void {
     heading('h2', 'Ce qui s\'est passé'),
     h('p', {}, c.intrigues.find((i) => i.id === party.intrigue)!.story),
     ...liarsEnd(party.liars),
-    heading('h2', `Contradictions trouvées (${s.found.length})`),
-    s.found.length > 0 ? foundList(s.found) : h('p', {}, 'Aucune.'),
-    heading('h2', `Contradictions manquées (${overlooked.length})`),
-    overlooked.length > 0 ? foundList(overlooked.map((x) => x.cards.join('|'))) : h('p', {}, 'Aucune. Beau travail.'),
-    unseen.length > 0 && heading('h2', 'Dans les pistes que tu n\'as pas suivies'),
-    unseen.length > 0 && foundList(unseen.map((x) => x.cards.join('|'))),
-    h('p', {}, `Crédibilité restante : ${s.credibility} sur ${CREDIBILITY}.`),
+    // Tout de suite après l'histoire : plus bas, peu de gens iraient.
+    rating(),
     h('div', { class: 'stack' },
-      button('Nouvelle partie', () => begin(drawParty(c, Math.random)), { class: 'main' }),
-      button('Étagère', toShelf),
       button('Partager mon résultat', () => offer({
         // Le résultat, jamais la solution. Le chemin d'un fichier ouvert sur un téléphone ne dirait rien à quelqu'un d'autre.
         text: `Bastiac, « ${c.title} » : ${VERDICT_TITLES[verdict].toLowerCase()}, ${s.credibility} points sur ${CREDIBILITY}.${location.protocol.startsWith('http') ? ` À toi de juger la même affaire : ${link}` : ''}`,
         title: c.title, covers: [image('couverture')!], lines: [VERDICT_TITLES[verdict], `${s.credibility} points de crédibilité sur ${CREDIBILITY}`],
       }), { 'data-key': 'partager' })),
-    rating(),
+    heading('h2', `Contradictions trouvées (${s.found.length})`),
+    s.found.length > 0 ? foundList(s.found) : h('p', {}, 'Aucune.'),
+    heading('h2', `Contradictions manquées (${overlooked.length})`),
+    overlooked.length > 0 ? foundList(overlooked.map((x) => x.cards.join('|'))) : h('p', {}, unseen.length > 0 ? 'Aucune parmi les cartes que tu as vues.' : 'Aucune. Beau travail.'),
+    unseen.length > 0 && heading('h2', `Restées dans les pistes non suivies (${unseen.length})`),
+    unseen.length > 0 && foundList(unseen.map((x) => x.cards.join('|'))),
+    h('p', {}, `Crédibilité restante : ${s.credibility} sur ${CREDIBILITY}.`),
+    h('div', { class: 'stack' },
+      button('Nouvelle partie', () => begin(drawParty(c, Math.random, lastOf(c))), { class: 'main' }),
+      button('Étagère', toShelf)),
     feedback(VERDICT_TITLES[verdict])))
   app.querySelector<HTMLElement>('h1')!.focus()
   scrollTo(0, 0)

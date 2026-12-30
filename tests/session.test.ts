@@ -53,8 +53,23 @@ test('il faut une carte épinglée, et l’autre en main ou épinglée', () => {
   expect(confront(c, s, 'd0', 'd0').result).toBe('interdit')
   expect(confront(c, s, 'd0', 'f1').result).toBe('faux')
 })
-test('reprendre aux archives coûte 1, jusqu’à zéro', () => {
-  const s = fresh({ board: ['d0'], archive: ['d1', 'd2'] })
+test('la première reprise aux archives est gratuite, la deuxième ne l’est plus', () => {
+  const o = restore(fresh({ archive: ['d1', 'd2'] }), 'd1')
+  expect([o.state.credibility, o.state.restored]).toEqual([9, true])
+  expect(restore(fresh({ credibility: 1, archive: ['d1'] }), 'd1').state.over).toBe(false)
+  expect(restore(o.state, 'd2').state.credibility).toBe(8)
+})
+test('jamais plus de deux papiers ou objets de suite tant qu’il reste quelqu’un à écouter', () => {
+  const cards = new Map(c.cards.map((x) => [x.id, x]))
+  for (let seed = 0; seed < 200; seed++) {
+    const { pile } = start(c, party, seeded(seed))
+    const dry = pile.map((id) => cards.get(id)!.speaker === undefined)
+    dry.forEach((x, i) => { if (x && dry[i - 1] && dry[i - 2]) expect(dry.slice(i)).not.toContain(false) })
+    expect(new Set(pile).size).toBe(14)
+  }
+})
+test('reprendre aux archives coûte ensuite 1, jusqu’à zéro', () => {
+  const s = fresh({ board: ['d0'], archive: ['d1', 'd2'], restored: true })
   const o = restore(s, 'd1')
   expect([o.state.board, o.state.archive, o.state.credibility]).toEqual([['d0', 'd1'], ['d2'], 8])
   expect(restore({ ...s, credibility: 1 }, 'd1').state.over).toBe(true)

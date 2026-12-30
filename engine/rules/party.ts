@@ -17,11 +17,15 @@ export const allParties = (c: Case): Party[] =>
   c.intrigues.flatMap((i) => choices(innocents(c, i), c.liars).flatMap((liars): Party[] =>
     c.draws === undefined ? [{ intrigue: i.id, liars }] : Array.from({ length: c.draws }, (_, draw) => ({ intrigue: i.id, liars, draw }))))
 
-/** Le coupable d'abord, puis son intrigue : un suspect qui a deux intrigues n'est pas coupable plus souvent. */
-export function drawParty(c: Case, rng: () => number): Party {
+/**
+ * Le coupable d'abord, puis son intrigue : un suspect qui a deux intrigues n'est pas coupable plus souvent.
+ * `last` : l'intrigue de la partie d'avant. Elle ne revient jamais deux fois de suite.
+ */
+export function drawParty(c: Case, rng: () => number, last?: string): Party {
   const culprits = c.suspects.map((s) => s.id).filter((id) => c.intrigues.some((i) => i.culprit === id))
   const culprit = pick(culprits, rng)
   const intrigue = pick(c.intrigues.filter((i) => i.culprit === culprit), rng)
+  if (intrigue.id === last && c.intrigues.length > 1) return drawParty(c, rng, last)
   const party: Party = { intrigue: intrigue.id, liars: pick(choices(innocents(c, intrigue), c.liars), rng) }
   return c.draws === undefined ? party : { ...party, draw: Math.min(Math.floor(rng() * c.draws), c.draws - 1) }
 }

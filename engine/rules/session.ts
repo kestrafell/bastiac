@@ -6,6 +6,7 @@ import type { Case, Contradiction, Lead, Party, ShownCard } from './types'
 export const PLACES = 6
 export const CREDIBILITY = 9
 export const WRONG = 3
+/** Reprendre une carte archivée. La première reprise est offerte : au début, rien ne dit ce qui servira. */
 export const RESTORE = 1
 export const LATER = 3
 export const LEAD = 1
@@ -24,6 +25,8 @@ export interface Session {
   /** Les contradictions trouvées. */
   found: string[]
   credibility: number
+  /** La reprise offerte est déjà utilisée. */
+  restored?: true
   /** Les pistes suivies, si l'enquête en propose. */
   leads?: string[]
   /** Plus de crédibilité : il ne reste qu'à accuser. */
@@ -59,10 +62,22 @@ function shuffled(list: string[], rng: () => number): string[] {
   return out
 }
 
+/** Jamais plus de deux papiers ou objets de suite, tant qu'il reste quelqu'un à écouter. */
+function varied(list: string[], spoken: (id: string) => boolean): string[] {
+  const left = [...list], out: string[] = []
+  while (left.length > 0) {
+    const dry = out.length > 1 && out.slice(-2).every((id) => !spoken(id))
+    const at = dry ? left.findIndex(spoken) : 0
+    out.push(...left.splice(Math.max(at, 0), 1))
+  }
+  return out
+}
+
 export function start(c: Case, p: Party, rng: () => number): Session {
   const cards = deal(c, p)
   const isFirst = (id: string): boolean => c.cards.find((card) => card.id === id)!.first === true
-  const pile = (n: 1 | 2) => shuffled(cards.filter((card) => card.pile === n).map((card) => card.id), rng)
+  const spoken = (id: string): boolean => cards.find((card) => card.id === id)!.speaker !== undefined
+  const pile = (n: 1 | 2) => varied(shuffled(cards.filter((card) => card.pile === n).map((card) => card.id), rng), spoken)
   return {
     code: partyCode(c, p), pile: pile(1).sort((a, b) => Number(isFirst(b)) - Number(isFirst(a))), second: c.leads ? [] : pile(2),
     board: [], archive: [], later: LATER, tried: [], found: [], credibility: CREDIBILITY, over: false, ...(c.leads && { leads: [] }),
@@ -116,10 +131,12 @@ export function later(s: Session): Outcome {
   return done(next({ ...s, ...rest, later: s.later - 1 }))
 }
 
+export const restoreCost = (s: Session): number => s.restored ? RESTORE : 0
+
 export function restore(s: Session, card: string, out?: string): Outcome {
   if (s.over || !s.archive.includes(card)) return refuse(s)
   const placed = place({ ...s, archive: without(s.archive, card) }, card, out)
-  return typeof placed === 'string' ? refuse(s, placed) : done(pay(placed, RESTORE))
+  return typeof placed === 'string' ? refuse(s, placed) : done(pay({ ...placed, restored: true }, restoreCost(s)))
 }
 
 /** Une déclaration que son auteur a remplacée ou retirée. */

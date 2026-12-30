@@ -81,6 +81,15 @@ export function isWhole(c: Case, s: Session): boolean {
     && [...cards.values()].every((card) => card.pile === 'aveu' || away.has(card.id) || held.includes(card.id))
 }
 
+/** La dernière solution tirée, pour ne pas la resservir aussitôt. */
+const LAST = 'bastiac.derniere'
+const lasts = (): Record<string, unknown> => {
+  const all = readJson(LAST)
+  return all && typeof all === 'object' ? all as Record<string, unknown> : {}
+}
+export const lastOf = (c: Case): string | undefined => typeof lasts()[c.id] === 'string' ? lasts()[c.id] as string : undefined
+export const rememberLast = (c: Case, intrigue: string): void => writeJson(LAST, { ...lasts(), [c.id]: intrigue })
+
 // ---------- Étagère, notes et idées ----------
 
 export const SHELF = 'bastiac.etagere'
