@@ -333,6 +333,7 @@ function play(): void {
           if (id === undefined) return h('span', { class: 'slot' }, '·')
           const y = card(id)
           const slot = h('button', { type: 'button', class: `slot ${y.kind}`, 'data-key': `carte-${id}`, disabled: picking?.card === id, click: () => touch(id) },
+            y.kind === 'dit' && y.speaker !== undefined && h('img', { class: 'photo', src: image(y.speaker), alt: '', draggable: 'false' }),
             h('small', {}, y.kind === 'dit' ? '❝' : '◉'), ' ', label(y))
           if (!choosing && !s.over) followSwipe(slot, (d) => { if (d === 'gauche') putAway(id) })
           return slot

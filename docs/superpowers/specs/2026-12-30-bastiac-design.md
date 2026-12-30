@@ -97,6 +97,7 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 - Une confrontation déjà tentée est refusée, sans coût.
 - Après une confrontation, la carte du dessus reste à trier.
 - Chaque geste a un bouton et une touche de clavier.
+- Le tableau a la matière de l'enquête : page de carnet, panneau de liège, tablette de wagon. Aucun fil ne relie les cartes : une paire trouvée quitte le tableau, et un fil restant serait un indice.
 
 ### La crédibilité
 

@@ -97,7 +97,7 @@ button.plain { padding: 0 .3rem 0 0; border: 0; background: none; text-decoratio
 .stack > div { display: grid; gap: .4rem; }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 .5rem; }
 .cred { letter-spacing: .1em; }
-.play { flex: 1; display: flex; flex-direction: column; gap: .45rem; }
+.play { margin: 0 -.75rem; padding: 0 .75rem; flex: 1; display: flex; flex-direction: column; gap: .45rem; }
 .card { flex: 1; min-height: 13rem; padding: .75rem; display: flex; flex-direction: column; gap: .4rem; background: var(--white); border: 1px solid var(--edge); border-radius: .75rem; touch-action: none; user-select: none; -webkit-user-select: none; }
 .speaker { font-weight: 600; }
 .job { display: block; }
@@ -119,10 +119,16 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .moves.one { grid-template-columns: 1fr; }
 .moves button { padding: .3rem .1rem; font-size: .8rem; overflow-wrap: anywhere; }
 .moves b { display: block; font-size: 1.1rem; line-height: 1; }
-.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
-.slot { min-height: 3.6rem; padding: .25rem .35rem; display: block; font-size: .75rem; line-height: 1.2; text-align: left; overflow-wrap: anywhere; border-radius: .4rem; }
-button.slot { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* Le tableau. Sans autre style : une page de carnet, où les cartes tiennent par un bout d'adhésif. */
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem .35rem; margin: 0 -.75rem; padding: .5rem .75rem .45rem; background: linear-gradient(90deg, #0000 .42rem, #b5524a66 .42rem .5rem, #0000 .5rem), repeating-linear-gradient(#0000 0 .82rem, #5b7a9a40 .82rem .88rem) var(--white); box-shadow: 0 0 0 1px var(--edge); }
+.slot { position: relative; min-height: 3.2rem; padding: .35rem .25rem .2rem .3rem; display: block; font-size: .75rem; line-height: 1.15; text-align: left; overflow-wrap: anywhere; border-radius: .1rem; }
+/* `rotate` laisse `transform` au glissement du doigt. */
+button.slot { touch-action: pan-y; user-select: none; -webkit-user-select: none; opacity: 1; border-color: #0003; box-shadow: 1px 2px 3px #0005; rotate: -.9deg; }
+button.slot:nth-child(3n + 2) { rotate: .7deg; }
+button.slot:nth-child(4n + 3) { rotate: 1.2deg; }
+button.slot::before { content: ""; position: absolute; top: -.35rem; left: calc(50% - 1.1rem); width: 2.2rem; height: .7rem; background: #e6d48fb8; box-shadow: 0 1px 1px #0002; }
 span.slot { border: 1px dashed var(--edge); text-align: center; color: var(--soft); }
+.photo { float: right; width: 1.3rem; height: 1.3rem; margin: 0 0 0 .1rem; object-fit: cover; border: 1px solid var(--edge); background: var(--paper); }
 .choosing button.slot:not(:disabled) { background: var(--white); border: 3px solid var(--lead); }
 footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; padding: .5rem 0; }
 footer button { font-size: .85rem; overflow-wrap: anywhere; }
@@ -172,6 +178,10 @@ th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertic
 [data-style=roman] .rule { border-left-color: var(--accent); }
 [data-style=roman] .card { border-top: 6px double var(--accent); }
 [data-style=roman] .cred { color: var(--accent); }
+/* Un panneau de liège : les cartes y tiennent par une punaise. */
+[data-style=roman] .board { background: radial-gradient(#6b431f55 12%, #0000 14%) 0 0 / 7px 9px, radial-gradient(#f0c98a66 14%, #0000 16%) 3px 5px / 11px 7px, radial-gradient(#4a2c1244 10%, #0000 12%) 5px 2px / 13px 17px, #bd8c54; box-shadow: inset 0 0 0 .22rem #5a3820, inset 0 .3rem .5rem .1rem #0006; }
+[data-style=roman] button.slot::before { top: -.4rem; left: calc(50% - .35rem); width: .7rem; height: .7rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9d92 0 12%, #c21d26 40%, #7c0f17); box-shadow: 1px 3px 2px #0006; }
+[data-style=roman] span.slot { border-color: #4a2c1299; background: #0000001a; color: #3a210d; }
 [data-style=roman] .colophon::before { border-top: 6px double var(--accent); }
 
 /* « affiche » : le voyage des années 30. Des angles coupés, des filets noirs et or, des cartes en billets de train. */
@@ -191,4 +201,9 @@ th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertic
 [data-style=affiche] .card { padding: .75rem 1rem; border-radius: 0; border-top: 7px solid var(--accent); background-image: radial-gradient(circle at 0 calc(100% - 2.2rem), var(--paper) .5rem, var(--edge) .52rem .57rem, transparent .6rem), radial-gradient(circle at 100% calc(100% - 2.2rem), var(--paper) .5rem, var(--edge) .52rem .57rem, transparent .6rem); }
 [data-style=affiche] .card > p:not(.kind) { font-size: 1.2rem; }
 [data-style=affiche] .cred { color: var(--accent); }
+/* La tablette du compartiment : un bois verni, un filet d'or, et les cartes rangées comme des billets sous une pince. */
+[data-style=affiche] .board { background: linear-gradient(100deg, #fff0 30%, #ffffff1f 42%, #fff0 55%), repeating-linear-gradient(93deg, #0000 0 5px, #0000002e 6px 7px, #0000 9px 16px), linear-gradient(#6d2d1a, #4b1c10); box-shadow: inset 0 0 0 2px #17130f, inset 0 0 0 4px #e0a83a; }
+[data-style=affiche] button.slot { rotate: none; border-color: #e0a83a; border-left: 3px solid var(--accent); }
+[data-style=affiche] button.slot::before { top: -.25rem; left: calc(50% - .75rem); width: 1.5rem; height: .45rem; background: linear-gradient(#ffe9ac, #c08a26 60%, #7d5510); box-shadow: 0 1px 1px #0007; }
+[data-style=affiche] span.slot { border: 1px solid #e0a83a99; background: #00000026; color: #f3d48c; }
 [data-style=affiche] .colophon::before { height: 6px; border: solid var(--lead); border-width: 3px 0 1px; }
