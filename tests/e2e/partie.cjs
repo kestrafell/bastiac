@@ -333,10 +333,17 @@ const scenarios = (base) => ({
     await g.press('4 étoiles sur 5')
     await valid.click()
     await g.page.getByText('Ta note : 4 étoiles').waitFor()
-    // Une enquête déjà notée se retire tout de suite, et une autre peut partir sans note.
+    // Une enquête déjà notée montre sa note, qu'on garde ou qu'on change. Une autre peut partir sans note.
     await g.press('Ajouter : Le manoir')
     await g.press('Retirer : Le manoir')
-    assert.equal(await g.page.locator('dialog[open]').count(), 0)
+    assert.equal(await g.page.locator('dialog .stars [aria-pressed="true"]').getAttribute('aria-label'), '4 étoiles sur 5')
+    assert.equal(await g.page.getByRole('button', { name: 'Retirer sans' }).count(), 0)
+    await g.press('Garder ma note et retirer')
+    await g.press('Ajouter : Le manoir')
+    await g.press('Retirer : Le manoir')
+    await g.press('3 étoiles sur 5')
+    await g.press('Valider ma note et retirer')
+    await g.page.getByText('Ta note : 3 étoiles').waitFor()
     await g.press('Retirer : L\'heure de trop')
     await g.press('Retirer sans noter')
     await g.press('Ajouter : L\'heure de trop')
@@ -445,6 +452,17 @@ const scenarios = (base) => ({
     await g.page.getByText('Proposée par Zoé').waitFor()
     await g.press('Enquêtes (')
     assert.deepEqual([calls.length, asked], [4, 1])
+    // Le même vote ne repart pas quand on retire l'enquête. Un vote changé, oui.
+    await g.press('Retirer : Le manoir')
+    await g.press('Garder ma note et retirer')
+    assert.equal(calls.length, 4)
+    await g.press('Ajouter : Le manoir')
+    await g.press('Retirer : Le manoir')
+    await g.press('Trop difficile', true)
+    await g.press('Envoyer ma note et retirer')
+    await g.page.getByText('Note envoyée').first().waitFor({ state: 'attached' })
+    assert.deepEqual([calls.length, new URLSearchParams(calls.at(-1)[1]).get('r')], [5, 'indices'])
+    calls.pop()
     // Sans réseau, on garde les dernières connues. Une partie ne demande rien.
     up = false
     await g.page.reload()
@@ -452,7 +470,7 @@ const scenarios = (base) => ({
     await g.press('Catalogue')
     await g.page.getByText('Le site ne répond pas').waitFor()
     // Ce Chromium perd parfois le stockage d'un fichier local au rechargement.
-    if (base.startsWith('http')) await g.page.getByText('★ 1,0 sur 5, 1 vote', { exact: false }).waitFor()
+    if (base.startsWith('http')) await g.page.getByText('★ 2,0 sur 5, 2 votes', { exact: false }).waitFor()
   },
 
   async 'le menu du téléphone reçoit un message, ou une image'(browser) {

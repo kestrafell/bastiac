@@ -167,7 +167,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
           t.say(here ? `${c.title} n'est plus sur ton étagère. Tes parties sont gardées.` : `${c.title} est sur ton étagère.`)
           list.querySelector<HTMLElement>(`[data-key="ranger-${c.id}"]`)?.focus()
         }
-        if (here && readStars(`enquete:${c.id}`) === 0) farewell(c, move)
+        if (here) farewell(c, move)
         else move()
       }, { 'data-key': `ranger-${c.id}`, 'aria-label': `${here ? 'Retirer' : 'Ajouter'} : ${c.title}` })
       return h('div', { class: 'book' },
@@ -179,32 +179,38 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
         toggle)
     }
 
-    /** Avant de quitter l'étagère, une enquête sans note en demande une. On peut refuser. */
+    /** Avant de quitter l'étagère, on demande une note, ou on montre celle déjà donnée. On peut toujours refuser. */
     function farewell(c: Case, move: () => void): void {
       const key = `enquete:${c.id}`
-      let note = 0
-      let why: string[] = []
+      const before = readStars(key)
+      let note = before
+      let why = readWhy(key)
       const reasons = h('div', {})
       const leave = (): void => { t.close(); move() }
-      const valid = t.button(SERVICE === '' ? 'Valider ma note et retirer' : 'Envoyer ma note et retirer', async () => {
+      /** La note que les autres voient est déjà celle-ci. */
+      const same = (): boolean => SERVICE === '' || (note === sentNote(key) && [...why].sort().join() === sentWhy(key))
+      const valid = t.button('', async () => {
+        const quiet = same()
         writeStars(key, note)
         writeWhy(key, why)
         leave()
-        if (SERVICE === '') return
+        if (quiet) return
         const ok = await send(key, note, why)
         draw()
         t.say(ok ? 'Note envoyée. Merci !' : 'La note n\'est pas partie. Tu pourras la renvoyer depuis la page de l\'enquête.')
       }, { class: 'main' })
-      valid.disabled = true
+      const update = (): void => {
+        valid.disabled = note === 0
+        valid.textContent = before > 0 && same() && note === before ? 'Garder ma note et retirer' : SERVICE === '' ? 'Valider ma note et retirer' : 'Envoyer ma note et retirer'
+        if (note === 0) { why = []; reasons.replaceChildren() } else if (reasons.childElementCount === 0) reasons.append(whyRow(key, () => why, (x) => { why = x; update() }))
+      }
+      const without = before === 0 ? 'Retirer sans noter' : same() ? undefined : 'Retirer sans envoyer'
+      update()
       t.dialog(`Retirer « ${c.title} » ?`, [
-        h('p', {}, 'Avant de la ranger, combien d\'étoiles lui donnes-tu ?'),
-        starRow(c.title, () => note, (n) => {
-          note = n
-          valid.disabled = n === 0
-          if (n === 0) { why = []; reasons.replaceChildren() } else if (reasons.childElementCount === 0) reasons.append(whyRow(key, () => why, (x) => { why = x }))
-        }),
+        h('p', {}, before === 0 ? 'Avant de la ranger, combien d\'étoiles lui donnes-tu ?' : 'Voici ta note. Tu peux encore la changer.'),
+        starRow(c.title, () => note, (n) => { note = n; update() }),
         reasons,
-      ], valid, t.button('Retirer sans noter', leave), t.button('Garder sur l\'étagère', t.close))
+      ], valid, ...(without ? [t.button(without, leave)] : []), t.button('Garder sur l\'étagère', t.close))
     }
 
     draw()
