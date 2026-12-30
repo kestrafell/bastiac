@@ -8,11 +8,13 @@ export interface Skill {
   sees: number
   /** Part des autres paires où il croit en voir une. */
   imagines: number
+  /** Part des paires sans aucun rapport qu'il croit pourtant contradictoires. */
+  strays: number
   /** Une fois tout trié, il essaie les paires qu'il n'a pas osé confronter. */
   tries: boolean
 }
 
-/** Joue une partie. Il n'oppose que des cartes qui parlent du même sujet, et relit ses archives sans payer. */
+/** Joue une partie. Il oppose surtout des cartes qui parlent du même sujet, et relit ses archives sans payer. */
 export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdict {
   let s: Session = start(c, p, rng)
   const cards = cardsOf(c, s)
@@ -20,9 +22,11 @@ export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdic
   const step = (o: Outcome): boolean => { s = o.state; return o.result !== 'interdit' && o.result !== 'plein' }
   const related = (a: ShownCard, b: ShownCard) => a.kind !== b.kind && a.facts.some((x) => b.facts.some((y) => x.key === y.key))
   const partners = (id: string) => [...s.board, ...s.archive].filter((x) => related(cards.get(id)!, cards.get(x)!))
+  /** Le jeu refuse cette paire sans rien coûter. */
+  const samePerson = (a: string, b: string) => cards.get(a)!.speaker !== undefined && cards.get(a)!.speaker === cards.get(b)!.speaker
   const believes = (a: string, b: string): boolean => {
     const key = pairKey(a, b)
-    if (!beliefs.has(key)) beliefs.set(key, rng() < (clash(cards.get(a)!, cards.get(b)!) === 'oui' ? skill.sees : skill.imagines))
+    if (!beliefs.has(key)) beliefs.set(key, rng() < (clash(cards.get(a)!, cards.get(b)!) === 'oui' ? skill.sees : related(cards.get(a)!, cards.get(b)!) ? skill.imagines : skill.strays))
     return beliefs.get(key)!
   }
   const settled = (id: string) => s.tried.some((key) => key.split('|').includes(id))
@@ -44,7 +48,7 @@ export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdic
   const sort = (): void => {
     while (!s.over && s.pile.length > 0) {
       const top = s.pile[0]
-      const target = partners(top).find((x) => !s.tried.includes(pairKey(top, x)) && believes(top, x))
+      const target = [...partners(top), ...[...s.board, ...s.archive].filter((x) => !related(cards.get(top)!, cards.get(x)!) && !samePerson(top, x))].find((x) => !s.tried.includes(pairKey(top, x)) && believes(top, x))
       if (target) {
         oppose(top, target)
         // Un aveu peut être arrivé dessus : la boucle le prend d'abord.
@@ -86,8 +90,8 @@ function guess(c: Case, p: Party, axis: (typeof AXES)[number], proven: boolean, 
 }
 
 export const PLAYERS: Record<string, Skill> = {
-  'sans juger': { sees: 0, imagines: 0, tries: true },
-  'moyen': { sees: 0.6, imagines: 0.2, tries: true },
-  'attentif': { sees: 0.85, imagines: 0.08, tries: true },
-  'très attentif': { sees: 0.95, imagines: 0.03, tries: true },
+  'sans juger': { sees: 0, imagines: 0, strays: 0, tries: true },
+  'moyen': { sees: 0.6, imagines: 0.2, strays: 0.003, tries: true },
+  'attentif': { sees: 0.85, imagines: 0.08, strays: 0.001, tries: true },
+  'très attentif': { sees: 0.95, imagines: 0.03, strays: 0.0003, tries: true },
 }

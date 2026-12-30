@@ -63,7 +63,7 @@ async function win(r, g, act) {
   }
   const s = await g.state()
   assert.equal(s.found.length, 4)
-  assert.equal(s.credibility, 8)
+  assert.equal(s.credibility, 9)
   await g.press('Accuser')
   for (const id of [culprit, method, motive]) await g.page.locator(`dialog input[value="${id}"]`).check()
   await g.press('J\'accuse')

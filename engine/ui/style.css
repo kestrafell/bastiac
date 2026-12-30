@@ -53,7 +53,8 @@ label { display: block; padding: .5rem 0; }
 form .main { width: 100%; }
 .ask textarea, .copied { width: 100%; display: block; }
 textarea { padding: .4rem; border: 1px solid #666; border-radius: .4rem; background: #fff; }
-th:first-child, td:first-child { width: 23%; } th:nth-child(4) { width: 16%; }
-table { hyphens: auto; border-collapse: collapse; font-size: .85rem; width: 100%; table-layout: fixed; }
+th:first-child, td:first-child { width: 26%; } th:nth-child(4) { width: 19%; }
+td { hyphens: auto; }
+table { border-collapse: collapse; font-size: .85rem; width: 100%; table-layout: fixed; }
 th, td { border: 1px solid #888; padding: .3rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .live { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -12,7 +12,7 @@ const scenarios = (base) => ({
     await win(r, g, (d) => g.drag(...SWIPES[d]))
     assert.equal(await g.state(), null)
     await g.press('Nouvelle partie')
-    assert.equal((await g.state()).credibility, 8)
+    assert.equal((await g.state()).credibility, 9)
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
@@ -35,6 +35,7 @@ const scenarios = (base) => ({
     }
     assert.equal((await g.state()).credibility, 0)
     await g.page.getByRole('heading', { name: 'Plus de crédibilité' }).waitFor()
+    assert.equal(await g.page.locator('main .mini').getAttribute('data-card'), (await g.state()).pile[0])
     await g.press(/^Carnet/)
     await g.page.getByText('Aucune contradiction trouvée').waitFor()
     await g.press('Fermer')
@@ -65,7 +66,7 @@ const scenarios = (base) => ({
     await g.drag(...SWIPES.gauche)
     const before = await g.state()
     await g.page.reload()
-    await g.press('Reprendre ma partie')
+    await g.page.getByRole('button', { name: 'Reprendre ma partie' }).click({ timeout: 3000 })
     assert.deepEqual(await g.state(), before)
     assert.equal(await g.page.locator('article.card').getAttribute('data-card'), before.pile[0])
     await g.page.evaluate(() => localStorage.setItem('bastiac.partie', '{'))
@@ -73,6 +74,13 @@ const scenarios = (base) => ({
     assert.equal(await g.page.getByRole('button', { name: 'Reprendre ma partie' }).count(), 0)
     await g.press('Commencer')
     assert.deepEqual(g.errors, [])
+  },
+
+  async 'sans JavaScript, la page dit quoi faire'(browser) {
+    const context = await browser.newContext({ javaScriptEnabled: false })
+    const page = await context.newPage()
+    await page.goto(base)
+    assert.match(await page.locator('body').innerText(), /navigateur/)
   },
 
   async 'un geste hésitant ne joue rien'(browser) {
@@ -99,4 +107,11 @@ const scenarios = (base) => ({
 })
 
 const named = (suffix, list) => Object.fromEntries(Object.entries(list).map(([name, run]) => [`${name} (${suffix})`, run]))
-main({ ...named('site', scenarios(web)), ...named('fichier seul', scenarios(file)) })
+const alone = scenarios(file)
+// Ce Chromium perd parfois le stockage d'un fichier local au rechargement, même sur une page vide sans aucun code.
+const reload = alone['recharger en pleine partie']
+alone['recharger en pleine partie'] = async (browser, r) => {
+  for (let i = 0; i < 4; i++) try { return await reload(browser, r) } catch { /* On recommence. */ }
+  return reload(browser, r)
+}
+main({ ...named('site', scenarios(web)), ...named('fichier seul', alone) })

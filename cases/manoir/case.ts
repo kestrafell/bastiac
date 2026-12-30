@@ -28,9 +28,9 @@ const suspects: SuspectCards[] = [
     confession: '« Je n\'ai pas lu. J\'étais à la bibliothèque, à photographier des manuscrits qui ne sont pas à moi. Jusqu\'à onze heures passées. »',
     second: {
       key: 'bibliotheque', from: '22:40', to: '23:10', title: 'La clé de la bibliothèque',
-      used: 'Il n\'y a qu\'une clé, pendue à l\'office. L\'anneau est encore poisseux de cire à bougie.',
-      unused: 'Il n\'y a qu\'une clé, pendue à l\'office. Un fil d\'araignée la relie toujours à son clou.',
-      type: 'spatiale', explain: 'Le fil d\'araignée est intact : personne n\'a pris la clé de la bibliothèque ce soir.',
+      used: 'La bibliothèque est toujours fermée à clé. L\'unique clé pend à l\'office. L\'anneau est encore poisseux de cire à bougie.',
+      unused: 'La bibliothèque est toujours fermée à clé. L\'unique clé pend à l\'office. Un fil d\'araignée la relie toujours à son clou.',
+      type: 'spatiale', explain: 'Le fil d\'araignée est intact : personne n\'a pris la clé, donc personne n\'est entré dans la bibliothèque.',
     },
   },
   {
@@ -46,9 +46,9 @@ const suspects: SuspectCards[] = [
     confession: '« J\'étais au garage. Je fouillais la voiture de mon oncle, moteur allumé pour ne pas geler. J\'en suis sorti à onze heures. »',
     second: {
       key: 'voiture', from: '22:40', to: '23:00', title: 'La voiture du garage',
-      used: 'Une vieille berline grise. Je pose la main sur le capot. Il est encore tiède.',
-      unused: 'Une vieille berline grise. Je pose la main sur le capot. Il est glacé.',
-      type: 'spatiale', explain: 'Le moteur est froid. Il n\'a pas tourné de la soirée.',
+      used: 'Une vieille berline grise. Je pose la main sur le capot. Il est tiède, et le givre du pare-brise a fondu.',
+      unused: 'Une vieille berline grise. Je pose la main sur le capot. Il est glacé, et le givre du pare-brise est intact.',
+      type: 'spatiale', explain: 'Le capot est froid et le givre est intact. Le moteur n\'a pas tourné de la soirée.',
     },
   },
   {
@@ -56,7 +56,7 @@ const suspects: SuspectCards[] = [
     says: '« Vingt ans que je suis sa secrétaire. Ce soir encore, je tapais son courrier dans ma chambre. Six pages, finies à onze heures. »',
     first: {
       key: 'courrier', from: '22:30', to: '23:00', claim: 'tape', real: 'pas-tape',
-      title: 'La machine à écrire', text: 'La machine d\'une chambre du premier, sous sa housse. À côté, une pile de feuilles.',
+      title: 'La machine à écrire', text: 'La machine de la secrétaire, dans sa chambre. Il n\'y en a pas d\'autre au manoir. Je retire la housse.',
       fits: 'Je tape une lettre pour voir. Elle sort bien noire, et l\'encre me tache le doigt.',
       breaks: 'Je tape une lettre pour voir. Le marteau frappe, mais le papier reste presque blanc.',
       type: 'spatiale', explain: 'Le ruban est usé jusqu\'à la corde. Impossible de taper six pages avec cette machine.',
@@ -74,12 +74,12 @@ const suspects: SuspectCards[] = [
     says: '« Je tiens cette maison. À dix heures, avant la neige, j\'ai fermé les volets du salon. Ensuite, l\'office. Toujours dans cet ordre. »',
     first: {
       key: 'volets', from: '22:00', to: '22:40', claim: 'fermes', real: 'ouverts',
-      title: 'Les volets du salon', text: 'Le salon donne sur le parc, côté vent. Les volets sont fermés. J\'ouvre la fenêtre.',
+      title: 'Les volets du salon', text: 'Le salon donne sur le parc. Les volets sont fermés. J\'ouvre la fenêtre.',
       fits: 'Entre les volets et la vitre, je ne trouve que des feuilles mortes. Elles craquent, bien sèches.',
       breaks: 'Entre les volets et la vitre, je trouve une bande de neige. Elle est tassée, épaisse d\'un doigt.',
       type: 'chronologique', explain: 'La neige a eu le temps d\'entrer. Les volets ont été fermés en pleine tempête, pas avant.',
     },
-    confession: '« Les volets, je les ai oubliés. Je dormais à l\'écurie, dans la paille. Quarante ans de service, et je m\'endors comme un gamin. »',
+    confession: '« Les volets, je les ai fermés en retard, au réveil. Je dormais à l\'écurie, dans la paille. Quarante ans de service, et je m\'endors comme un gamin. »',
     second: {
       key: 'ecurie', from: '22:00', to: '23:10', title: 'L\'écurie',
       used: 'Une seule stalle est garnie de paille. J\'y vois un creux, long comme un homme. Un chat s\'y installe.',
@@ -166,8 +166,8 @@ const options: OptionCards[] = [
     axis: 'mobile', id: 'vengeance', others: ['argent', 'silence'], key: 'incendie',
     paperTitle: 'Une coupure de presse', paper: 'Mars 1971 : « L\'usine Sauvaire en cendres. Le patron rassure : tous les ouvriers sont sortis à temps. »',
     traceTitle: 'La photo encadrée',
-    fits: 'Des ouvriers devant l\'usine brûlée. Au dos : « Avril 1971. Tous là, tous les douze. » J\'en compte douze.',
-    breaks: 'Des ouvriers devant l\'usine brûlée. Au dos : « Avril 1971. Tous là, sauf un. » J\'en compte onze.',
+    fits: 'Des ouvriers devant l\'usine brûlée. Au dos : « Avril 1971. Ils étaient douze, ils sont douze. »',
+    breaks: 'Des ouvriers devant l\'usine brûlée. Au dos : « Avril 1971. Ils étaient douze. Un mort, onze vivants. »',
     type: 'motif', explain: 'Un ouvrier est mort dans l\'incendie, et Edmond Sauvaire l\'a caché.',
   },
 ]
@@ -205,7 +205,7 @@ const contradictions: Contradiction[] = [
 
 export const manoir: Case = {
   id: 'manoir', version: 1, title: 'Le manoir', liars: 2,
-  intro: 'Novembre 1991. Edmond Sauvaire, ancien industriel, est mort dans son bureau, au pied du petit escalier, une tasse de tisane renversée près du poêle. C\'était entre dix heures et demie et onze heures du soir. La neige tombe depuis dix heures. À minuit, la commissaire Bastiac et toi arrivez les derniers : la route se ferme derrière vous. Cinq personnes sont dans la maison.',
+  intro: 'Un vendredi de novembre 1991. Edmond Sauvaire, ancien industriel, est mort dans son bureau, au pied du petit escalier, une tasse de tisane renversée près du poêle. C\'était entre dix heures et demie et onze heures du soir. La neige tombe depuis dix heures. On a sonné la cloche du parc, comme toujours en cas de malheur, et un voisin est descendu nous prévenir au village. À minuit, la commissaire Bastiac et toi arrivez les derniers : la route se ferme derrière vous. Cinq personnes sont dans la maison.',
   suspects: [
     { id: 'solange', name: 'Solange Maes' },
     { id: 'victor', name: 'Victor Sauvaire' },

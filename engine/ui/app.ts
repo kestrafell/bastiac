@@ -116,7 +116,7 @@ function play(): void {
         `${'■'.repeat(s.credibility)}${'□'.repeat(CREDIBILITY - s.credibility)}`)),
     h('main', { class: 'play' },
       s.over
-        ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), h('p', { class: 'bastiac' }, `Bastiac : ${OVER_LINE}`), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'))
+        ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), h('p', { class: 'bastiac' }, `Bastiac : ${OVER_LINE}`), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
         : view ?? h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Tu peux encore confronter des cartes du tableau, ou en reprendre aux archives. Sinon, accuse.')),
       h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
       choosing
@@ -217,7 +217,7 @@ const close = (): void => document.querySelector('dialog')?.close()
 
 const full = (id: string): HTMLElement => {
   const x = card(id)
-  return h('div', { class: `mini ${x.kind}` },
+  return h('div', { class: `mini ${x.kind}`, 'data-card': id },
     h('p', { class: 'kind' }, KINDS[x.kind]), h('p', {}, h('b', {}, label(x))), h('p', {}, x.text),
     x.detail !== undefined && h('p', { class: s.observed.includes(id) ? 'detail' : 'mark' }, s.observed.includes(id) ? x.detail : '● Un détail à observer'))
 }
@@ -258,6 +258,8 @@ function settle(a: string, b: string): void {
       h('p', { class: 'bastiac' }, `Bastiac : ${s.over ? OVER_LINE : WRONG_LINES[(wrong - 1) % WRONG_LINES.length]}`),
       h('p', {}, `Tu perds ${cost} point${cost > 1 ? 's' : ''} de crédibilité. Il t'en reste ${s.credibility}.`),
     ], button('Continuer', close, { class: 'main' }))
+  } else if (o.result === 'personne') {
+    dialog('Tu le sais déjà', [h('p', {}, `${speakerOf(card(a))} a changé de version, c'est noté. Cela ne coûte rien. Reste à savoir si la nouvelle version tient.`)], button('Continuer', close, { class: 'main' }))
   } else {
     dialog('Déjà fait', [h('p', {}, 'Tu as déjà confronté ces deux cartes. Cela ne coûte rien.')], button('Continuer', close, { class: 'main' }))
   }

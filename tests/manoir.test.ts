@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { manoir } from '../cases/manoir/case'
 import { checkCase } from '../tools/case-linter/check'
+import { confront, start } from '../engine/rules/session'
 import { measure } from './measure'
 import { PLAYERS } from './players'
 
@@ -29,4 +30,9 @@ test('un joueur attentif s’en sort une fois sur deux', () => {
   const { resolue } = measure(manoir, PLAYERS.attentif, 60)
   expect(resolue).toBeGreaterThan(0.45)
   expect(resolue).toBeLessThan(0.75)
+})
+test('une déclaration contre l’aveu de la même personne ne coûte rien', () => {
+  const p = { intrigue: 'heritier', liars: ['solange', 'nadia'] }
+  const s = { ...start(manoir, p, Math.random), pile: ['aveu-victor'], board: ['dit-victor'] }
+  expect(confront(manoir, s, 'aveu-victor', 'dit-victor').result).toBe('personne')
 })

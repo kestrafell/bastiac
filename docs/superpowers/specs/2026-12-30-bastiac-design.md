@@ -91,17 +91,17 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 
 ### La crédibilité
 
-Elle part de 8. Une confrontation fausse coûte 3, une carte reprise aux archives coûte 1. À zéro, l'enquête s'arrête et il faut accuser.
+Elle part de 9. Une confrontation fausse coûte 3, une carte reprise aux archives coûte 1. À zéro, l'enquête s'arrête et il faut accuser.
 
 Ces valeurs viennent de joueurs simulés, sur les vraies règles et les 36 parties. Le joueur « sans juger » oppose toutes les cartes qui parlent du même sujet.
 
 | Départ, erreur, reprise | Sans juger | Moyen | Attentif | Très attentif |
 |---|---|---|---|---|
-| 6, 3, 1 | 0 % | 7 % | 41 % | 72 % |
-| **8, 3, 1** | **0 %** | **13 %** | **53 %** | **81 %** |
-| 6, 3, 0 | 4 % | 20 % | 64 % | 89 % |
+| 8, 3, 1 | 1 % | 6 % | 44 % | 80 % |
+| **9, 3, 1** | **1 %** | **8 %** | **51 %** | **83 %** |
+| 10, 3, 1 | 1 % | 10 % | 56 % | 87 % |
 
-Les chiffres donnent la part d'affaires résolues avec toutes les preuves. Moyen : voit 60 % des contradictions, en imagine dans 20 % des autres paires. Attentif : 85 % et 8 %. Très attentif : 95 % et 3 %. Le prototype dira si de vrais joueurs trouvent cela trop dur.
+Les chiffres donnent la part d'affaires résolues avec toutes les preuves. Moyen : voit 60 % des contradictions, en imagine dans 20 % des autres paires. Attentif : 85 % et 8 %. Très attentif : 95 % et 3 %. Chacun croit aussi voir, de temps en temps, une contradiction entre deux cartes sans rapport : à peu près une fois par partie, une fois toutes les deux parties, une fois toutes les huit parties. Ces taux sont des suppositions. Le prototype dira si de vrais joueurs trouvent cela trop dur.
 
 ### Le carnet
 
@@ -202,7 +202,7 @@ Le linter ne comprend pas la prose. Chaque version de carte déclare donc ce qu'
         - { key: horloge.etat, from: "22:40", to: "24:00", value: arretee }
 ```
 
-**Deux cartes se contredisent quand elles donnent à la même clé deux valeurs différentes sur des heures qui se recouvrent.** Une clé sans heure vaut pour toute la soirée. Après minuit, on continue à compter : 0 h 30 s'écrit `24:30`. Les heures déclarées sont toujours celles d'une seule horloge de référence, même si le texte en donne une autre, comme dans le train. Cette seule règle couvre les quatre types. Un fait peut dépendre du détail à observer. Le jeu refuse donc, sans coût, toute confrontation avec une carte dont le détail n'a pas été observé. Il le fait que la paire soit juste ou non, pour ne rien dévoiler.
+**Deux cartes se contredisent quand elles donnent à la même clé deux valeurs différentes sur des heures qui se recouvrent.** Une clé sans heure vaut pour toute la soirée. Après minuit, on continue à compter : 0 h 30 s'écrit `24:30`. Les heures déclarées sont toujours celles d'une seule horloge de référence, même si le texte en donne une autre, comme dans le train. Cette seule règle couvre les quatre types. Un fait peut dépendre du détail à observer. Le jeu refuse donc, sans coût, toute confrontation avec une carte dont le détail n'a pas été observé. Il le fait que la paire soit juste ou non, pour ne rien dévoiler. Il refuse aussi, sans coût, d'opposer une déclaration à l'aveu de la même personne : les deux se contredisent, mais le jeu l'a déjà dit en ouvrant l'aveu.
 
 Dans une partie, chaque suspect a un rôle : `honnete`, `menteur` (innocent qui ment) ou `coupable`. `when` donne les rôles acceptés pour un suspect, ou les réponses acceptées pour `methode` et `mobile`. Une liste veut dire « l'un de ceux-là ». Plusieurs lignes doivent être vraies ensemble. Il n'y a pas d'autre logique.
 
@@ -353,7 +353,7 @@ Noms, décor et intrigue du manoir. Style visuel, à montrer avant de dessiner t
 
 | Problème trouvé | Correction |
 |---|---|
-| Opposer les cartes du même sujet sans réfléchir résolvait 49 % des affaires | Crédibilité de 8, erreur à 3, mesurées sur les vraies règles : moins de 1 % |
+| Opposer les cartes du même sujet sans réfléchir résolvait 49 % des affaires | Crédibilité de 9, erreur à 3, mesurées sur les vraies règles : environ 1 % |
 | L'objectif « joueur au hasard » était atteint avec n'importe quel réglage | Remplacé par ce joueur sans jugement |
 | Un prototype à une seule intrigue aurait toujours eu le même coupable | Six intrigues, avec des textes provisoires |
 | Le code d'une partie aurait changé à chaque intrigue ajoutée | Le code nomme ce qu'il contient |

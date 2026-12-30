@@ -4,7 +4,7 @@ import { deal, parseCode, partyCode } from './party'
 import type { Case, Contradiction, Party, ShownCard } from './types'
 
 export const PLACES = 6
-export const CREDIBILITY = 8
+export const CREDIBILITY = 9
 export const WRONG = 3
 export const RESTORE = 1
 
@@ -25,7 +25,7 @@ export interface Session {
   over: boolean
 }
 
-export type Result = 'fait' | 'plein' | 'juste' | 'faux' | 'deja' | 'observer' | 'interdit'
+export type Result = 'fait' | 'plein' | 'juste' | 'faux' | 'deja' | 'observer' | 'personne' | 'interdit'
 export interface Outcome { state: Session; result: Result }
 
 export const pairKey = (a: string, b: string): string => [a, b].sort().join('|')
@@ -117,6 +117,9 @@ export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   const key = pairKey(a, b)
   if (s.tried.includes(key)) return refuse(s, 'deja')
   const cards = cardsOf(c, s)
+  // Déclaration contre aveu : elles se contredisent, mais le jeu l'a déjà dit en ouvrant l'aveu.
+  const { speaker } = cards.get(a)!
+  if (speaker !== undefined && speaker === cards.get(b)!.speaker) return refuse(s, 'personne')
   // Demandé que la paire soit juste ou non : sinon, la demande serait un indice.
   if ([a, b].some((id) => cards.get(id)!.detail !== undefined && !s.observed.includes(id))) return refuse(s, 'observer')
   const answer = clash(cards.get(a)!, cards.get(b)!)
