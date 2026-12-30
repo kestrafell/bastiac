@@ -386,6 +386,7 @@ const scenarios = (base) => ({
       if (meta) { meta.content = 'https://votes.test/'; me.disconnect() }
     }).observe(document, { childList: true, subtree: true }))
     await g.page.goto(base)
+    await g.page.getByText('Seules les étoiles et les idées que tu envoies sont partagées').waitFor()
     await g.page.locator('[data-key="enquete-manoir"]').click()
     await g.press('5 étoiles sur 5')
     assert.equal(calls.length, 0)
@@ -493,7 +494,7 @@ const scenarios = (base) => ({
     const [file] = await Promise.all([a.page.waitForEvent('download'), a.page.getByRole('link', { name: 'Enregistrer' }).click()])
     assert.equal(file.suggestedFilename(), 'bastiac.png')
     assert.match(shared, /Le manoir ★★★★, L'heure de trop/)
-    assert.ok(shared.endsWith('Le jeu : https://kestrafell.com/'))
+    assert.ok(shared.endsWith('sans rien installer : https://kestrafell.com/'))
     await d.press('Changer d')
     await d.page.getByLabel('Colle ici').fill(shared)
     await d.press('Utiliser ce code')

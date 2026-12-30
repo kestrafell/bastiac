@@ -18,6 +18,7 @@ import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
 import { addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
 import { backup, restore as useCode, shareShelf } from './backup'
+import { SERVICE } from './ballot'
 import { share, type Share } from './share'
 import { ideaCount, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
@@ -127,6 +128,7 @@ function shelf(): void {
       button('→', turn(1), { 'aria-label': 'Enquête suivante', 'data-key': 'apres' })),
     mine.length > 0 && button(`Catalogue (${CASES.length} enquêtes)`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
     button(`Voter pour la prochaine enquête (${ideaCount()} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
+    h('p', { class: 'small free' }, `Gratuit et sans pub. Tu joues dans ton navigateur, sans rien installer.${SERVICE === '' ? '' : ' Seules les étoiles et les idées que tu envoies sont partagées.'}`),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }),
       button('Changer d\'appareil ou partager', transfer, { 'data-key': 'transfert' }))))

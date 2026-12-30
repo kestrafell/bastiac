@@ -58,7 +58,7 @@ export async function poster({ title, covers, lines }: Share): Promise<File> {
     break
   }
   pen.font = `32px ${FONT}`
-  pen.fillText('kestrafell.com', W / 2, H - 45)
+  pen.fillText('Gratuit, sans pub, dans ton navigateur : kestrafell.com', W / 2, H - 45)
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
   if (!blob) throw Error('image vide')
   return new File([blob], 'bastiac.png', { type: 'image/png' })
@@ -76,7 +76,7 @@ let menu = typeof navigator.share === 'function' && isSecureContext
 
 /** WhatsApp, courriel, copie et image à garder marchent partout. Le menu du téléphone s'y ajoute quand il répond. Rien ne part sans un choix. */
 export function share({ dialog, button, close, copyButton }: Tools, { text: message, ...rest }: Share): void {
-  const what = { ...rest, text: `${message}\n\nLe jeu : ${SITE}` }
+  const what = { ...rest, text: `${message}\n\nBastiac est gratuit et sans pub. Il se joue dans ton navigateur, sans rien installer : ${SITE}` }
   const text = encodeURIComponent(what.text)
   const away = (href: string, name: string): HTMLElement => h('a', { class: 'button', href, target: '_blank', rel: 'noopener noreferrer' }, name)
   const said = h('p', { role: 'status' })
