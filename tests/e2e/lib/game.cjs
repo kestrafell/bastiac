@@ -50,7 +50,13 @@ async function win(r, g, act) {
   for (let turn = 0; turn < 80; turn++) {
     const s = await g.state()
     const top = s.pile[0]
-    if (top === undefined) break
+    if (top === undefined) {
+      // Tout est trié : la piste qui mène à une preuve encore cherchée.
+      const lead = r.c.leads?.list.find((x) => !s.leads.includes(x.id) && x.cards.some((id) => pairs.some((y) => y.includes(id) && !s.found.includes([...y].sort().join('|')))))
+      if (!lead) break
+      await g.page.locator(`[data-key="piste-${lead.id}"]`).click()
+      continue
+    }
     const pair = pairs.find((x) => x.includes(top))
     const other = pair?.find((x) => x !== top)
     const isFound = pair && s.found.includes([...pair].sort().join('|'))

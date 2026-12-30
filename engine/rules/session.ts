@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { clash } from './clash'
 import { deal, parseCode, partyCode } from './party'
-import type { Case, Contradiction, Party, ShownCard } from './types'
+import type { Case, Contradiction, Lead, Party, ShownCard } from './types'
 
 export const PLACES = 6
 export const CREDIBILITY = 9
 export const WRONG = 3
 export const RESTORE = 1
 export const LATER = 3
+export const LEAD = 1
 
 export interface Session {
   code: string
@@ -23,6 +24,8 @@ export interface Session {
   /** Les contradictions trouvées. */
   found: string[]
   credibility: number
+  /** Les pistes suivies, si l'enquête en propose. */
+  leads?: string[]
   /** Plus de crédibilité : il ne reste qu'à accuser. */
   over: boolean
 }
@@ -61,8 +64,8 @@ export function start(c: Case, p: Party, rng: () => number): Session {
   const isFirst = (id: string): boolean => c.cards.find((card) => card.id === id)!.first === true
   const pile = (n: 1 | 2) => shuffled(cards.filter((card) => card.pile === n).map((card) => card.id), rng)
   return {
-    code: partyCode(c, p), pile: pile(1).sort((a, b) => Number(isFirst(b)) - Number(isFirst(a))), second: pile(2),
-    board: [], archive: [], later: LATER, tried: [], found: [], credibility: CREDIBILITY, over: false,
+    code: partyCode(c, p), pile: pile(1).sort((a, b) => Number(isFirst(b)) - Number(isFirst(a))), second: c.leads ? [] : pile(2),
+    board: [], archive: [], later: LATER, tried: [], found: [], credibility: CREDIBILITY, over: false, ...(c.leads && { leads: [] }),
   }
 }
 
@@ -161,4 +164,18 @@ export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   return { state: opens ? { ...state, pile: [opens, ...state.pile] } : state, result: 'juste' }
 }
 
-export const canAccuse = (s: Session): boolean => s.over || s.second.length === 0
+export const canAccuse = (s: Session): boolean => s.over || (s.leads ? s.leads.length > 0 || s.pile.length === 0 : s.second.length === 0)
+
+/** Les pistes qu'on peut encore suivre. */
+export const leadsLeft = (c: Case, s: Session): Lead[] => c.leads?.list.filter(({ id }) => !s.leads?.includes(id)) ?? []
+/** Combien de pistes gratuites il reste. */
+export const freeLeads = (c: Case, s: Session): number => Math.max(0, (c.leads?.free ?? 0) - (s.leads?.length ?? 0))
+
+/** Suit une piste une fois la pile triée. Une piste ne peut pas prendre le dernier point. */
+export function follow(c: Case, s: Session, id: string): Outcome {
+  const lead = leadsLeft(c, s).find((x) => x.id === id)
+  const cost = freeLeads(c, s) > 0 ? 0 : LEAD
+  if (s.over || !lead || s.pile.length > 0 || s.credibility <= cost) return refuse(s)
+  const cards = cardsOf(c, s)
+  return done(pay({ ...s, leads: [...s.leads!, id], pile: lead.cards.filter((x) => cards.has(x)) }, cost))
+}

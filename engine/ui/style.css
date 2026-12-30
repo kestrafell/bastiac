@@ -100,6 +100,12 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .card.constat, .mini.constat { border-left: 6px solid var(--lead); }
 .detail { padding-top: .4rem; border-top: 1px solid var(--edge); }
 /* Texte agrandi : la carte doit pouvoir défiler. Les gestes verticaux passent alors par les boutons. */
+.leads { min-height: 0; touch-action: auto; }
+.leads > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .4rem; }
+.leads button { display: flex; gap: .45rem; align-items: center; min-height: 3.4rem; padding: .3rem .4rem; text-align: left; font-size: .85rem; line-height: 1.2; }
+.leads button .face { flex: none; width: 2.4rem; height: 2.4rem; }
+.leads button small { display: block; }
+.leads button span { min-width: 0; overflow-wrap: anywhere; }
 .card.tall { touch-action: pan-y; }
 .note { min-height: 1.4em; font-size: .9rem; text-align: center; }
 .moves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }

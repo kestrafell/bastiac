@@ -128,9 +128,14 @@ main({
     await check(page, 'essai, fin')
     await g.press('Continuer')
     await g.press('Commencer')
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 40; i++) {
       const s = await g.state()
-      if (s.pile.length === 0) break
+      if (s.pile.length === 0) {
+        if (!s.leads || s.leads.length > 5) break
+        await check(page, `pistes, ${s.leads.length} suivies`)
+        await page.locator('[data-key^="piste-"]').first().click()
+        continue
+      }
       await check(page, `carte ${s.pile[0]}`)
       if (size === '100%') {
         const tall = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)

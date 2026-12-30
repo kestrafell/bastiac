@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { clash, minutes } from '../../engine/rules/clash'
 import { allParties, deal, intrigueOf, versionsIn } from '../../engine/rules/party'
-import { contradictionOf, pairKey } from '../../engine/rules/session'
+import { contradictionOf, CREDIBILITY, LEAD, pairKey } from '../../engine/rules/session'
 import type { Case, Contradiction } from '../../engine/rules/types'
 import { AXES, truthOf } from '../../engine/rules/verdict'
 
@@ -35,6 +35,9 @@ export function checkCase(c: Case): Problem[] {
       if (versionsIn(c, p, card).length > 1) add(3, `La carte ${card.id} a plusieurs versions valables dans la même partie. Leurs conditions « when » doivent s'exclure.`, card.id, where)
     }
     const cards = deal(c, p)
+    for (const lead of c.leads?.list ?? []) {
+      if (!lead.cards.some((id) => cards.some((x) => x.id === id))) add(11, `La piste ${lead.id} ne donne aucune carte dans une des parties. Une piste mène toujours quelque part.`, undefined, where)
+    }
     for (const card of cards) {
       const key = `${card.id}/${card.version}`
       culpritsOfVersion.set(key, (culpritsOfVersion.get(key) ?? new Set()).add(culprit))
@@ -158,6 +161,24 @@ function checkWriting(c: Case): Problem[] {
     if (x.opens === undefined) continue
     known(c.cards, x.opens, 'Carte')
     if (c.cards.some((card) => card.id === x.opens && card.pile !== 'aveu')) add(`La carte ${x.opens} est ouverte par une confrontation : sa pile doit être « aveu ».`, x.opens)
+  }
+  if (c.leads) {
+    const { free, list } = c.leads
+    unique(list.map((x) => x.id), 'pistes')
+    for (const x of list) {
+      text(x.title, `la piste ${x.id}`, undefined, 30)
+      if (x.text !== undefined) text(x.text, `ce que promet la piste ${x.id}`, undefined, 60)
+      if (x.suspect !== undefined) known(c.suspects, x.suspect, 'Suspect')
+      for (const id of x.cards) known(c.cards, id, 'Carte')
+    }
+    for (const card of c.cards.filter((x) => x.pile === 2)) {
+      const count = list.filter((x) => x.cards.includes(card.id)).length
+      if (count !== 1) add(`La carte ${card.id} est dans la pile 2 : elle doit appartenir à une piste et une seule. Elle en a ${count}.`, card.id)
+    }
+    for (const id of list.flatMap((x) => x.cards)) if (c.cards.some((card) => card.id === id && card.pile !== 2)) add(`La carte ${id} vient d'une piste : sa pile doit être 2.`, id)
+    if (free < 1 || free >= list.length) add('Le nombre de pistes gratuites doit laisser un choix : au moins une, et moins que toutes.')
+    if ((list.length - free) * LEAD >= CREDIBILITY) add('Suivre toutes les pistes viderait la crédibilité. Une partie sans erreur doit toujours pouvoir aboutir.')
+    text(c.twist ?? '', 'la règle propre à cette enquête (twist)', undefined, 400)
   }
   for (const i of c.intrigues) {
     known(c.suspects, i.culprit, 'Suspect')

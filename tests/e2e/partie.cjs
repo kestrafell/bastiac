@@ -52,6 +52,32 @@ const scenarios = (base) => ({
     assert.notEqual(await h.state(), null)
   },
 
+  async 'on choisit ses pistes, et on retrouve son choix'(browser) {
+    const g = await open(browser, base, { id: 'ecluse' })
+    await g.press('Commencer')
+    const sort = async () => { while ((await g.state()).pile.length > 0) await g.page.keyboard.press('ArrowLeft') }
+    await sort()
+    assert.equal(await g.page.locator('[data-key^="piste-"]').count(), 8)
+    for (const [i, id] of ['chambre', 'bureau', 'rive', 'odile', 'theo', 'helene'].entries()) {
+      await g.page.locator(`[data-key="piste-${id}"]`).click()
+      assert.equal((await g.state()).credibility, i < 5 ? 9 : 8)
+      const middle = await g.state()
+      if (i === 1) {
+        await g.press('Étagère')
+        await g.page.locator('[data-key="enquete-ecluse"]').click()
+        await g.press('Reprendre ma partie')
+        assert.deepEqual(await g.state(), middle)
+      }
+      await sort()
+    }
+    assert.equal(await g.page.locator('[data-key^="piste-"]').count(), 2)
+    await g.press('Accuser')
+    for (const axis of ['qui', 'comment', 'pourquoi']) await g.page.locator(`input[name=${axis}]`).first().check()
+    await g.press('J\'accuse')
+    await g.page.getByRole('heading', { name: 'Contradictions manquées' }).waitFor()
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
   async 'une partie perdue garde son carnet'(browser, r) {
     const g = await open(browser, base)
     await g.press('Commencer')

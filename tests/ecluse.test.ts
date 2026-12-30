@@ -3,14 +3,14 @@ import { ecluse as c } from '../cases/ecluse/case'
 import { clash } from '../engine/rules/clash'
 import { allParties, deal, intrigueOf } from '../engine/rules/party'
 import { checkCase } from '../tools/case-linter/check'
-import { confront, start, type Session } from '../engine/rules/session'
+import { canAccuse, confront, follow, start, type Session } from '../engine/rules/session'
 import { judge, truthOf } from '../engine/rules/verdict'
 import { seeded } from './small-case'
 import { measure } from './measure'
 import { PLAYERS } from './players'
 
 test('l’écluse passe le contrôle', () => expect(checkCase(c)).toEqual([]))
-test('27 cartes à trier dans chaque partie, 14 puis 13', () => {
+test('14 cartes à trier, puis 13 réparties entre les pistes', () => {
   for (const p of allParties(c)) expect([1, 2].map((n) => deal(c, p).filter((x) => x.pile === n).length)).toEqual([14, 13])
 })
 test('la deuxième version tombe pour les trois menteurs, et une seule trace n’innocente pas', () => {
@@ -55,6 +55,24 @@ test('deux versions d’une carte se ressemblent', () => {
 test('les écrits sur la méthode et le mobile ne nomment aucun suspect', () => {
   const names = c.suspects.flatMap((s) => s.name.split(' '))
   for (const card of c.cards.filter((x) => /^(ecrit|constat)-/.test(x.id))) for (const v of card.versions) for (const n of names) expect(`${v.text} ${v.detail ?? ''}`).not.toContain(n)
+})
+test('les pistes : cinq gratuites, puis un point chacune, et tout reste atteignable', () => {
+  for (const p of allParties(c)) {
+    let s: Session = { ...start(c, p, seeded(1)), pile: [], archive: [] }
+    expect([follow(c, { ...s, pile: ['dit-odile'] }, 'odile').result, canAccuse(start(c, p, seeded(1))), canAccuse(s)]).toEqual(['interdit', false, true])
+    const paid = c.leads!.list.map(({ id }) => {
+      const o = follow(c, s, id)
+      expect([o.result, o.state.pile.length > 0, follow(c, { ...o.state, pile: [] }, id).result]).toEqual(['fait', true, 'interdit'])
+      s = { ...o.state, pile: [], archive: [...o.state.archive, ...o.state.pile] }
+      return s.credibility
+    })
+    expect(paid).toEqual([9, 9, 9, 9, 9, 8, 7, 6])
+    expect(s.archive.length).toBe(13)
+  }
+  expect(follow(c, { ...start(c, allParties(c)[0], seeded(1)), pile: [], credibility: 1, leads: ['odile', 'theo', 'raymond', 'helene', 'denis'] }, 'rive').result).toBe('interdit')
+})
+test('aucun lieu ne donne à la fois la méthode et le mobile', () => {
+  for (const { method, motive } of c.intrigues) for (const { cards } of c.leads!.list) expect(cards.includes(`constat-${method}`) && cards.includes(`constat-${motive}`)).toBe(false)
 })
 test('un joueur attentif s’en sort une fois sur deux', () => {
   const { resolue } = measure(c, PLAYERS.attentif, 60)

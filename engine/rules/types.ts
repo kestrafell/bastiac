@@ -50,6 +50,11 @@ export interface Colophon {
   date: string
 }
 
+/** Une piste à suivre après le premier tri : quelqu'un, ou un lieu. Elle donne ses cartes, prises dans la pile 2. */
+export interface Lead { id: string; title: string; text?: string; suspect?: string; cards: string[] }
+/** Le joueur choisit ses pistes au lieu de recevoir toute la pile 2. Au-delà de `free`, chacune coûte de la crédibilité. */
+export interface Leads { free: number; list: Lead[] }
+
 export interface Case {
   id: string
   version: number
@@ -60,6 +65,10 @@ export interface Case {
   colophon: Colophon
   /** Ce que cette enquête a de particulier, s'il faut le savoir avant de jouer. */
   advice?: string
+  /** Avec des pistes, la pile 2 ne vient pas toute seule. */
+  leads?: Leads
+  /** La règle propre à cette enquête, en quelques phrases. */
+  twist?: string
   /** Chaque enquête peut avoir son identité. Sans valeur : la mine de plomb sur papier crème. */
   look?: Look
   /** Combien d'innocents mentent dans chaque partie. */

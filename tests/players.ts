@@ -1,5 +1,5 @@
 import { clash } from '../engine/rules/clash'
-import { archive, cardsOf, confront, contradictionOf, finished, later, pairKey, pin, PLACES, restore, start, type Outcome, type Session } from '../engine/rules/session'
+import { archive, cardsOf, confront, contradictionOf, finished, follow, freeLeads, later, leadsLeft, pairKey, pin, PLACES, restore, start, type Outcome, type Session } from '../engine/rules/session'
 import type { Case, Party, ShownCard } from '../engine/rules/types'
 import { AXES, judge, type Answer, type Verdict } from '../engine/rules/verdict'
 
@@ -72,6 +72,26 @@ export function playFully(c: Case, p: Party, skill: Skill, rng: () => number): P
     }
   }
   sort()
+
+  /** Ce que promet une piste, d'après ce qu'il a vu : la preuve qu'il attend, un témoin de plus, ou rien. */
+  const promise = (ids: string[]): number => {
+    const seen = new Set([...s.board, ...s.archive])
+    const worth = c.contradictions.map(({ cards: [a, b], proves, opens }) => {
+      const other = ids.includes(a) ? b : ids.includes(b) ? a : undefined
+      if (other === undefined) return 0
+      if (proves && !proven(proves) && seen.has(other)) return 2
+      return opens && !proven('qui') && seen.has(other) ? 1 : 0
+    })
+    return Math.max(...worth)
+  }
+  while (!s.over && AXES.some((axis) => !proven(axis))) {
+    const open = leadsLeft(c, s).map((x) => ({ x, worth: promise(x.cards) }))
+    const top = Math.max(0, ...open.map(({ worth }) => worth))
+    const best = open.filter(({ worth }) => worth === top)
+    if (best.length === 0 || (freeLeads(c, s) === 0 && (top === 0 || s.credibility <= 3))) break
+    if (!step(follow(c, s, best[Math.floor(rng() * best.length)].x.id))) break
+    sort()
+  }
 
   if (skill.tries) {
     for (;;) {

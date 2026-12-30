@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ATTENTION : ce fichier contient les solutions. Ne le lis pas si tu veux jouer.
 // Textes provisoires du prototype, écrits avec l'aide de Claude.
-import type { Card, Case, ClashType, Contradiction, Role } from '../../engine/rules/types'
+import type { Card, Case, ClashType, Contradiction, Lead, Role } from '../../engine/rules/types'
 
 /*
  * Un suspect ment sur lui-même, jamais sur un autre.
@@ -131,21 +131,21 @@ const options: OptionCards[] = [
   {
     axis: 'mobile', id: 'dette', others: ['silence', 'vengeance'], key: 'dettes',
     paperTitle: 'Le carnet de Firmin', paper: 'La dernière page, datée d\'hier : « Ce qu\'on me doit, je l\'efface. Je pars à la retraite, je ne réclame rien à personne. »',
-    traceTitle: 'La boîte à biscuits', text: 'Firmin y rangeait les papiers signés par ceux à qui il prêtait de l\'argent.',
+    traceTitle: 'La boîte à biscuits', text: 'Au fond de la remise. Firmin y gardait les papiers signés par ceux à qui il prêtait de l\'argent.',
     fits: 'Chaque papier est barré d\'un grand trait. Le crayon est encore dans la boîte.', breaks: 'Sur chaque papier, il a entouré une date en rouge : lundi. Un huissier a signé dessous.',
     type: 'motif', explain: 'Firmin n\'effaçait rien. Un huissier allait tout réclamer lundi.',
   },
   {
     axis: 'mobile', id: 'silence', others: ['dette', 'vengeance'], key: 'registre',
     paperTitle: 'Le registre de l\'écluse', paper: 'Juillet, une ligne par jour, toujours la même écriture : « Rien à signaler. » La dernière ligne date d\'avant-hier.',
-    traceTitle: 'La veste de Firmin', text: 'Dans la poche, une enveloppe déjà timbrée, prête à partir. Tu l\'ouvres.',
+    traceTitle: 'La veste de Firmin', text: 'Elle pend au portemanteau du bureau. Dans la poche, une enveloppe déjà timbrée. Tu l\'ouvres.',
     fits: 'Une carte pour sa sœur : « Viens en août. On ira pêcher tous les deux. »', breaks: 'Pour le juge : une liste de nuits, et un plan annoté « danger ».',
     type: 'motif', explain: 'Firmin avait bien des choses à signaler, et il allait tout envoyer au juge.',
   },
   {
     axis: 'mobile', id: 'vengeance', others: ['dette', 'silence'], key: 'garde',
     paperTitle: 'Un rapport de 1986', paper: '« Noyade d\'un enfant dans l\'écluse, le 9 août. L\'éclusier était de repos ce jour-là. Il n\'a rien pu faire. »',
-    traceTitle: 'Le vieux planning', text: 'Août 1986, punaisé derrière une armoire. Tu cherches la case du 9.',
+    traceTitle: 'Le vieux planning', text: 'Août 1986, punaisé derrière l\'armoire de sa chambre. Tu cherches la case du 9.',
     fits: 'On y lit : « Firmin, repos. » L\'encre a jauni avec le papier.', breaks: 'On y lit : « Firmin, de garde. » Quelqu\'un a essayé de gratter.',
     type: 'motif', explain: 'Firmin était de garde le jour de la noyade, et il l\'a caché.',
   },
@@ -170,8 +170,8 @@ const suspectCards = suspects.flatMap(({ id, says, witness, second, nobody, else
 ])
 
 const optionCards = options.flatMap(({ axis, id, others, key, paperTitle, paper, traceTitle, text, fits, breaks }): Card[] => [
-  { id: `ecrit-${id}`, kind: 'dit', title: paperTitle, pile: axis === 'methode' ? 1 : 2, versions: [{ id: 'seule', text: paper, facts: [{ key, value: 'comme-ecrit' }] }] },
-  { id: `constat-${id}`, kind: 'constat', title: traceTitle, pile: axis === 'methode' ? 2 : 1, versions: [
+  { id: `ecrit-${id}`, kind: 'dit', title: paperTitle, pile: 1, versions: [{ id: 'seule', text: paper, facts: [{ key, value: 'comme-ecrit' }] }] },
+  { id: `constat-${id}`, kind: 'constat', title: traceTitle, pile: 2, versions: [
     { id: 'a', when: { [axis]: others }, text, detail: fits, facts: [{ key, value: 'comme-ecrit' }] },
     { id: 'b', when: { [axis]: [id] }, text, detail: breaks, facts: [{ key, value: 'autrement' }] }] },
 ])
@@ -186,10 +186,17 @@ const contradictions: Contradiction[] = [
     { cards: [`ecrit-${id}`, `constat-${id}`], type, explain, proves: axis === 'methode' ? 'comment' : 'pourquoi' })),
 ]
 
+// Aucune intrigue n'a sa méthode et son mobile dans le même lieu : un lieu ne règle jamais les deux.
+const PLACES: Lead[] = [
+  { id: 'chambre', title: 'La chambre de Firmin', text: 'Sa table de nuit, son armoire', cards: ['constat-somnifere', 'constat-vengeance'] },
+  { id: 'bureau', title: 'Le bureau de l\'écluse', text: 'Les outils, le portemanteau', cards: ['constat-vannes', 'constat-silence'] },
+  { id: 'rive', title: 'L\'autre rive', text: 'La passerelle, puis la remise', cards: ['constat-passerelle', 'constat-dette'] },
+]
+
 const NAMES = [['odile', 'Odile Wavrin', 'batelière, mère de Théo'], ['theo', 'Théo Wavrin', 'livreur, fils d\'Odile'], ['raymond', 'Raymond Cazaud', 'patron du café'], ['helene', 'Hélène Sorbier', 'ingénieure du chantier'], ['denis', 'Denis Lavergne', 'vacancier, ex-mari d\'Hélène']] as const
 
 export const ecluse: Case = {
-  id: 'ecluse', version: 1, title: 'Le bief', liars: 2,
+  id: 'ecluse', version: 2, title: 'Le bief', liars: 2,
   colophon: {
     credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],
     making: 'Titres en Playfair Display, texte en Libre Baskerville, boutons en Atkinson Hyperlegible. La couverture et les portraits imitent l\'aérographe des poches policiers des années 90. Ils sont peints par du code.',
@@ -203,6 +210,11 @@ export const ecluse: Case = {
   suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret })),
   methods: [{ id: 'passerelle', name: 'Une passerelle sabotée' }, { id: 'somnifere', name: 'Endormi, puis poussé à l\'eau' }, { id: 'vannes', name: 'Emporté par les vannes' }],
   motives: [{ id: 'dette', name: 'Pour effacer une dette' }, { id: 'silence', name: 'Pour le faire taire' }, { id: 'vengeance', name: 'Pour venger un mort' }],
+  twist: 'Tu choisis tes pistes. Après le premier tri, il en reste huit : la nuit de chaque suspect, et trois lieux. Le juge arrive à midi, tu as le temps d\'en suivre cinq. Au-delà, chaque piste coûte 1 point. Une piste donne une ou deux cartes. Tu peux accuser sans tout voir.',
+  leads: { free: 5, list: [
+    ...suspects.map(({ id }, i): Lead => ({ id, suspect: id, title: NAMES[i][1], cards: [...(i < 3 ? [] : [`temoin-${id}`]), `trace-${id}`, `loin-${id}`] })),
+    ...PLACES,
+  ] },
   cards: [...suspectCards, ...optionCards],
   contradictions,
   intrigues: [

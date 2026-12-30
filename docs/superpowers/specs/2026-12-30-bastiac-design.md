@@ -145,6 +145,16 @@ Ces écrits ne nomment jamais un suspect. Chaque méthode et chaque mobile vaut 
 
 Une énumération de toutes les parties a confirmé que cette structure respecte les règles du linter décrites plus bas. Elle ne dit rien de la qualité des indices, ni du plaisir de jeu.
 
+### Une règle propre à chaque enquête
+
+Mesuré : les trois premières enquêtes avaient le même squelette (30 cartes, trois menteurs, le même chemin). Chaque enquête doit donc changer une chose dans la façon de jouer, écrite dans `twist` et annoncée avant la partie. Les quatre gestes et l'accusation ne changent pas.
+
+- **Le manoir :** aucune. Il apprend à jouer.
+- **Le bief (essai) :** les pistes. Après le premier tri, la pile 2 ne vient plus toute seule. Huit pistes, cinq gratuites, puis 1 point chacune. Une piste ne prend jamais le dernier point. On peut accuser dès le premier tri.
+- **L'heure de trop (proposé) :** une frise, entre l'heure de la gare et celle du train.
+
+Le linter vérifie les pistes (règles 10 et 11) : chaque carte de la pile 2 appartient à une seule piste, chaque piste donne une carte dans toutes les parties, et suivre toutes les pistes laisse de la crédibilité.
+
 ### Le verdict
 
 On peut accuser dès que la première pile est triée. On choisit une réponse par axe : un suspect, une méthode parmi trois, un mobile parmi trois.

@@ -4,12 +4,12 @@ import { ecluse } from '../../cases/ecluse/case'
 import { levant } from '../../cases/levant/case'
 import { manoir } from '../../cases/manoir/case'
 import { drawParty, parseCode } from '../rules/party'
-import {
+import { follow, freeLeads, LEAD, leadsLeft,
   archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, start, unpin,
   type Outcome, type Session,
 } from '../rules/session'
 import { otherTime } from '../rules/clash'
-import type { Case, ClashType, Look, Party, ShownCard } from '../rules/types'
+import type { Lead, Case, ClashType, Look, Party, ShownCard } from '../rules/types'
 import { AXES, judge, truthOf, type Answer } from '../rules/verdict'
 import { HELLO, OVER_LINE, TIME_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
 import { h } from './dom'
@@ -224,6 +224,8 @@ function casePage(): void {
       h('p', {}, `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. À la fin, dis qui, comment et pourquoi.`),
       h('p', { class: 'rule' }, 'Bord en pointillé : quelqu\'un le dit ou l\'écrit, cela peut être faux. Bord plein : tu le constates, c\'est toujours vrai.'),
       c.advice !== undefined && h('p', { class: 'rule' }, c.advice),
+      c.twist !== undefined && heading('h2', 'Ce qui change ici'),
+      c.twist !== undefined && h('p', {}, c.twist),
       h('div', { class: 'stack' },
         sent && button('Jouer la partie reçue', () => ready(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
@@ -285,6 +287,7 @@ function play(): void {
   const x = top === undefined ? undefined : card(top)
   const choosing = picking !== undefined
   const left = s.pile.length + s.second.length
+  const leads = x || s.over ? [] : leadsLeft(c, s)
   const view = x && h('article', { class: `card ${x.kind}`, 'data-card': x.id },
     h('div', { class: 'who' },
       x.kind === 'dit' && x.speaker !== undefined && face(image(x.speaker)!),
@@ -306,11 +309,11 @@ function play(): void {
     h('main', { class: 'play' },
       s.over
         ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
-        : view ?? h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Pour confronter deux cartes du tableau, touche l\'une des deux. Tu peux aussi en reprendre aux archives. Sinon, accuse.')),
+        : view ?? (leads.length > 0 ? leadList(leads) : h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Pour confronter deux cartes du tableau, touche l\'une des deux. Tu peux aussi en reprendre aux archives. Sinon, accuse.'))),
       h('p', { class: 'note' }, note || (opened ? 'Tu peux accuser dès maintenant, ou continuer.' : left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
       choosing
         ? h('div', { class: 'moves one' }, button('Annuler', cancel, { 'data-key': 'annuler' }))
-        : h('div', { class: 'moves' },
+        : leads.length === 0 && h('div', { class: 'moves' },
           move('gauche', '←', 'Archiver', !x || s.over),
           move('bas', '↓', `Plus tard (${s.later})`, later(s).result !== 'fait'),
           move('haut', '↑', 'Confronter', !x || s.over),
@@ -328,8 +331,26 @@ function play(): void {
     h('footer', {},
       button(`Archives (${s.archive.length})`, () => archives(), { 'data-key': 'archives', disabled: choosing }),
       button(`Carnet (${s.found.length})`, () => notebook(), { 'data-key': 'carnet', disabled: choosing }),
-      button('Accuser', accuse, { 'data-key': 'accuser', disabled: choosing, class: s.over || !x ? 'main' : canAccuse(s) ? '' : 'wait' })))
+      button('Accuser', accuse, { 'data-key': 'accuser', disabled: choosing, class: s.over || (!x && leads.length === 0) ? 'main' : canAccuse(s) ? '' : 'wait' })))
   if (view) view.classList.toggle('tall', document.documentElement.scrollHeight > innerHeight + 8)
+}
+
+/** Où aller maintenant : quelqu'un, ou un lieu. */
+function leadList(leads: Lead[]): HTMLElement {
+  const free = freeLeads(c, s)
+  return h('div', { class: 'card leads' },
+    heading('h2', 'Quelle piste suivre ?'),
+    h('p', { class: 'small' }, free > 0 ? `Encore ${free} avant midi. Ensuite, chaque piste coûtera 1 point.` : s.credibility > LEAD ? 'Midi est passé : chaque piste coûte 1 point. Tu peux aussi accuser.' : 'Il ne te reste qu\'un point. Confronte ce que tu as, ou accuse.'),
+    h('div', {}, ...leads.map((x) => h('button', { type: 'button', 'data-key': `piste-${x.id}`, disabled: picking !== undefined || follow(c, s, x.id).result !== 'fait', click: () => pursue(x) },
+      x.suspect !== undefined && face(image(x.suspect)!),
+      h('span', {}, h('b', {}, x.title), x.text !== undefined && h('small', {}, x.text), free === 0 && h('small', {}, '−1 point'))))))
+}
+
+function pursue(x: Lead): void {
+  apply(follow(c, s, x.id))
+  say(`Piste suivie : ${x.title}. ${s.pile.length > 1 ? `${s.pile.length} cartes` : 'Une carte'} à trier.`)
+  play()
+  app.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
 }
 
 const move = (d: Direction, sign: string, text: string, disabled: boolean): HTMLElement =>
@@ -518,6 +539,9 @@ function accuse(): void {
 
 function end(answer: Answer): void {
   const { verdict, proven, missed } = judge(c, s, answer)
+  const away = new Set(leadsLeft(c, s).flatMap((x) => x.cards))
+  const unseen = missed.filter((x) => x.cards.some((id) => away.has(id)))
+  const overlooked = missed.filter((x) => !unseen.includes(x))
   const party = parseCode(c, s.code)!
   const truth = truthOf(c, party)
   const nameOf = (axis: typeof AXES[number], id: string): string => lists()[axis].find((x) => x.id === id)!.name
@@ -538,8 +562,10 @@ function end(answer: Answer): void {
     ...liarsEnd(party.liars),
     heading('h2', `Contradictions trouvées (${s.found.length})`),
     s.found.length > 0 ? foundList(s.found) : h('p', {}, 'Aucune.'),
-    heading('h2', `Contradictions manquées (${missed.length})`),
-    missed.length > 0 ? foundList(missed.map((x) => x.cards.join('|'))) : h('p', {}, 'Aucune. Beau travail.'),
+    heading('h2', `Contradictions manquées (${overlooked.length})`),
+    overlooked.length > 0 ? foundList(overlooked.map((x) => x.cards.join('|'))) : h('p', {}, 'Aucune. Beau travail.'),
+    unseen.length > 0 && heading('h2', 'Dans les pistes que tu n\'as pas suivies'),
+    unseen.length > 0 && foundList(unseen.map((x) => x.cards.join('|'))),
     h('p', {}, `Crédibilité restante : ${s.credibility} sur ${CREDIBILITY}.`),
     h('div', { class: 'stack' },
       button('Nouvelle partie', () => begin(drawParty(c, Math.random)), { class: 'main' }),

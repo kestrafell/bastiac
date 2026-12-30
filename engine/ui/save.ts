@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { NAMES, type Idea } from '../rules/ideas'
 import { parseCode } from '../rules/party'
-import { cardsOf, CREDIBILITY, LATER, type Session } from '../rules/session'
+import { cardsOf, CREDIBILITY, LATER, leadsLeft, type Session } from '../rules/session'
 import type { Case } from '../rules/types'
 
 /** Une partie en cours par enquête. */
@@ -70,10 +70,14 @@ export function isWhole(c: Case, s: Session): boolean {
   if (!Number.isInteger(s.credibility) || s.credibility < 0 || s.credibility > CREDIBILITY || s.over !== (s.credibility === 0)) return false
   if (!Number.isInteger(s.later) || s.later < 0 || s.later > LATER) return false
   const cards = cardsOf(c, s)
+  if ((s.leads !== undefined) !== (c.leads !== undefined)) return false
+  if (s.leads && !(Array.isArray(s.leads) && new Set(s.leads).size === s.leads.length && s.leads.every((id) => c.leads!.list.some((x) => x.id === id)))) return false
+  // Les cartes des pistes laissées de côté ne sont nulle part.
+  const away = new Set(leadsLeft(c, s).flatMap((x) => x.cards))
   const held = [...s.pile, ...s.second, ...s.board, ...s.archive]
   // Chaque carte est à un seul endroit. Seul un aveu peut manquer.
-  return new Set(held).size === held.length && held.every((id) => cards.has(id))
-    && [...cards.values()].every((card) => card.pile === 'aveu' || held.includes(card.id))
+  return new Set(held).size === held.length && held.every((id) => cards.has(id) && !away.has(id))
+    && [...cards.values()].every((card) => card.pile === 'aveu' || away.has(card.id) || held.includes(card.id))
 }
 
 // ---------- Étagère, notes et idées ----------
