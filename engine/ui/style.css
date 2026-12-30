@@ -32,10 +32,32 @@ button:disabled { color: var(--soft); background: var(--paper); cursor: default;
 .face { flex: none; width: 4rem; height: 4rem; border: 1px solid var(--edge); border-radius: 50%; overflow: hidden; background: var(--paper); }
 img { display: block; width: 100%; height: auto; pointer-events: none; }
 .who { display: flex; gap: .7rem; align-items: center; }
-.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 1rem; align-items: start; }
-.cover { display: grid; gap: .5rem; padding: 0; border: 0; background: none; text-align: left; }
-.cover img, .head img { border: 1px solid var(--edge); border-radius: .3rem; }
-.under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3rem .6rem; }
+/* L'étagère : de grandes couvertures debout sur une planche. Celle du milieu éclaire l'écran. */
+body { transition: background-color .4s; }
+.home { overflow-x: clip; margin: 0 -.75rem; padding-inline: .75rem; }
+.sign { text-align: center; }
+.home h1 { font-size: 3rem; }
+.stage { --w: min(14.5rem, 74vw); --tall: calc(var(--w) * 4 / 3); position: relative; margin: 0 -.75rem; }
+/* La planche. */
+.stage::before { content: ""; position: absolute; inset: calc(var(--tall) + 1rem) 0 auto; height: .7rem; background: linear-gradient(#0000 20%, #0003), var(--edge); box-shadow: 0 .5rem .8rem -.2rem #0005; }
+.glow { position: absolute; inset: -1rem 0 auto; height: calc(var(--tall) + 2rem); overflow: hidden; -webkit-mask: linear-gradient(#0000, #000 45%); mask: linear-gradient(#0000, #000 45%); }
+.glow img { position: absolute; inset: -15%; width: 130%; height: 130%; object-fit: cover; filter: blur(26px); opacity: 0; transition: opacity .5s; }
+.glow .now { opacity: .6; }
+.shelf { position: relative; display: flex; gap: .4rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 1rem calc(50% - var(--w) / 2) .3rem; scrollbar-width: none; }
+.shelf::-webkit-scrollbar { display: none; }
+.cover { flex: none; width: var(--w); display: flex; flex-direction: column; gap: 1.4rem; padding: 0; border: 0; border-radius: 0; background: none; text-align: center; scroll-snap-align: center; touch-action: pan-x pan-y; }
+.cover img { height: var(--tall); object-fit: cover; border-radius: .15rem .3rem .3rem .15rem; box-shadow: inset 0 0 0 1px #0003, .2rem 0 .7rem #0006; transform: scale(.84); transform-origin: bottom; transition: transform .3s; }
+.cover.now img { transform: none; }
+.cover:focus-visible { outline: none; }
+.cover:focus-visible img { outline: 3px solid var(--lead); outline-offset: 3px; }
+.head img { border: 1px solid var(--edge); border-radius: .3rem; }
+.under { text-wrap: balance; display: grid; justify-items: center; gap: .4rem; }
+.cover .under, .cover .tag { opacity: 0; transition: opacity .3s; }
+.cover.now .under, .cover.now .tag { opacity: 1; }
+.where { font-weight: 600; text-wrap: balance; }
+.turn { display: flex; justify-content: center; align-items: center; gap: 1rem; }
+.turn button { min-width: 2.75rem; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { body, .cover *, .glow img { transition: none; } }
 .marks { display: flex; gap: .25rem; }
 .marks i { width: .85rem; height: .85rem; border: 2px solid var(--lead); border-radius: .25rem; }
 .marks .on { background: var(--lead); }
@@ -45,10 +67,12 @@ img { display: block; width: 100%; height: auto; pointer-events: none; }
 .book .open { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; padding: 0; border: 0; background: none; text-align: left; }
 .book img { width: 4.5rem; border: 1px solid var(--edge); border-radius: .2rem; }
 .book .open > span { flex: 1 1 9rem; min-width: 0; display: grid; gap: .25rem; overflow-wrap: anywhere; }
+.score { display: grid; }
+.got { font-weight: 600; }
 .stars { display: flex; flex-wrap: wrap; }
 .stars button { min-width: 2.75rem; padding: 0; border: 0; background: none; font: 1.6rem/1 system-ui, sans-serif; color: var(--accent); }
 [type=search] { display: block; width: 100%; min-height: 2.75rem; padding: .4rem .6rem; border: 1px solid var(--edge); border-radius: .4rem; background: var(--white); }
-.tag { justify-self: start; padding: .1rem .45rem; border: 1px solid var(--lead); border-radius: .3rem; font-size: .85rem; }
+.tag { justify-self: start; align-self: center; padding: .1rem .45rem; border: 1px solid var(--lead); border-radius: .3rem; font-size: .85rem; }
 .head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
 .head img { width: 7rem; }
 .head > div { flex: 1 1 9rem; min-width: 0; }
@@ -97,8 +121,8 @@ dialog::backdrop { background: #0008; }
 fieldset { margin: 0 0 .5rem; padding: .3rem .6rem; border: 1px solid var(--edge); border-radius: .5rem; }
 legend { font-weight: 600; }
 label { display: block; padding: .5rem 0; }
-fieldset label { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; min-height: 2.75rem; }
-fieldset label > :last-child { min-width: 0; overflow-wrap: anywhere; }
+fieldset label, .pick { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; min-height: 2.75rem; }
+fieldset label > :last-child, .pick > :last-child { min-width: 0; overflow-wrap: anywhere; }
 fieldset .face { width: 2.75rem; height: 2.75rem; }
 input { flex: none; accent-color: var(--lead); }
 form .main { width: 100%; }

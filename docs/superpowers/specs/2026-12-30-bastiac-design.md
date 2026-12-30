@@ -280,9 +280,9 @@ Le chemin d'une idée vers une enquête (proposé), une fois le dépôt ouvert :
 
 ### Les étoiles
 
-Fait : une note de 1 à 5 par enquête et par idée, gardée sur le téléphone. Rien n'est envoyé.
+But : dans le catalogue, chacun voit ce qui a reçu des étoiles de tous. Fait : on note de 1 à 5 chaque enquête et chaque idée ; le catalogue affiche la moyenne et le nombre de votes de `votes/votes.json`, et peut trier par note. Reste à faire : recevoir les votes. D'ici là, le fichier est vide et le catalogue écrit « Pas encore de vote reçu ».
 
-Le vote commun sans compte (proposé) : kestrafell.com reçoit la note seulement quand on touche « Envoyer ma note ». Le serveur garde l'objet noté, la note et le jour, sans nom ni cookie. Sans compte, une personne peut voter plusieurs fois : une limite par adresse freine les abus sans les empêcher. Ces étoiles restent donc un avis. Les moyennes sont recopiées dans le dépôt à chaque version, et le jeu les affiche hors ligne. Il reste entièrement jouable sans ce service, qui doit être décrit dans la page « À propos » avant sa mise en route.
+Le vote commun sans compte (proposé) : kestrafell.com reçoit la note seulement quand on touche « Envoyer ma note ». Le serveur garde l'objet noté, la note et le jour, sans nom ni cookie. Sans compte, une personne peut voter plusieurs fois : une limite par adresse freine les abus sans les empêcher. Ces étoiles restent donc un avis. Les votes sont recopiés dans `votes/votes.json` à chaque version, et le jeu les affiche hors ligne. Il reste entièrement jouable sans ce service, qui doit être décrit dans la page « À propos » avant sa mise en route.
 
 ### Les fiches de contributeur
 

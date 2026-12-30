@@ -2,6 +2,8 @@
 import { canDraw, drawField, drawIdea, emptyIdea, FIELDS, ideaToText, LONGEST, NAMES, textToIdea, type Idea } from '../rules/ideas'
 import { searchCases } from '../rules/search'
 import type { Case } from '../rules/types'
+import { byScore, scoreOf, scoreText, type Votes } from '../rules/votes'
+import received from '../../votes/votes.json'
 import { h } from './dom'
 import { load, onShelf, putOnShelf, readIdeas, readStars, writeIdeas, writeStars, type MyIdea } from './save'
 
@@ -30,6 +32,15 @@ const SHARED = Object.entries(FILES).flatMap(([path, text]) => {
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ? many : one}`
 
+const VOTES: Votes = received
+/** Les étoiles reçues de tous, puis la sienne. */
+function score(key: string): HTMLElement {
+  const all = scoreOf(VOTES, key)
+  const mine = readStars(key)
+  return h('span', { class: 'score' }, h('span', { class: all ? 'got' : 'small' }, all ? scoreText(all) : 'Pas encore de vote reçu'),
+    mine > 0 && h('span', { class: 'small' }, `Ta note : ${plural(mine, 'étoile', 'étoiles')}`))
+}
+
 /** Cinq étoiles. Toucher sa propre note l'efface. */
 export function stars(key: string, title: string): HTMLElement {
   const row = h('div', { class: 'stars', role: 'group', 'aria-label': `Ta note pour ${title}` })
@@ -48,21 +59,24 @@ export function stars(key: string, title: string): HTMLElement {
 export function library(t: Tools): { catalogue: () => void } {
   const back = (text: string, act: () => void): HTMLElement => h('div', { class: 'top' }, t.button(text, act, { class: 'plain' }))
   let query = ''
+  let best = false
 
   function catalogue(): void {
     const count = h('p', { class: 'small', role: 'status' })
     const list = h('div', { class: 'books' })
     const field = h('input', { type: 'search', 'data-key': 'recherche', autocomplete: 'off', input: () => { query = field.value; draw() } })
     field.value = query
+    const order = h('input', { type: 'checkbox', change: () => { best = order.checked; draw() } })
+    order.checked = best
 
     function draw(): void {
-      const found = searchCases(t.cases, query)
+      const some = searchCases(t.cases, query)
+      const found = best ? byScore(some, VOTES, (c) => `enquete:${c.id}`) : some
       count.textContent = found.length === 0 ? 'Aucune enquête ne correspond. Essaie un lieu, une année ou un métier.' : plural(found.length, 'enquête', 'enquêtes')
       list.replaceChildren(...found.map(row))
     }
     function row(c: Case): HTMLElement {
       const here = onShelf(t.cases).includes(c)
-      const mine = readStars(`enquete:${c.id}`)
       const toggle = t.button(here ? 'Retirer de l\'étagère' : 'Ajouter à l\'étagère', () => {
         putOnShelf(t.cases, c, !here)
         draw()
@@ -73,7 +87,7 @@ export function library(t: Tools): { catalogue: () => void } {
         h('button', { type: 'button', class: 'open', 'data-key': `catalogue-${c.id}`, click: () => t.openCase(c) },
           h('img', { src: t.cover(c), alt: '', width: '900', height: '1200' }),
           h('span', {}, h('b', {}, c.title), h('span', {}, c.summary),
-            mine > 0 && h('span', { class: 'small', 'aria-label': `Ta note : ${mine} sur 5` }, '★'.repeat(mine)),
+            score(`enquete:${c.id}`),
             load(c) && h('span', { class: 'tag' }, 'Partie en cours'))),
         toggle)
     }
@@ -84,6 +98,7 @@ export function library(t: Tools): { catalogue: () => void } {
       t.heading('h1', 'Catalogue'),
       h('p', {}, 'Choisis ce qui reste sur ton étagère. Retirer une enquête n\'efface ni ta partie ni tes solutions.'),
       h('label', { class: 'ask' }, 'Chercher', field),
+      h('label', { class: 'pick' }, order, h('span', {}, 'Les mieux notées d\'abord')),
       count, list,
       t.heading('h2', 'La prochaine enquête'),
       h('p', {}, 'Tire une idée au sort, écris la tienne, ou complète celle de quelqu\'un.'),
@@ -121,7 +136,7 @@ export function library(t: Tools): { catalogue: () => void } {
       mine.length > 0 && t.heading('h2', 'Tes idées'),
       ...mine.map((x) => h('div', { class: 'idea' }, summary(x), t.button('Ouvrir', () => { edit(x); t.enter() }, { 'data-key': `idee-${x.id}`, 'aria-label': `Ouvrir : ${nameOf(x)}` }))),
       SHARED.length > 0 && t.heading('h2', 'Les idées de la série'),
-      ...SHARED.map((x) => h('div', { class: 'idea' }, summary(x), stars(`idee:${x.id}`, nameOf(x)),
+      ...byScore(SHARED, VOTES, (x) => `idee:${x.id}`).map((x) => h('div', { class: 'idea' }, summary(x), score(`idee:${x.id}`), stars(`idee:${x.id}`, nameOf(x)),
         t.button('Lire et compléter', () => create(x), { 'aria-label': `Lire et compléter : ${nameOf(x)}` }))),
       t.heading('h2', 'Une idée reçue'),
       h('label', { class: 'ask' }, 'Colle ici le texte qu\'on t\'a envoyé', received),
@@ -131,7 +146,7 @@ export function library(t: Tools): { catalogue: () => void } {
         else wrong.textContent = 'Je ne reconnais pas ce texte. Il doit garder ses débuts de ligne, comme « Où et quand : ».'
       }, { 'data-key': 'recue' }),
       wrong,
-      h('p', { class: 'small' }, 'Rien n\'est envoyé tout seul. Tes idées et tes notes restent sur ce téléphone.')))
+      h('p', { class: 'small' }, 'Rien n\'est envoyé tout seul : copie ton idée pour la partager.')))
   }
 
   function edit(idea: MyIdea): void {

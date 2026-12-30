@@ -10,6 +10,8 @@ async function check(page, where) {
     const out = []
     if (document.documentElement.scrollWidth > innerWidth) out.push(`page large de ${document.documentElement.scrollWidth}`)
     for (const el of document.querySelectorAll('#app *, dialog[open] *')) {
+      // L'étagère défile sur le côté : seule la couverture du milieu doit tenir dans l'écran.
+      if (el.closest('.glow') || el.matches('.shelf') || el.closest('.cover:not(.now)')) continue
       const box = el.getBoundingClientRect()
       if (box.width && (box.right > innerWidth + 1 || box.left < -1)) out.push(`déborde : ${el.tagName} ${el.className} ${el.textContent.slice(0, 30)}`)
       if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline') out.push(`coupé : ${el.tagName} ${el.className} ${el.textContent.slice(0, 30)}`)

@@ -83,18 +83,51 @@ function home(): void {
 }
 
 function shelf(): void {
-  wear()
   document.querySelector('dialog')?.remove()
   trying = undefined
   picking = undefined
   const mine = onShelf(CASES)
-  show(h('main', { class: 'page' },
-    heading('h1', 'Bastiac'),
-    h('p', { class: 'small' }, mine.length > 0 ? 'Choisis une enquête' : 'Ton étagère est vide. Le catalogue garde toutes les enquêtes.'),
-    h('div', { class: 'shelf' }, ...mine.map(cover)),
-    button(`Catalogue (${CASES.length} enquêtes)`, catalogue, { 'data-key': 'catalogue' }),
+  const rail = h('div', { class: 'shelf' }, ...mine.map(cover))
+  const glow = h('div', { class: 'glow', 'aria-hidden': 'true' }, ...mine.map((x) => h('img', { src: image('couverture', x), alt: '' })))
+  const place = h('p', { class: 'small' })
+  let at = -1
+
+  /** La couverture du milieu donne ses couleurs à l'écran. */
+  const settle = (): void => {
+    const middle = rail.scrollLeft + rail.clientWidth / 2
+    const far = [...rail.children].map((x) => Math.abs((x as HTMLElement).offsetLeft + (x as HTMLElement).offsetWidth / 2 - middle))
+    const next = far.indexOf(Math.min(...far))
+    if (next === at || next < 0) return
+    at = next
+    for (const list of [rail, glow]) [...list.children].forEach((x, i) => x.classList.toggle('now', i === at))
+    place.textContent = `${at + 1} sur ${mine.length}`
+    const { look } = mine[at]
+    wear(look && { ...look, style: undefined })
+  }
+  const go = (to: number, behavior: ScrollBehavior): void => {
+    const x = rail.children[to] as HTMLElement
+    rail.scrollTo({ left: x.offsetLeft + x.offsetWidth / 2 - rail.clientWidth / 2, behavior })
+  }
+  /** Après la dernière, on revient à la première. */
+  const turn = (by: number) => (): void => go((at + by + mine.length) % mine.length, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')
+  rail.addEventListener('scroll', settle, { passive: true })
+
+  wear()
+  show(h('main', { class: 'page home' },
+    h('div', { class: 'sign' }, heading('h1', 'Bastiac'),
+      h('p', { class: 'small' }, mine.length > 0 ? 'Choisis une enquête' : 'Ton étagère est vide. Le catalogue garde toutes les enquêtes.')),
+    mine.length > 0 && h('div', { class: 'stage' }, glow, rail),
+    mine.length > 1 && h('div', { class: 'turn' },
+      button('←', turn(-1), { 'aria-label': 'Enquête précédente', 'data-key': 'avant' }), place,
+      button('→', turn(1), { 'aria-label': 'Enquête suivante', 'data-key': 'apres' })),
+    button(`Catalogue (${CASES.length} enquêtes)`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }))))
+  if (mine.length > 0) {
+    // On retrouve la dernière enquête ouverte.
+    go(Math.max(0, mine.indexOf(c)), 'instant')
+    settle()
+  }
 }
 
 function openCase(x: Case): void {
@@ -109,6 +142,7 @@ function cover(x: Case): HTMLElement {
   return h('button', { type: 'button', class: 'cover', 'data-key': `enquete-${x.id}`, click: () => openCase(x) },
     h('img', { src: image('couverture', x), alt: x.title, width: '900', height: '1200', draggable: 'false' }),
     h('span', { class: 'under' },
+      h('span', { class: 'where' }, x.summary),
       h('span', {}, count === 0 ? `${total} solutions possibles, une par partie` : `${count} solution${count > 1 ? 's' : ''} trouvée${count > 1 ? 's' : ''} sur ${total}`),
       h('span', { class: 'marks', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => h('i', { class: i < count ? 'on' : '' })))),
     load(x) && h('span', { class: 'tag' }, 'Partie en cours'))
@@ -188,8 +222,7 @@ function casePage(): void {
 
 const rating = (): HTMLElement => h('section', {},
   heading('h2', 'Ta note'),
-  stars(`enquete:${c.id}`, c.title),
-  h('p', { class: 'small' }, 'Elle reste sur ce téléphone.'))
+  stars(`enquete:${c.id}`, c.title))
 
 /** La toute première partie commence par l'essai. */
 const ready = (p: Party): void => trialDone() ? begin(p) : practise(() => begin(p))

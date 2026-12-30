@@ -103,7 +103,7 @@ function cover() {
     ${[-3, -2, -1, 1, 2, 3].map((i) => path(P([cx + i * 24 - 4, 440], [cx + i * 24 + 4, 440], [cx + i * 32 + 6, 520], [cx + i * 32 - 6, 520]), C.gold)).join('')}
     ${circle(cx, cy, hub + 26, C.black)}${path(`M300 ${cy - hub - 26}A${hub + 26} ${hub + 26} 0 0 1 300 ${cy + hub + 26}Z`, '#2e2822')}${circle(cx, cy, hub + 12, C.gold)}${circle(cx, cy, hub, C.cream)}${path(`M300 ${cy - hub}A${hub} ${hub} 0 0 1 300 ${cy + hub}Z`, C.sand)}
     ${Array.from({ length: 12 }, (_, i) => { const [a, b] = turn(i, hub - 8), [c, d] = turn(i, hub - (i % 3 ? 24 : 36)); return line(`M${n(a)} ${n(b)}L${n(c)} ${n(d)}`, C.black, i % 3 ? 4 : 10) }).join('')}
-    ${hand(.25, 74, 9, C.black)}${hand(1.25, 74, 9, C.red)}${hand(3, 104, 6, C.black)}${circle(cx, cy, 13, C.black)}${circle(cx, cy, 5, C.gold)}
+    ${hand(1 / 3, 74, 9, C.black)}${hand(4 / 3, 74, 9, C.red)}${hand(4, 104, 6, C.black)}${circle(cx, cy, 13, C.black)}${circle(cx, cy, 5, C.gold)}
     ${[158, 442].map((x) => circle(x, 424, 27, C.black) + circle(x, 424, 19, '#ffe9a8')).join('')}
     ${path(P([139, 432], [0, 520], [0, 640], [60, 640], [176, 432]), '#ffe9a8', 'opacity=".28"')}${path(P([461, 432], [600, 520], [600, 640], [540, 640], [424, 432]), '#ffe9a8', 'opacity=".28"')}
     ${(() => { // Bastiac, de dos, face à la machine

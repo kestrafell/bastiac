@@ -229,11 +229,35 @@ const scenarios = (base) => ({
     assert.equal(await g.page.locator('article.card').evaluate((x) => x.style.transform), '')
   },
 
+  async 'l\'étagère se feuillette, et revient à la dernière enquête ouverte'(browser) {
+    const g = await open(browser, base, { shelf: true })
+    const now = (id) => g.page.locator(`.cover.now[data-key="enquete-${id}"]`).waitFor()
+    await now('manoir')
+    const paper = () => g.page.evaluate(() => document.documentElement.style.getPropertyValue('--paper'))
+    const before = await paper()
+    await g.press('Enquête suivante')
+    await now('ecluse')
+    assert.notEqual(await paper(), before)
+    await g.drag(-190, 0, '.cover.now', 12)
+    await now('levant')
+    await g.press('Enquête suivante')
+    await now('manoir')
+    await g.press('Enquête précédente')
+    await now('levant')
+    await g.page.locator('.cover.now').click()
+    await g.page.getByRole('heading', { level: 1, name: 'L\'heure de trop' }).waitFor()
+    await g.press('Étagère')
+    await now('levant')
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
   async 'catalogue : chercher, retirer, remettre'(browser) {
     const g = await open(browser, base)
     await g.press('Commencer')
     await g.press('Étagère')
     await g.press('Catalogue')
+    assert.equal(await g.page.getByText('Pas encore de vote reçu').count(), 3)
+    await g.page.getByLabel('Les mieux notées').check()
     await g.press('Retirer : Le manoir')
     await g.page.getByRole('searchbox').fill('PENICHE orage')
     assert.equal(await g.page.locator('.book').count(), 0)
