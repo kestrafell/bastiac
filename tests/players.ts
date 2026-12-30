@@ -1,0 +1,93 @@
+import { clash } from '../engine/rules/clash'
+import { archive, cardsOf, confront, contradictionOf, observe, pairKey, pin, PLACES, restore, start, type Outcome, type Session } from '../engine/rules/session'
+import type { Case, Party, ShownCard } from '../engine/rules/types'
+import { AXES, judge, type Answer, type Verdict } from '../engine/rules/verdict'
+
+export interface Skill {
+  /** Part des vraies contradictions qu'il voit. */
+  sees: number
+  /** Part des autres paires où il croit en voir une. */
+  imagines: number
+  /** Une fois tout trié, il essaie les paires qu'il n'a pas osé confronter. */
+  tries: boolean
+}
+
+/** Joue une partie. Il n'oppose que des cartes qui parlent du même sujet, et relit ses archives sans payer. */
+export function play(c: Case, p: Party, skill: Skill, rng: () => number): Verdict {
+  let s: Session = start(c, p, rng)
+  const cards = cardsOf(c, s)
+  const beliefs = new Map<string, boolean>()
+  const step = (o: Outcome): boolean => { s = o.state; return o.result !== 'interdit' && o.result !== 'plein' }
+  const related = (a: ShownCard, b: ShownCard) => a.kind !== b.kind && a.facts.some((x) => b.facts.some((y) => x.key === y.key))
+  const partners = (id: string) => [...s.board, ...s.archive].filter((x) => related(cards.get(id)!, cards.get(x)!))
+  const believes = (a: string, b: string): boolean => {
+    const key = pairKey(a, b)
+    if (!beliefs.has(key)) beliefs.set(key, rng() < (clash(cards.get(a)!, cards.get(b)!) === 'oui' ? skill.sees : skill.imagines))
+    return beliefs.get(key)!
+  }
+  const settled = (id: string) => s.tried.some((key) => key.split('|').includes(id))
+  /** La place la moins utile : une carte déjà confrontée, sinon la plus ancienne. */
+  const spare = (keep: string[]) => {
+    const free = s.board.filter((x) => !keep.includes(x))
+    return s.board.length < PLACES ? undefined : free.find(settled) ?? free[0]
+  }
+  const oppose = (a: string, b: string): void => {
+    for (const id of [a, b]) {
+      if (s.pile[0] !== id && !s.board.includes(id)) step(restore(s, id, spare([a, b])))
+      if (cards.get(id)!.detail) step(observe(c, s, id))
+    }
+    // Une des deux au moins doit être au tableau : ici, l'autre peut être en main.
+    step(confront(c, s, a, b))
+  }
+  const proven = (axis: string) => s.found.some((key) => contradictionOf(c, ...key.split('|') as [string, string])?.proves === axis)
+
+  const sort = (): void => {
+    while (!s.over && s.pile.length > 0) {
+      const top = s.pile[0]
+      const target = partners(top).find((x) => !s.tried.includes(pairKey(top, x)) && believes(top, x))
+      if (target) {
+        oppose(top, target)
+        // Un aveu peut être arrivé dessus : la boucle le prend d'abord.
+        continue
+      }
+      // Rien à lui opposer encore : au tableau s'il reste une place, sinon aux archives.
+      step(partners(top).length === 0 && s.board.length < PLACES ? pin(s) : archive(s))
+    }
+  }
+  sort()
+
+  if (skill.tries) {
+    for (;;) {
+      const missing = AXES.filter((axis) => !proven(axis))
+      if (s.over || missing.length === 0) break
+      const held = [...s.board, ...s.archive]
+      const left = held.flatMap((a, i) => held.slice(i + 1).map((b) => [a, b] as const))
+        .filter(([a, b]) => related(cards.get(a)!, cards.get(b)!) && !s.tried.includes(pairKey(a, b)))
+        .filter(([a, b]) => {
+          const known = contradictionOf(c, a, b)
+          return known && (known.proves ? missing.includes(known.proves) : missing.includes('qui'))
+        })
+      if (left.length === 0) break
+      oppose(...left[Math.floor(rng() * left.length)])
+      sort()
+    }
+  }
+
+  // Il donne ce qu'il a prouvé, et devine le reste.
+  const answer = Object.fromEntries(AXES.map((axis) => [axis, guess(c, p, axis, proven(axis), rng)])) as unknown as Answer
+  return judge(c, s, answer).verdict
+}
+
+function guess(c: Case, p: Party, axis: (typeof AXES)[number], proven: boolean, rng: () => number): string {
+  const { culprit, method, motive } = c.intrigues.find((i) => i.id === p.intrigue)!
+  if (proven) return { qui: culprit, comment: method, pourquoi: motive }[axis]
+  const list = { qui: c.suspects, comment: c.methods, pourquoi: c.motives }[axis]
+  return list[Math.floor(rng() * list.length)].id
+}
+
+export const PLAYERS: Record<string, Skill> = {
+  'sans juger': { sees: 0, imagines: 0, tries: true },
+  'moyen': { sees: 0.6, imagines: 0.2, tries: true },
+  'attentif': { sees: 0.85, imagines: 0.08, tries: true },
+  'très attentif': { sees: 0.95, imagines: 0.03, tries: true },
+}

@@ -91,15 +91,15 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 
 ### La crédibilité
 
-Elle part de 6. Une confrontation fausse coûte 3, une carte reprise aux archives coûte 1. À zéro, l'enquête s'arrête et il faut accuser.
+Elle part de 8. Une confrontation fausse coûte 3, une carte reprise aux archives coûte 1. À zéro, l'enquête s'arrête et il faut accuser.
 
-Ces valeurs viennent d'une simulation simplifiée, qui ignore l'ordre de la pile et la limite du tableau. Le joueur « sans juger » oppose toutes les cartes qui parlent du même sujet.
+Ces valeurs viennent de joueurs simulés, sur les vraies règles et les 36 parties. Le joueur « sans juger » oppose toutes les cartes qui parlent du même sujet.
 
-| Départ, coût d'une erreur | Sans juger | Moyen | Attentif | Très attentif |
+| Départ, erreur, reprise | Sans juger | Moyen | Attentif | Très attentif |
 |---|---|---|---|---|
-| 10, 2 | 49 % | 85 % | 99 % | 100 % |
-| 6, 2 | 11 % | 41 % | 86 % | 98 % |
-| **6, 3** | **2 %** | **18 %** | **64 %** | **88 %** |
+| 6, 3, 1 | 0 % | 7 % | 41 % | 72 % |
+| **8, 3, 1** | **0 %** | **13 %** | **53 %** | **81 %** |
+| 6, 3, 0 | 4 % | 20 % | 64 % | 89 % |
 
 Les chiffres donnent la part d'affaires résolues avec toutes les preuves. Moyen : voit 60 % des contradictions, en imagine dans 20 % des autres paires. Attentif : 85 % et 8 %. Très attentif : 95 % et 3 %. Le prototype dira si de vrais joueurs trouvent cela trop dur.
 
@@ -353,7 +353,7 @@ Noms, décor et intrigue du manoir. Style visuel, à montrer avant de dessiner t
 
 | Problème trouvé | Correction |
 |---|---|
-| Opposer les cartes du même sujet sans réfléchir résolvait 49 % des affaires | Crédibilité de 6, erreur à 3 : 2 % |
+| Opposer les cartes du même sujet sans réfléchir résolvait 49 % des affaires | Crédibilité de 8, erreur à 3, mesurées sur les vraies règles : moins de 1 % |
 | L'objectif « joueur au hasard » était atteint avec n'importe quel réglage | Remplacé par ce joueur sans jugement |
 | Un prototype à une seule intrigue aurait toujours eu le même coupable | Six intrigues, avec des textes provisoires |
 | Le code d'une partie aurait changé à chaque intrigue ajoutée | Le code nomme ce qu'il contient |

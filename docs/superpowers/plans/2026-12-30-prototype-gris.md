@@ -15,7 +15,7 @@
 - Aucune dépendance à l'exécution. Aucune requête en dehors des fichiers du jeu.
 - GPL-3.0-or-later partout. Commits signés (`git commit -s`).
 - Textes du jeu en français, tutoiement, 200 signes au plus par carte.
-- Tableau : 6 places. Crédibilité : 6. Confrontation fausse : 3. Reprise aux archives : 1.
+- Tableau : 6 places. Crédibilité : 8. Confrontation fausse : 3. Reprise aux archives : 1.
 - 5 suspects, 3 méthodes, 3 mobiles, 6 intrigues, 2 innocents menteurs, 36 parties.
 - Pile : 14 cartes, puis 13. Trois aveux au plus.
 - Clés de stockage préfixées par `bastiac.`.
@@ -152,8 +152,8 @@ export function judge(c: Case, s: Session, a: Answer): { verdict: Verdict; prove
 
 - [ ] **Step 1:** Tests des gestes, un par ligne :
   - épingler la 7e carte sans `out` donne `plein` et ne change rien ; avec `out`, cette carte part aux archives sans coût ;
-  - une confrontation fausse passe la crédibilité de 6 à 3, la même répétée donne `deja` sans coût, dans les deux sens ;
-  - deux erreurs donnent `credibility: 0` et `over: true`, puis chaque geste donne `interdit` ;
+  - une confrontation fausse passe la crédibilité de 8 à 5, la même répétée donne `deja` sans coût, dans les deux sens ;
+  - une erreur de trop donne `credibility: 0` et `over: true`, puis chaque geste donne `interdit` ;
   - une confrontation juste ajoute à `found`, et pose l'aveu sur le dessus de la pile une seule fois ;
   - `observer` ne coûte rien et ne compte pas comme une tentative ;
   - confronter deux cartes dont aucune n'est épinglée donne `interdit` ;

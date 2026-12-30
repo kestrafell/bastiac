@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { clash } from './clash'
+import { deal, parseCode, partyCode } from './party'
+import type { Case, Contradiction, Party, ShownCard } from './types'
+
+export const PLACES = 6
+export const CREDIBILITY = 8
+export const WRONG = 3
+export const RESTORE = 1
+
+export interface Session {
+  code: string
+  /** La carte à trier est la première. */
+  pile: string[]
+  second: string[]
+  board: string[]
+  archive: string[]
+  observed: string[]
+  /** Les paires déjà confrontées, justes ou fausses. */
+  tried: string[]
+  /** Les contradictions trouvées. */
+  found: string[]
+  credibility: number
+  /** Plus de crédibilité : il ne reste qu'à accuser. */
+  over: boolean
+}
+
+export type Result = 'fait' | 'plein' | 'juste' | 'faux' | 'deja' | 'observer' | 'interdit'
+export interface Outcome { state: Session; result: Result }
+
+export const pairKey = (a: string, b: string): string => [a, b].sort().join('|')
+export const contradictionOf = (c: Case, a: string, b: string): Contradiction | undefined =>
+  c.contradictions.find(({ cards: [x, y] }) => pairKey(x, y) === pairKey(a, b))
+
+export function cardsOf(c: Case, s: Session): Map<string, ShownCard> {
+  return new Map(deal(c, parseCode(c, s.code)!).map((card) => [card.id, card]))
+}
+
+function shuffled(list: string[], rng: () => number): string[] {
+  const out = [...list]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+export function start(c: Case, p: Party, rng: () => number): Session {
+  const cards = deal(c, p)
+  const pile = (n: 1 | 2) => shuffled(cards.filter((card) => card.pile === n).map((card) => card.id), rng)
+  return {
+    code: partyCode(c, p), pile: pile(1), second: pile(2),
+    board: [], archive: [], observed: [], tried: [], found: [], credibility: CREDIBILITY, over: false,
+  }
+}
+
+const refuse = (state: Session, result: Result = 'interdit'): Outcome => ({ state, result })
+const done = (state: Session): Outcome => ({ state, result: 'fait' })
+const without = (list: string[], id: string): string[] => list.filter((x) => x !== id)
+
+function pay(s: Session, cost: number): Session {
+  const credibility = Math.max(0, s.credibility - cost)
+  return { ...s, credibility, over: credibility === 0 }
+}
+
+/** Retire la carte du dessus. La seconde pile suit la première. */
+function next(s: Session): Session {
+  const pile = s.pile.slice(1)
+  return pile.length > 0 ? { ...s, pile } : { ...s, pile: s.second, second: [] }
+}
+
+/** Pose une carte au tableau. `out` lui laisse sa place quand il est plein. */
+function place(s: Session, card: string, out?: string): Session | Result {
+  if (s.board.length < PLACES) return { ...s, board: [...s.board, card] }
+  if (out === undefined) return 'plein'
+  if (!s.board.includes(out)) return 'interdit'
+  return { ...s, board: [...without(s.board, out), card], archive: [...s.archive, out] }
+}
+
+export function pin(s: Session, out?: string): Outcome {
+  if (s.over || s.pile.length === 0) return refuse(s)
+  const placed = place(s, s.pile[0], out)
+  return typeof placed === 'string' ? refuse(s, placed) : done(next(placed))
+}
+
+export function archive(s: Session): Outcome {
+  if (s.over || s.pile.length === 0) return refuse(s)
+  return done(next({ ...s, archive: [...s.archive, s.pile[0]] }))
+}
+
+export function restore(s: Session, card: string, out?: string): Outcome {
+  if (s.over || !s.archive.includes(card)) return refuse(s)
+  const placed = place({ ...s, archive: without(s.archive, card) }, card, out)
+  return typeof placed === 'string' ? refuse(s, placed) : done(pay(placed, RESTORE))
+}
+
+const inHand = (s: Session, card: string): boolean => s.pile[0] === card || s.board.includes(card)
+
+export function observe(c: Case, s: Session, card: string): Outcome {
+  if (s.over || !(inHand(s, card) || s.archive.includes(card))) return refuse(s)
+  if (cardsOf(c, s).get(card)?.detail === undefined || s.observed.includes(card)) return refuse(s, 'deja')
+  return done({ ...s, observed: [...s.observed, card] })
+}
+
+export function confront(c: Case, s: Session, a: string, b: string): Outcome {
+  const allowed = a !== b && inHand(s, a) && inHand(s, b)
+  if (s.over || !allowed) return refuse(s)
+  const key = pairKey(a, b)
+  if (s.tried.includes(key)) return refuse(s, 'deja')
+  const cards = cardsOf(c, s)
+  const answer = clash(cards.get(a)!, cards.get(b)!, new Set(s.observed))
+  if (answer === 'observer') return refuse(s, 'observer')
+  const tried = [...s.tried, key]
+  if (answer === 'non') return { state: pay({ ...s, tried }, WRONG), result: 'faux' }
+  const opens = contradictionOf(c, a, b)?.opens
+  return { state: { ...s, tried, found: [...s.found, key], pile: opens ? [opens, ...s.pile] : s.pile }, result: 'juste' }
+}
+
+export const canAccuse = (s: Session): boolean => s.over || s.second.length === 0

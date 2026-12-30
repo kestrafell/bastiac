@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import type { Card, CardVersion, Case, Intrigue, Party, Role, ShownCard } from './types'
+
+/** Tous les choix de `count` éléments, dans l'ordre de la liste. */
+function choices<T>(list: readonly T[], count: number): T[][] {
+  if (count === 0) return [[]]
+  return list.flatMap((first, i) => choices(list.slice(i + 1), count - 1).map((rest) => [first, ...rest]))
+}
+
+const pick = <T>(list: readonly T[], rng: () => number): T => list[Math.min(Math.floor(rng() * list.length), list.length - 1)]
+
+const innocents = (c: Case, { culprit }: Intrigue): string[] => c.suspects.map((s) => s.id).filter((id) => id !== culprit)
+
+export const intrigueOf = (c: Case, p: Party): Intrigue => c.intrigues.find((i) => i.id === p.intrigue)!
+
+export const allParties = (c: Case): Party[] =>
+  c.intrigues.flatMap((i) => choices(innocents(c, i), c.liars).map((liars) => ({ intrigue: i.id, liars })))
+
+/** Le coupable d'abord, puis son intrigue : un suspect qui a deux intrigues n'est pas coupable plus souvent. */
+export function drawParty(c: Case, rng: () => number): Party {
+  const culprits = c.suspects.map((s) => s.id).filter((id) => c.intrigues.some((i) => i.culprit === id))
+  const culprit = pick(culprits, rng)
+  const intrigue = pick(c.intrigues.filter((i) => i.culprit === culprit), rng)
+  return { intrigue: intrigue.id, liars: pick(choices(innocents(c, intrigue), c.liars), rng) }
+}
+
+export function roleOf(c: Case, p: Party, suspect: string): Role {
+  if (intrigueOf(c, p).culprit === suspect) return 'coupable'
+  return p.liars.includes(suspect) ? 'menteur' : 'honnete'
+}
+
+/** Les versions de cette carte qui valent dans cette partie. Le contrôleur vérifie qu'il y en a une au plus. */
+export function versionsIn(c: Case, p: Party, card: Card): CardVersion[] {
+  const { method, motive } = intrigueOf(c, p)
+  return card.versions.filter(({ when = {} }) =>
+    Object.entries(when.roles ?? {}).every(([suspect, roles]) => roles.includes(roleOf(c, p, suspect)))
+    && (when.methode?.includes(method) ?? true)
+    && (when.mobile?.includes(motive) ?? true))
+}
+
+export const deal = (c: Case, p: Party): ShownCard[] => c.cards.flatMap((card) => {
+  const [version] = versionsIn(c, p, card)
+  if (!version) return []
+  const { id, kind, title, speaker, pile } = card
+  return [{ id, kind, title, speaker, pile, version: version.id, text: version.text, detail: version.detail, facts: version.facts }]
+})
+
+// Le code d'une partie nomme ce qu'il contient, pour survivre aux ajouts. Il est brouillé, pas chiffré.
+
+function checksum(text: string): number {
+  let h = 0x811c9dc5
+  for (const char of text) h = Math.imul(h ^ char.codePointAt(0)!, 0x01000193) >>> 0
+  return (h ^ (h >>> 16)) & 0xffff
+}
+
+function scramble(bytes: number[], key: number): number[] {
+  let state = key + 1
+  return bytes.map((byte) => {
+    state = (Math.imul(state, 48271) + 11) >>> 0
+    return byte ^ ((state >>> 8) & 0xff)
+  })
+}
+
+export function partyCode(c: Case, p: Party): string {
+  const text = [c.id, c.version, p.intrigue, [...p.liars].sort().join('.')].join('|')
+  const key = checksum(text)
+  const bytes = [key >> 8, key & 0xff, ...scramble([...text].map((char) => char.charCodeAt(0)), key)]
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+export function parseCode(c: Case, code: string): Party | undefined {
+  let bytes: number[]
+  try {
+    bytes = [...atob(code.replace(/-/g, '+').replace(/_/g, '/'))].map((char) => char.charCodeAt(0))
+  } catch {
+    return undefined
+  }
+  if (bytes.length < 3) return undefined
+  const key = (bytes[0] << 8) | bytes[1]
+  const text = String.fromCharCode(...scramble(bytes.slice(2), key))
+  // On compare à ce qui existe, plutôt que de croire le code.
+  return checksum(text) === key ? allParties(c).find((p) => partyCode(c, p) === code) : undefined
+}

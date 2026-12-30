@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
+export type Role = 'honnete' | 'menteur' | 'coupable'
+export type Axis = 'qui' | 'comment' | 'pourquoi'
+export type ClashType = 'chronologique' | 'spatiale' | 'linguistique' | 'motif'
+
+export interface Named { id: string; name: string }
+
+/** Ce qu'une carte affirme. Sans heure, le fait vaut toute la soirée. Après minuit, on compte 24:30. */
+export interface Fact { key: string; value: string; from?: string; to?: string; needsDetail?: boolean }
+
+/** Toutes les lignes doivent être vraies. Une liste veut dire « l'un de ceux-là ». */
+export interface When { roles?: Record<string, Role[]>; methode?: string[]; mobile?: string[] }
+
+export interface CardVersion { id: string; when?: When; text: string; detail?: string; facts: Fact[] }
+
+export interface Card {
+  id: string
+  /** Ce que quelqu'un dit ou écrit peut être faux. Ce que l'enquêteur constate est toujours vrai. */
+  kind: 'dit' | 'constat'
+  title: string
+  speaker?: string
+  /** Un aveu n'arrive que si une confrontation l'ouvre. */
+  pile: 1 | 2 | 'aveu'
+  versions: CardVersion[]
+}
+
+export interface Contradiction { cards: [string, string]; type: ClashType; explain: string; opens?: string; proves?: Axis }
+export interface Intrigue { id: string; culprit: string; method: string; motive: string; story: string }
+
+export interface Case {
+  id: string
+  version: number
+  title: string
+  intro: string
+  /** Combien d'innocents mentent dans chaque partie. */
+  liars: number
+  suspects: Named[]
+  methods: Named[]
+  motives: Named[]
+  cards: Card[]
+  contradictions: Contradiction[]
+  intrigues: Intrigue[]
+}
+
+/** Une partie : une intrigue, et les innocents qui mentent. */
+export interface Party { intrigue: string; liars: string[] }
+
+/** Une carte telle qu'elle est dans une partie. */
+export interface ShownCard {
+  id: string; kind: Card['kind']; title: string; speaker?: string; pile: Card['pile']
+  version: string; text: string; detail?: string; facts: Fact[]
+}
