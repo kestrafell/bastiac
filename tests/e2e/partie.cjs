@@ -1,0 +1,102 @@
+const assert = require('node:assert/strict')
+const { pathToFileURL } = require('node:url')
+const { main, open, root, SWIPES, win } = require('./lib/game.cjs')
+
+const web = process.env.BASE_URL
+const file = pathToFileURL(`${root}/dist/bastiac-prototype.html`).href
+
+const scenarios = (base) => ({
+  async 'une partie gagnée au doigt'(browser, r) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    await win(r, g, (d) => g.drag(...SWIPES[d]))
+    assert.equal(await g.state(), null)
+    await g.press('Nouvelle partie')
+    assert.equal((await g.state()).credibility, 8)
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
+  async 'une partie perdue garde son carnet'(browser, r) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    for (let i = 0; i < 40; i++) {
+      const s = await g.state()
+      if (s.over) break
+      const cards = new Map(r.deal(r.c, r.parseCode(r.c, s.code)).map((x) => [x.id, x]))
+      const top = s.pile[0]
+      const target = s.board.find((id) => r.clash(cards.get(id), cards.get(top)) === 'non' && !s.tried.includes([id, top].sort().join('|')))
+      if (!target) { await g.drag(...SWIPES.droite); continue }
+      await g.drag(...SWIPES.haut)
+      await g.page.locator(`[data-key="carte-${target}"]`).click()
+      for (const observe = g.page.locator('dialog').getByRole('button', { name: /^Observer/ }); await observe.count() > 0;) await observe.first().click()
+      await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
+      await g.page.getByRole('heading', { name: 'Rien ne se contredit' }).waitFor()
+      await g.press('Continuer')
+    }
+    assert.equal((await g.state()).credibility, 0)
+    await g.page.getByRole('heading', { name: 'Plus de crédibilité' }).waitFor()
+    await g.press(/^Carnet/)
+    await g.page.getByText('Aucune contradiction trouvée').waitFor()
+    await g.press('Fermer')
+    assert.ok(await g.page.getByRole('button', { name: 'Accuser' }).isEnabled())
+    assert.deepEqual(g.errors, [])
+  },
+
+  async 'tableau plein, puis annulation, puis échange'(browser) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    for (let i = 0; i < 6; i++) await g.drag(...SWIPES.droite)
+    const full = await g.state()
+    assert.equal(full.board.length, 6)
+    await g.drag(...SWIPES.droite)
+    await g.page.getByText('Tableau plein').first().waitFor()
+    await g.press('Annuler')
+    assert.deepEqual(await g.state(), full)
+    await g.drag(...SWIPES.droite)
+    await g.page.locator(`[data-key="carte-${full.board[2]}"]`).click()
+    const after = await g.state()
+    assert.deepEqual([after.archive, after.board.at(-1)], [[full.board[2]], full.pile[0]])
+  },
+
+  async 'recharger en pleine partie'(browser) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    await g.drag(...SWIPES.droite)
+    await g.drag(...SWIPES.gauche)
+    const before = await g.state()
+    await g.page.reload()
+    await g.press('Reprendre ma partie')
+    assert.deepEqual(await g.state(), before)
+    assert.equal(await g.page.locator('article.card').getAttribute('data-card'), before.pile[0])
+    await g.page.evaluate(() => localStorage.setItem('bastiac.partie', '{'))
+    await g.page.reload()
+    assert.equal(await g.page.getByRole('button', { name: 'Reprendre ma partie' }).count(), 0)
+    await g.press('Commencer')
+    assert.deepEqual(g.errors, [])
+  },
+
+  async 'un geste hésitant ne joue rien'(browser) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    const before = await g.state()
+    await g.drag(25, 0)
+    await g.drag(90, 80)
+    assert.deepEqual(await g.state(), before)
+    assert.equal(await g.page.locator('article.card').evaluate((x) => x.style.transform), '')
+  },
+
+  async 'lien de partie, bon puis abîmé'(browser, r) {
+    const code = r.partyCode(r.c, r.allParties(r.c)[7])
+    const g = await open(browser, `${base}#partie=${code}`)
+    await g.press('Jouer la partie reçue')
+    assert.equal((await g.state()).code, code)
+    const h = await open(browser, `${base}#partie=${code.slice(0, -2)}`)
+    await h.page.getByRole('alert').waitFor()
+    await h.press('Commencer')
+    assert.notEqual(await h.state(), null)
+    assert.deepEqual([g.errors, h.errors], [[], []])
+  },
+})
+
+const named = (suffix, list) => Object.fromEntries(Object.entries(list).map(([name, run]) => [`${name} (${suffix})`, run]))
+main({ ...named('site', scenarios(web)), ...named('fichier seul', scenarios(file)) })

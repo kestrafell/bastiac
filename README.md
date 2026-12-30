@@ -1,0 +1,41 @@
+# Bastiac
+
+Un jeu d'enquête pour téléphone, libre, gratuit, sans publicité et jouable sans connexion. Tu tries des cartes, tu opposes celles qui se contredisent, puis tu dis qui, comment et pourquoi.
+
+Ceci est un **prototype gris**. Il sert à savoir si les gestes et les déductions donnent envie de refaire une partie. Une seule enquête, « Le manoir », avec des textes provisoires et aucun dessin.
+
+**Attention : `cases/` contient les solutions.** Joue avant de l'ouvrir.
+
+## Jouer
+
+Il faut Node 22.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+`npm run build` crée aussi `dist/bastiac-prototype.html` : tout le jeu dans un seul fichier, à envoyer ou à ouvrir directement.
+
+## Vérifier
+
+| Commande | Ce qu'elle vérifie |
+|---|---|
+| `npm run check` | les types |
+| `npm test` | les règles, la logique de l'enquête sur ses 36 parties, l'équilibre |
+| `npm run e2e` | de vraies parties au doigt et au clavier (après `npm run build`) |
+
+Les tests dans le navigateur demandent Playwright, installé à part : `npm install -g playwright`.
+
+## Où sont les choses
+
+- `engine/rules` : les règles, sans écran.
+- `engine/ui` : l'écran.
+- `cases` : les enquêtes, et donc les solutions.
+- `tools/case-linter` : le contrôle de la logique d'une enquête.
+- `docs/superpowers` : la conception et le plan.
+
+Licence : GPL v3 ou ultérieure, voir `LICENSING.md`.

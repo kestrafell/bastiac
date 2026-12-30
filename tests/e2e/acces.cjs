@@ -1,0 +1,109 @@
+const assert = require('node:assert/strict')
+const { main, open, win } = require('./lib/game.cjs')
+
+const base = process.env.BASE_URL
+const KEYS = { droite: 'ArrowRight', gauche: 'ArrowLeft', haut: 'ArrowUp', bas: 'ArrowDown' }
+
+/** Rien ne dépasse de l'écran en largeur, et chaque bouton a un nom et une taille suffisante. */
+async function check(page, where) {
+  const bad = await page.evaluate(() => {
+    const out = []
+    if (document.documentElement.scrollWidth > innerWidth) out.push(`page large de ${document.documentElement.scrollWidth}`)
+    for (const el of document.querySelectorAll('#app *, dialog *')) {
+      const box = el.getBoundingClientRect()
+      if (box.width && (box.right > innerWidth + 1 || box.left < -1)) out.push(`déborde : ${el.tagName} ${el.className} ${el.textContent.slice(0, 30)}`)
+      if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).display !== 'inline') out.push(`coupé : ${el.tagName} ${el.className} ${el.textContent.slice(0, 30)}`)
+      if (el.tagName === 'BUTTON') {
+        if (!(el.getAttribute('aria-label') ?? el.textContent).trim()) out.push('bouton sans nom')
+        if (box.height < 43.5 || box.width < 43.5) out.push(`petit bouton : ${el.textContent}`)
+      }
+    }
+    return out
+  })
+  assert.deepEqual(bad, [], where)
+}
+
+main({
+  async 'une partie complète au clavier'(browser, r) {
+    const g = await open(browser, base, { hasTouch: false, isMobile: false })
+    await g.page.getByRole('button', { name: 'Commencer' }).focus()
+    await g.page.keyboard.press('Enter')
+    // Les boutons aussi se pressent au clavier.
+    const page = new Proxy(g.page, { get: (target, name) => {
+      const value = target[name]
+      if (name !== 'locator' && name !== 'getByRole') return typeof value === 'function' ? value.bind(target) : value
+      const wrap = (l) => new Proxy(l, { get: (t, n) => {
+        if (n === 'click') return () => t.press('Enter')
+        if (n === 'check') return () => t.press('Space')
+        const v = t[n]
+        return typeof v !== 'function' ? v : ['getByRole', 'first'].includes(n) ? (...a) => wrap(v.apply(t, a)) : v.bind(t)
+      } })
+      return (...args) => wrap(value.apply(target, args))
+    } })
+    await win(r, { ...g, page, press: (name) => page.getByRole('button', { name }).click() }, (d) => g.page.keyboard.press(KEYS[d]))
+    assert.deepEqual(g.errors, [])
+  },
+
+  async 'une flèche juste après une fenêtre fermée compte'(browser) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    const done = await g.page.evaluate(() => {
+      document.querySelector('[data-key=carnet]').click()
+      document.querySelector('dialog button').click()
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      return JSON.parse(localStorage.getItem('bastiac.partie')).board.length
+    })
+    assert.equal(done, 1)
+  },
+
+  async 'Échap annule, et le focus revient'(browser) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    await g.page.keyboard.press('ArrowRight')
+    await g.page.keyboard.press('ArrowUp')
+    await g.page.getByRole('button', { name: 'Annuler' }).waitFor()
+    await g.page.keyboard.press('Escape')
+    assert.equal(await g.page.getByRole('button', { name: 'Annuler' }).count(), 0)
+    await g.page.getByRole('button', { name: /^Carnet/ }).press('Enter')
+    await g.page.keyboard.press('Escape')
+    assert.equal(await g.page.evaluate(() => document.activeElement.dataset.key), 'carnet')
+  },
+
+  ...Object.fromEntries(['100%', '200%'].map((size) => [`rien ne déborde, texte à ${size}`, async (browser) => {
+    const g = await open(browser, base)
+    const { page } = g
+    const zoom = () => page.addStyleTag({ content: `html { font-size: ${size} }` })
+    await zoom()
+    await check(page, 'accueil')
+    await g.press('Commencer')
+    for (let i = 0; i < 30; i++) {
+      const s = await g.state()
+      if (s.pile.length === 0) break
+      await page.keyboard.press('ArrowDown')
+      await check(page, `carte ${s.pile[0]}`)
+      if (size === '100%') {
+        const tall = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+        assert.ok(tall <= 0, `${s.pile[0]} : il faut défiler de ${tall} pixels`)
+      }
+      await page.keyboard.press(i < 6 ? 'ArrowRight' : 'ArrowLeft')
+    }
+    await page.keyboard.press('ArrowUp')
+    for (const name of [/^Archives/, /^Carnet/]) {
+      await g.press(name)
+      await check(page, String(name))
+      await g.press('Fermer')
+    }
+    await page.locator('button.slot').first().click()
+    await check(page, 'carte épinglée')
+    await g.press('Confronter à une autre épinglée')
+    await page.locator('button.slot:not([disabled])').first().click()
+    await check(page, 'face à face')
+    await page.locator('dialog').getByRole('button', { name: 'Annuler' }).click()
+    await g.press('Accuser')
+    await check(page, 'accusation')
+    for (const axis of ['qui', 'comment', 'pourquoi']) await page.locator(`input[name=${axis}]`).first().check()
+    await g.press('J\'accuse')
+    await page.getByRole('heading', { level: 1 }).waitFor()
+    await check(page, 'verdict')
+  }])),
+})

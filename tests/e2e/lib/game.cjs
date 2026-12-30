@@ -1,0 +1,85 @@
+// Les gestes d'un joueur dans un vrai navigateur, et les règles pour savoir quoi jouer.
+const assert = require('node:assert/strict')
+const { resolve } = require('node:path')
+const { chromium } = require('playwright')
+
+const root = resolve(__dirname, '../../..')
+
+async function rules() {
+  const { runnerImport } = await import('vite')
+  const load = async (path) => (await runnerImport(resolve(root, path), { root, configFile: false, logLevel: 'error' })).module
+  const [{ manoir }, party, { clash }] = await Promise.all(['cases/manoir/case.ts', 'engine/rules/party.ts', 'engine/rules/clash.ts'].map(load))
+  return { c: manoir, ...party, clash }
+}
+
+/** Ouvre une page de téléphone. `outside` recueille les requêtes hors du jeu, `errors` les erreurs. */
+async function open(browser, base, options = {}) {
+  const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, ...options })
+  const page = await context.newPage()
+  const errors = []
+  const outside = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  page.on('request', (r) => { if (!r.url().startsWith(base.split('#')[0].replace(/[^/]*$/, '')) && !r.url().startsWith('data:')) outside.push(r.url()) })
+  await page.goto(base)
+  const cdp = await context.newCDPSession(page)
+  const drag = async (dx, dy, steps = 6) => {
+    const box = await page.locator('article.card').boundingBox()
+    const x = box.x + box.width / 2
+    const y = box.y + Math.min(box.height / 2, 120)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let i = 1; i <= steps; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / steps, y: y + dy * i / steps }] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('bastiac.partie')))
+  const press = (name, exact = false) => page.getByRole('button', { name, exact }).click()
+  return { context, page, errors, outside, drag, state, press }
+}
+
+const SWIPES = { droite: [120, 0], gauche: [-120, 0], haut: [0, -110], bas: [0, 110] }
+
+/** Trouve les trois preuves, puis accuse la bonne personne. `act` fait un des quatre gestes. */
+async function win(r, g, act) {
+  const start = await g.state()
+  const party = r.parseCode(r.c, start.code)
+  const intrigue = r.intrigueOf(r.c, party)
+  const { culprit, method, motive } = intrigue
+  const pairs = [[`dit-${culprit}`, `lieu-${culprit}`], [`aveu-${culprit}`, `trace-${culprit}`], [`ecrit-${method}`, `constat-${method}`], [`ecrit-${motive}`, `constat-${motive}`]]
+  for (let turn = 0; turn < 80; turn++) {
+    const s = await g.state()
+    const top = s.pile[0]
+    if (top === undefined) break
+    const pair = pairs.find((x) => x.includes(top))
+    const other = pair?.find((x) => x !== top)
+    const isFound = pair && s.found.includes([...pair].sort().join('|'))
+    if (!pair || isFound) { await act('gauche'); continue }
+    if (!s.board.includes(other)) { await act('droite'); continue }
+    await act('haut')
+    await g.page.locator(`[data-key="carte-${other}"]`).click()
+    for (const observe = g.page.locator('dialog').getByRole('button', { name: /^Observer/ }); await observe.count() > 0;) await observe.first().click()
+    await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
+    await g.page.getByRole('heading', { name: 'Ça ne colle pas' }).waitFor()
+    await g.press('Continuer')
+  }
+  const s = await g.state()
+  assert.equal(s.found.length, 4)
+  assert.equal(s.credibility, 8)
+  await g.press('Accuser')
+  for (const id of [culprit, method, motive]) await g.page.locator(`dialog input[value="${id}"]`).check()
+  await g.press('J\'accuse')
+  await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
+  assert.ok((await g.page.locator('main').innerText()).replace(/\u00a0/g, ' ').includes(intrigue.story))
+}
+
+/** Lance les scénarios à la fois, et dit lesquels ont échoué. */
+async function main(scenarios) {
+  const [browser, r] = await Promise.all([chromium.launch(), rules()])
+  let failed = 0
+  await Promise.all(Object.entries(scenarios).map(async ([name, run]) => {
+    try { await run(browser, r); console.log(`✓ ${name}`) } catch (e) { failed++; console.error(`✗ ${name}\n${e.stack}`); if (process.env.SHOW) for (const x of browser.contexts()) for (const p of x.pages()) console.error((await p.locator('body').innerText()).slice(0, 900)) }
+  }))
+  await browser.close()
+  process.exit(failed ? 1 : 0)
+}
+
+module.exports = { main, open, root, SWIPES, win }

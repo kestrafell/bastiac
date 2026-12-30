@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { parseCode } from '../rules/party'
+import { cardsOf, CREDIBILITY, type Session } from '../rules/session'
+import type { Case } from '../rules/types'
+
+const KEY = 'bastiac.partie'
+
+export function save(s: Session): void {
+  try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* Navigation privée : on joue sans sauvegarde. */ }
+}
+
+export function forget(): void {
+  try { localStorage.removeItem(KEY) } catch { /* Rien à oublier. */ }
+}
+
+/** Une sauvegarde abîmée, ou d'une autre version, ne vaut rien. */
+export function load(c: Case): Session | undefined {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Session | null
+    return s && isWhole(c, s) ? s : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function isWhole(c: Case, s: Session): boolean {
+  if (typeof s.code !== 'string' || !parseCode(c, s.code)) return false
+  if (![s.pile, s.second, s.board, s.archive, s.observed, s.tried, s.found].every((x) => Array.isArray(x) && x.every((y) => typeof y === 'string'))) return false
+  if (!Number.isInteger(s.credibility) || s.credibility < 0 || s.credibility > CREDIBILITY || s.over !== (s.credibility === 0)) return false
+  const cards = cardsOf(c, s)
+  const held = [...s.pile, ...s.second, ...s.board, ...s.archive]
+  // Chaque carte est à un seul endroit. Seul un aveu peut manquer.
+  return new Set(held).size === held.length && held.every((id) => cards.has(id))
+    && [...cards.values()].every((card) => card.pile === 'aveu' || held.includes(card.id))
+}

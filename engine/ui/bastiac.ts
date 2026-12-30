@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import type { Verdict } from '../rules/verdict'
+
+/** Judith Bastiac parle peu, et ne donne jamais d'indice : rien ici ne dépend de la solution avant le verdict. */
+export const HELLO = '« Tu prends le tableau. Moi, je garde la porte. »'
+
+export const WRONG_LINES = [
+  '« Et alors ? Les deux peuvent être vrais. »',
+  '« On m\'a réveillée pour ça ? »',
+  '« Relis. Lentement. »',
+]
+export const OVER_LINE = '« Ça suffit. Tu as fatigué tout le monde. Donne-moi un nom. »'
+
+export const VERDICT_LINES: Record<Verdict, string> = {
+  resolue: '« Rien à ajouter. C\'est rare. »',
+  intuition: '« Tu as raison. Le juge, lui, voudra des preuves. »',
+  fragile: '« C\'est la bonne personne. Le reste ne tient pas debout. »',
+  erreur: '« Tu viens d\'accuser quelqu\'un qui n\'a tué personne. »',
+}
+export const VERDICT_TITLES: Record<Verdict, string> = {
+  resolue: 'Affaire résolue', intuition: 'Bonne intuition', fragile: 'Dossier fragile', erreur: 'Erreur judiciaire',
+}

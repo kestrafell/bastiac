@@ -1,0 +1,36 @@
+import { beforeEach, expect, test, vi } from 'vitest'
+import { archive, start } from '../engine/rules/session'
+import { forget, load, save } from '../engine/ui/save'
+import { seeded, smallCase as c } from './small-case'
+
+const s = archive(start(c, { intrigue: 'i0', liars: ['s1', 's2'] }, seeded(1))).state
+let store: Map<string, string>
+beforeEach(() => {
+  store = new Map()
+  vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) })
+})
+
+test('aller et retour', () => {
+  save(s)
+  expect([...store.keys()]).toEqual(['bastiac.partie'])
+  expect(load(c)).toEqual(s)
+  forget()
+  expect(load(c)).toBeUndefined()
+})
+test.each([
+  ['texte illisible', '{'], ['null', 'null'], ['autre chose', '[]'],
+  ['code inconnu', JSON.stringify({ ...s, code: 'abc' })],
+  ['carte inconnue', JSON.stringify({ ...s, pile: [...s.pile, 'zzz'] })],
+  ['carte en double', JSON.stringify({ ...s, board: [s.pile[0]] })],
+  ['carte perdue', JSON.stringify({ ...s, pile: s.pile.slice(1) })],
+  ['crédibilité absurde', JSON.stringify({ ...s, credibility: 'x' })],
+])('%s : partie neuve, sans erreur', (_, text) => {
+  store.set('bastiac.partie', text)
+  expect(load(c)).toBeUndefined()
+})
+test('stockage refusé', () => {
+  const refuse = () => { throw new Error('refusé') }
+  vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse, removeItem: refuse })
+  expect(() => { save(s); forget() }).not.toThrow()
+  expect(load(c)).toBeUndefined()
+})
