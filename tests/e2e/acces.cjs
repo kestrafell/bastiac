@@ -97,6 +97,11 @@ main({
   ...Object.fromEntries(['100%', '200%'].flatMap((size) => ['manoir', 'ecluse', 'levant'].map((id) => [`rien ne déborde, ${id}, texte à ${size}`, async (browser) => {
     const g = await open(browser, base, { shelf: true, id })
     const { page } = g
+    if (id === 'manoir') {
+      const first = await open(browser, base, { shelf: true, empty: true })
+      await first.page.addStyleTag({ content: `html { font-size: ${size} }` })
+      await check(first.page, 'étagère vide')
+    }
     const zoom = () => page.addStyleTag({ content: `html { font-size: ${size} }` })
     await zoom()
     await check(page, 'étagère')

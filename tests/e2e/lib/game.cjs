@@ -13,9 +13,11 @@ async function rules(id = 'manoir') {
 }
 
 /** Ouvre une page de téléphone, jusqu'à l'enquête si `shelf` est faux. `outside` recueille les requêtes hors du jeu, `errors` les erreurs. */
-async function open(browser, base, { shelf = false, fresh = false, id = 'manoir', ...options } = {}) {
+async function open(browser, base, { shelf = false, fresh = false, empty = false, id = 'manoir', ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, ...options })
   if (!fresh) await context.addInitScript(() => { try { localStorage.setItem('bastiac.essai', 'fait') } catch { /* Page vide. */ } })
+  // Un premier lancement (`empty`) commence sans rien sur l'étagère.
+  if (!empty) await context.addInitScript(() => { try { localStorage['bastiac.etagere'] ??= '["manoir","ecluse","levant"]' } catch { /* Page vide. */ } })
   const page = await context.newPage()
   const errors = []
   const outside = []

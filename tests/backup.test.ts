@@ -30,6 +30,14 @@ test('un code s’ajoute à ce qui est là, et la partie en cours ici reste', ()
   restore([c], code)
   expect(JSON.stringify([...store])).toBe(once)
 })
+test('l\'étagère est vide au départ, sauf pour les enquêtes déjà jouées', () => {
+  const played = { ...c, id: 'autre' }
+  expect(onShelf([c, played])).toEqual([])
+  addSolved(played, played.intrigues[0].id)
+  expect(onShelf([c, played])).toEqual([played])
+  putOnShelf([c, played], c, true)
+  expect(onShelf([c, played])).toEqual([c, played])
+})
 test('un code coupé ne change rien', () => {
   writeStars('enquete:petite', 4)
   const code = backup([c])

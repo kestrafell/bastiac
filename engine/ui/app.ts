@@ -117,12 +117,15 @@ function shelf(): void {
   wear()
   show(h('main', { class: 'page home' },
     h('div', { class: 'sign' }, heading('h1', 'Bastiac'),
-      h('p', { class: 'small' }, mine.length > 0 ? 'Choisis une enquête' : 'Ton étagère est vide. Le catalogue garde toutes les enquêtes.')),
-    mine.length > 0 && h('div', { class: 'stage' }, glow, rail),
+      h('p', { class: 'small' }, mine.length > 0 ? 'Choisis une enquête' : 'Ton étagère est vide. À toi de la remplir.')),
+    mine.length > 0 ? h('div', { class: 'stage' }, glow, rail)
+      // Une place vide sur la planche mène au catalogue.
+      : h('div', { class: 'stage' }, h('button', { type: 'button', class: 'vacant', 'data-key': 'catalogue', click: () => catalogue() },
+        h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), h('b', {}, 'Choisir une enquête'), h('span', { class: 'small' }, `${CASES.length} t'attendent dans le catalogue`))),
     mine.length > 1 && h('div', { class: 'turn' },
       button('←', turn(-1), { 'aria-label': 'Enquête précédente', 'data-key': 'avant' }), place,
       button('→', turn(1), { 'aria-label': 'Enquête suivante', 'data-key': 'apres' })),
-    button(`Catalogue (${CASES.length} enquêtes)`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
+    mine.length > 0 && button(`Catalogue (${CASES.length} enquêtes)`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
     button(`Voter pour la prochaine enquête (${ideaCount()} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }),
@@ -142,7 +145,7 @@ function transfer(): void {
     h('p', {}, h('b', {}, 'Pour toi. '), 'Ce code emporte tout sur ton ordinateur, ton téléphone ou ta tablette : étagère, solutions, parties en cours, notes et idées. Ne le donne pas : il permet de changer tes votes.'),
     copyButton('Copier mon code', () => backup(CASES)),
     h('p', {}, h('b', {}, 'Pour quelqu\'un d\'autre. '), 'Celui-ci ne contient que les titres de ton étagère, avec tes étoiles.'),
-    button('Partager mon étagère', () => offer({
+    onShelf(CASES).length === 0 ? h('p', { class: 'small' }, 'Ton étagère est vide : ajoute une enquête pour pouvoir la partager.') : button('Partager mon étagère', () => offer({
       text: shareShelf(CASES), title: 'Mes enquêtes', covers: onShelf(CASES).map((x) => image('couverture', x)!),
       lines: onShelf(CASES).map((x) => `${x.title} ${'★'.repeat(readStars(`enquete:${x.id}`))}`.trim()),
     })),
@@ -267,7 +270,7 @@ function begin(p: Party): void {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   s = start(c, p, Math.random)
   // Une partie en cours doit se retrouver sur l'étagère.
-  if (!onShelf(CASES).includes(c)) putOnShelf(CASES, c, true)
+  putOnShelf(CASES, c, true)
   opened = false
   picking = undefined
   save(c, s)

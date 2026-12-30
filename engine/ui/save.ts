@@ -86,8 +86,6 @@ export const SHELF = 'bastiac.etagere'
 export const STARS = 'bastiac.etoiles'
 export const IDEAS = 'bastiac.idees'
 export const SENT = 'bastiac.envoyees'
-/** Avant tout choix, les premières enquêtes de la série. */
-const FIRST = 3
 
 export function readJson(key: string): unknown {
   try { return JSON.parse(localStorage.getItem(key) ?? 'null') } catch { return null }
@@ -96,9 +94,10 @@ export function writeJson(key: string, value: unknown): void {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* Navigation privée. */ }
 }
 
+/** Vide au premier lancement : chacun choisit. Avant tout choix, seules les enquêtes déjà jouées y sont. */
 export function onShelf(cases: Case[]): Case[] {
   const ids = readJson(SHELF)
-  return Array.isArray(ids) ? cases.filter((c) => ids.includes(c.id)) : cases.slice(0, FIRST)
+  return Array.isArray(ids) ? cases.filter((c) => ids.includes(c.id)) : cases.filter((c) => load(c) || solved(c).length > 0)
 }
 
 export function putOnShelf(cases: Case[], c: Case, here: boolean): void {

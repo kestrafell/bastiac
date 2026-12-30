@@ -277,6 +277,20 @@ const scenarios = (base) => ({
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
+  async 'au premier lancement, l\'étagère est vide et mène au catalogue'(browser) {
+    const g = await open(browser, base, { shelf: true, empty: true })
+    await g.page.getByText('Ton étagère est vide').waitFor()
+    assert.equal(await g.page.locator('.cover').count(), 0)
+    await g.press('Changer d')
+    assert.equal(await g.page.getByRole('button', { name: 'Partager mon étagère' }).count(), 0)
+    await g.press('Fermer')
+    await g.press('Choisir une enquête')
+    await g.press('Ajouter : Le bief')
+    await g.press('Étagère')
+    assert.deepEqual(await g.page.locator('.cover').evaluateAll((x) => x.map((y) => y.dataset.key)), ['enquete-ecluse'])
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
   async 'catalogue : chercher, retirer, remettre'(browser) {
     const g = await open(browser, base)
     await g.press('Commencer')
@@ -453,7 +467,7 @@ const scenarios = (base) => ({
     await a.press('Étagère')
     const code = await copied(a)
 
-    const b = await open(browser, base, { shelf: true, fresh: true })
+    const b = await open(browser, base, { shelf: true, fresh: true, empty: true })
     await b.press('Changer d')
     await b.page.getByLabel('Colle ici').fill(code.slice(0, -9))
     await b.press('Utiliser ce code')

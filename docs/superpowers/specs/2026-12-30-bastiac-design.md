@@ -41,6 +41,7 @@ Côté technique, le web est retenu contre Godot et Flutter. Les jeux Kestrafell
 ## 3. La série
 
 - L'accueil est une bibliothèque. Chaque enquête y a sa couverture, même quand il n'y en a qu'une.
+- Au premier lancement, l'étagère est vide : une place libre sur la planche mène au catalogue, où chacun choisit.
 - Une couverture ouvre la page de l'enquête : résumé, durée, avertissements de contenu, contributeurs et bouton pour jouer.
 - Chaque enquête a ses propres intrigues, qu'aucune autre ne reprend. Une **intrigue** est une vérité complète : un coupable, une méthode, un mobile et le récit qui les relie.
 - Un contributeur externe peut proposer une enquête entière, ou une nouvelle intrigue pour une enquête existante : un trio inédit et son récit, avec les cartes déjà écrites. (proposé)

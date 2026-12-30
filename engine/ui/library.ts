@@ -182,7 +182,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       back('← Étagère', t.toShelf),
       t.heading('h1', 'Catalogue'),
       tabs('enquetes'),
-      h('p', {}, 'Choisis ce qui reste sur ton étagère. Retirer une enquête n\'efface ni ta partie ni tes solutions.'),
+      h('p', {}, 'Mets sur ton étagère les enquêtes qui te tentent. En retirer une n\'efface ni ta partie ni tes solutions.'),
       h('label', { class: 'ask' }, 'Chercher', field),
       h('label', { class: 'pick' }, order, h('span', {}, 'Les mieux notées d\'abord')),
       said, count, list))

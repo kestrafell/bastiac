@@ -12,7 +12,7 @@ const words = (x: unknown): string[] => Array.isArray(x) ? x.filter((y): y is st
 /** Tout ce que le jeu garde ici, en un texte sans espace. Le point final dit qu'il est entier. */
 export function backup(cases: Case[]): string {
   const games = Object.fromEntries(cases.flatMap((c) => { const s = load(c); return s ? [[c.id, s]] : [] }))
-  const all = { shelf: readJson(SHELF), solved: readJson(SOLVED), stars: readJson(STARS), sent: readJson(SENT), ideas: readJson(IDEAS), trial: trialDone(), games }
+  const all = { shelf: readJson(SHELF) ?? onShelf(cases).map((c) => c.id), solved: readJson(SOLVED), stars: readJson(STARS), sent: readJson(SENT), ideas: readJson(IDEAS), trial: trialDone(), games }
   const bytes = new TextEncoder().encode(JSON.stringify(all))
   return `${HEAD}.${btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}.`
 }
