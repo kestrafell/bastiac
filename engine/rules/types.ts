@@ -38,11 +38,22 @@ export interface Contradiction { cards: [string, string]; type: ClashType; expla
   proves?: Axis }
 export interface Intrigue { id: string; culprit: string; method: string; motive: string; story: string }
 
+/** La dernière page du livre : qui l'a fait, comment, et quand. Il ne dévoile rien de l'histoire. */
+export interface Colophon {
+  /** Par rôle : « Textes », « Dessins », « Relecture »… `link` : la page de la personne, si elle en veut une. */
+  credits: { role: string; names: { name: string; link?: string }[] }[]
+  /** Les polices, la technique des images, les outils. */
+  making: string
+  /** Quand cette édition a été achevée : « décembre 2026 ». */
+  date: string
+}
+
 export interface Case {
   id: string
   version: number
   title: string
   intro: string
+  colophon: Colophon
   /** Ce que cette enquête a de particulier, s'il faut le savoir avant de jouer. */
   advice?: string
   /** Chaque enquête peut avoir son identité. Sans valeur : la mine de plomb sur papier crème. */

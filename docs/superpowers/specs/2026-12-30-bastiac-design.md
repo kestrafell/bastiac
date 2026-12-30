@@ -47,6 +47,7 @@ Côté technique, le web est retenu contre Godot et Flutter. Les jeux Kestrafell
 - Les contributeurs sont crédités par rôle : auteur, illustrateur, traducteur, relecteur. La page de l'enquête les cite tous. Qui a écrit quelle intrigue n'apparaît qu'à l'écran final, pour ne rien dévoiler. (proposé)
 - Toutes les enquêtes sont ouvertes. Un ordre est conseillé, jamais imposé. (proposé)
 - **Chaque enquête a son identité visuelle** : sa technique de dessin, sa couverture, ses couleurs, ses polices et sa mise en page (`look`). Changer de couleur ne suffit pas : posées sur l'étagère, deux enquêtes doivent avoir l'air de deux livres différents. « Le manoir » est un carnet au crayon, « Le bief » un poche policier des années 90. Un test vérifie que le texte reste lisible. L'étagère garde les couleurs du jeu.
+- **Chaque enquête finit par un colophon**, en bas de sa page : qui l'a faite, rôle par rôle, les polices, la technique des images, l'édition et sa date, la licence. Il ne dévoile rien. Le linter refuse une enquête sans colophon.
 - L'allure de Bastiac peut changer d'une enquête à l'autre (images `bastiac` et `bastiac-sourire` de l'enquête), **tant qu'elle reste une femme**. Sa voix, elle, ne change pas.
 - La commissaire **Judith Bastiac** revient dans chaque enquête. Le joueur est son adjoint ou son adjointe, et le jeu lui dit « tu » sans jamais préciser son genre.
 - Bastiac parle peu : une phrase au début, une au verdict, une remarque sèche quand une confrontation est fausse. **Elle ne donne jamais d'indice.** Ses remarques sont tirées sans regarder la solution. Les auteurs reçoivent une fiche du personnage, pour que sa voix reste la même.
@@ -231,7 +232,7 @@ Puis, sur l'ensemble des parties :
 7. Chaque version de carte se rencontre avec au moins deux coupables différents.
 8. Chaque méthode et chaque mobile proposés valent pour au moins deux coupables différents.
 9. Une contradiction déclarée comme preuve d'une réponse n'apparaît que dans les parties où cette réponse est vraie. Une contradiction sur le comment ou le pourquoi ne désigne jamais un seul coupable.
-10. Textes, identifiants, langues, crédits, licence et provenance sont complets, et les textes tiennent dans la longueur permise.
+10. Textes, identifiants, langues, colophon, crédits, licence et provenance sont complets, et les textes tiennent dans la longueur permise.
 
 Chaque erreur nomme la partie, la carte et la règle, avec une phrase qui dit quoi corriger. Le linter ne juge pas la qualité d'un indice. C'est le rôle des tests à l'aveugle.
 

@@ -6,6 +6,7 @@ const others = (letter: string, n: number) => range.filter((i) => i !== n).map((
 /** Une enquête abstraite, avec la structure de la conception, section 4. */
 export const smallCase: Case = {
   id: 'petite', version: 1, title: 'Petite', intro: 'Pour les tests.', liars: 2,
+  colophon: { credits: [{ role: 'Textes', names: [{ name: 'Personne', link: 'https://example.org/' }] }], making: 'Rien.', date: 'décembre 2026' },
   suspects: [0, 1, 2, 3, 4].map((i) => ({ id: `s${i}`, name: `Suspect ${i}` })),
   methods: range.map((i) => ({ id: `m${i}`, name: `Méthode ${i}` })),
   motives: range.map((i) => ({ id: `w${i}`, name: `Mobile ${i}` })),

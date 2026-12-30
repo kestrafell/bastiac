@@ -205,6 +205,11 @@ const contradictions: Contradiction[] = [
 
 export const manoir: Case = {
   id: 'manoir', version: 1, title: 'Le manoir', liars: 2,
+  colophon: {
+    credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],
+    making: 'Titres en Gloock, texte en Atkinson Hyperlegible. Les dessins imitent la mine de plomb sur papier crème. Aucune main n\'a tenu le crayon : c\'est du code qui trace chaque trait.',
+    date: 'décembre 2026',
+  },
   intro: 'Un vendredi de novembre 1991. Edmond Sauvaire, ancien industriel, est mort dans son bureau, au pied du petit escalier, une tasse de tisane renversée près du poêle. C\'était entre dix heures et demie et onze heures du soir. La neige tombe depuis dix heures. Plus tard, Basile Renard, l\'intendant, a trouvé le corps et sonné la cloche d\'alarme. Un voisin l\'a entendue et a prévenu le village. À minuit, tu arrives avec la commissaire Bastiac. La neige bloque la route derrière vous. Dans la maison, il y a cinq suspects.',
   suspects: [
     { id: 'solange', name: 'Solange Maes' },

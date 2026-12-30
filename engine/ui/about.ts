@@ -5,7 +5,7 @@ import logotype from './kestrafell/logotype.svg'
 export const logo = (): HTMLElement => h('div', { class: 'logo' },
   h('img', { src: logotype, width: '525', height: '121', alt: 'Kestrafell, jeux libres, open games', draggable: 'false' }))
 
-const link = (href: string, text: string): HTMLElement => h('a', { href, target: '_blank', rel: 'noopener' }, text)
+export const link = (href: string, text: string): HTMLElement => h('a', { href, target: '_blank', rel: 'noopener' }, text)
 
 /** Ce qu'est le jeu, et qui le fait. */
 export const about = (): HTMLElement[] => [

@@ -117,6 +117,17 @@ function checkWriting(c: Case): Problem[] {
   unique(c.motives.map((x) => x.id), 'mobiles')
   unique(c.intrigues.map((x) => x.id), 'intrigues')
   text(c.title, 'le titre')
+  text(c.colophon.making, 'la fabrication, dans le colophon', undefined, 300)
+  text(c.colophon.date, 'la date, dans le colophon', undefined, 40)
+  if (c.colophon.credits.length === 0) add('Le colophon ne cite personne. Ajoute au moins un rôle et un nom.')
+  for (const { role, names } of c.colophon.credits) {
+    text(role, 'un rôle, dans le colophon', undefined, 40)
+    if (names.length === 0) add(`Le colophon ne dit pas qui a fait : ${role}.`)
+    for (const { name, link } of names) {
+      text(name, `un nom pour « ${role} », dans le colophon`, undefined, 60)
+      if (link !== undefined && !/^https:\/\/[^\s]+$/.test(link)) add(`Le lien de ${name}, dans le colophon, doit commencer par https://.`)
+    }
+  }
   text(c.intro, 'l\'introduction')
   for (const { id, name } of [...c.suspects, ...c.methods, ...c.motives]) text(name, `le nom de ${id}`)
 

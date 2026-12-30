@@ -95,6 +95,11 @@ table { border-collapse: collapse; font-size: .85rem; width: 100%; table-layout:
 th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .live { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* La dernière page du livre : petite, centrée, sous un filet court. */
+.colophon { display: grid; gap: .5rem; justify-items: center; margin: 1.5rem auto 0; max-width: 21rem; font-size: .85rem; text-align: center; text-wrap: balance; }
+.colophon::before { content: ""; width: 4rem; margin-bottom: .6rem; border-top: 1px solid var(--edge); }
+.colophon a { padding: 0; }
+
 /* « roman » : un poche policier des années 90. Les boutons gardent la police du jeu, plus lisible en petit. */
 [data-style=roman] body { font: .95rem/1.55 Baskerville, Georgia, serif; }
 [data-style=roman] :is(button, .moves, .note, .small, .kind, .tag, table, textarea) { font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
@@ -108,3 +113,4 @@ th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertic
 [data-style=roman] .rule { border-left-color: var(--accent); }
 [data-style=roman] .card { border-top: 6px double var(--accent); }
 [data-style=roman] .cred { color: var(--accent); }
+[data-style=roman] .colophon::before { border-top: 6px double var(--accent); }

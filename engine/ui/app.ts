@@ -11,7 +11,7 @@ import type { Case, ClashType, Look, Party, ShownCard } from '../rules/types'
 import { AXES, judge, truthOf, type Answer } from '../rules/verdict'
 import { HELLO, OVER_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
 import { h } from './dom'
-import { about, logo } from './about'
+import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
 import { addSolved, forget, load, markTrial, save, solved, trialDone } from './save'
@@ -125,6 +125,15 @@ function toShelf(): void {
   enter()
 }
 
+/** La dernière page du livre. */
+const colophon = ({ colophon: { credits, making, date }, title, version }: Case): HTMLElement =>
+  h('section', { class: 'colophon', 'data-key': 'colophon' },
+    heading('h2', 'Colophon'),
+    ...credits.map(({ role, names }) => h('p', {}, `${role} : `, ...names.flatMap((x, i) => [i > 0 && ', ', x.link === undefined ? x.name : link(x.link, x.name)]))),
+    h('p', {}, making),
+    h('p', {}, `« ${title} », édition ${version}, achevée en ${date}.`),
+    h('p', {}, 'Licence GPL 3 ou ultérieure : tu peux copier, modifier et partager cette enquête.'))
+
 function casePage(): void {
   wear(c.look)
   document.querySelector('dialog')?.remove()
@@ -157,7 +166,8 @@ function casePage(): void {
         h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte revient après toutes les autres. Tu peux le faire ${LATER} fois dans la partie.`),
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter la carte à une autre, déjà épinglée. Si elles ne se contredisent pas, tu perds 3 points.')),
       h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut accuser.`),
-      button('Essayer les gestes', () => practise(casePage), { 'data-key': 'essai' })))
+      button('Essayer les gestes', () => practise(casePage), { 'data-key': 'essai' }),
+      colophon(c)))
 }
 
 /** La toute première partie commence par l'essai. */
