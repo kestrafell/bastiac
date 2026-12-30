@@ -11,10 +11,13 @@ const pick = <T>(list: readonly T[], rng: () => number): T => list[Math.min(Math
 
 const innocents = (c: Case, { culprit }: Intrigue): string[] => c.suspects.map((s) => s.id).filter((id) => id !== culprit)
 
+/** Qui peut mentir en étant innocent, dans cette intrigue. */
+const lies = (c: Case, i: Intrigue): string[][] => i.liars ? [i.liars] : choices(innocents(c, i), c.liars)
+
 export const intrigueOf = (c: Case, p: Party): Intrigue => c.intrigues.find((i) => i.id === p.intrigue)!
 
 export const allParties = (c: Case): Party[] =>
-  c.intrigues.flatMap((i) => choices(innocents(c, i), c.liars).flatMap((liars): Party[] =>
+  c.intrigues.flatMap((i) => lies(c, i).flatMap((liars): Party[] =>
     c.draws === undefined ? [{ intrigue: i.id, liars }] : Array.from({ length: c.draws }, (_, draw) => ({ intrigue: i.id, liars, draw }))))
 
 /**
@@ -26,7 +29,7 @@ export function drawParty(c: Case, rng: () => number, last?: string): Party {
   const culprit = pick(culprits, rng)
   const intrigue = pick(c.intrigues.filter((i) => i.culprit === culprit), rng)
   if (intrigue.id === last && c.intrigues.length > 1) return drawParty(c, rng, last)
-  const party: Party = { intrigue: intrigue.id, liars: pick(choices(innocents(c, intrigue), c.liars), rng) }
+  const party: Party = { intrigue: intrigue.id, liars: pick(lies(c, intrigue), rng) }
   return c.draws === undefined ? party : { ...party, draw: Math.min(Math.floor(rng() * c.draws), c.draws - 1) }
 }
 

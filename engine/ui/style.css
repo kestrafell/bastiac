@@ -8,6 +8,7 @@
 @font-face { font-family: Limelight; src: url(./fonts/limelight-latin-400-normal.woff2); }
 @font-face { font-family: Jost; src: url(./fonts/jost-latin-400-normal.woff2); }
 @font-face { font-family: Jost; font-weight: 600 700; src: url(./fonts/jost-latin-600-normal.woff2); }
+@font-face { font-family: Caprasimo; src: url(./fonts/caprasimo-latin-400-normal.woff2); }
 /* Une mine de plomb sur du papier : les mêmes teintes que les dessins. */
 :root { --paper: #f4f0e7; --lead: #37363a; --soft: #5a5756; --edge: #837d72; --white: #fbf9f4; --accent: #37363a; }
 * { box-sizing: border-box; }
@@ -90,6 +91,9 @@ body { transition: background-color .4s; }
 .stars { display: flex; flex-wrap: wrap; }
 .stars button { min-width: 2.75rem; padding: 0; border: 0; background: none; font: 1.6rem/1 system-ui, sans-serif; color: var(--accent); }
 [type=search] { display: block; width: 100%; min-height: 2.75rem; padding: .4rem .6rem; border: 1px solid var(--edge); border-radius: .4rem; background: var(--white); }
+.taster { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; padding: .5rem; text-align: left; }
+.taster img { width: 3.2rem; border-radius: .2rem; }
+.taster > span { display: grid; min-width: 0; flex: 1 1 10rem; overflow-wrap: anywhere; }
 .tag { justify-self: start; align-self: center; padding: .1rem .45rem; border: 1px solid var(--lead); border-radius: .3rem; font-size: .85rem; }
 .head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
 .head img { width: 7rem; }
@@ -215,3 +219,20 @@ th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertic
 [data-style=affiche] button.slot::before { top: -.25rem; left: calc(50% - .75rem); width: 1.5rem; height: .45rem; background: linear-gradient(#ffe9ac, #c08a26 60%, #7d5510); box-shadow: 0 1px 1px #0007; }
 [data-style=affiche] span.slot { border: 1px solid #e0a83a99; background: #00000026; color: #f3d48c; }
 [data-style=affiche] .colophon::before { height: 6px; border: solid var(--lead); border-width: 3px 0 1px; }
+
+/* « papier » : des feuilles découpées aux ciseaux, posées l'une sur l'autre. */
+[data-style=papier] :is(h1, h2) { font-family: Caprasimo, Georgia, serif; }
+[data-style=papier] h1 { font-size: 2.3rem; line-height: 1; color: var(--accent); }
+[data-style=papier] h2 { font-size: 1.35rem; }
+[data-style=papier] :is(button, .card, .rule, .mini, dialog) { border-radius: 1rem .8rem 1.1rem .7rem; }
+[data-style=papier] button.main { box-shadow: 0 3px 0 #6b1b0d; }
+[data-style=papier] .head img { width: 9rem; border: 0; border-radius: .6rem .4rem .7rem .5rem; box-shadow: 0 5px 9px #15233f66; }
+[data-style=papier] .rule { border: 0; background: #ffdf95; box-shadow: 0 2px 4px #15233f40; font-weight: 400; }
+[data-style=papier] .card { box-shadow: 0 5px 0 -1px #f3c661, 0 8px 12px #15233f4d; }
+[data-style=papier] .play > .rule + .card { min-height: 11rem; }
+[data-style=papier] .cred { color: var(--accent); }
+/* La nappe à carreaux de Bastiac. */
+[data-style=papier] .board { background: repeating-linear-gradient(90deg, #a5301c73 0 1.1rem, #0000 1.1rem 2.2rem), repeating-linear-gradient(#a5301c73 0 1.1rem, #0000 1.1rem 2.2rem), #fdf3e4; box-shadow: inset 0 4px 5px -3px #15233f66; }
+[data-style=papier] .slot { border-radius: .5rem .35rem .55rem .3rem; }
+[data-style=papier] button.slot::before { top: -.4rem; left: calc(50% - .45rem); width: .9rem; height: .9rem; background: #f0b93a; box-shadow: none; filter: drop-shadow(0 1px 1px #15233f80); clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 98%, 50% 75%, 20% 98%, 30% 60%, 0 38%, 38% 35%); }
+[data-style=papier] span.slot { background: #fdfcf7b3; }

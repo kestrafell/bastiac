@@ -2,8 +2,8 @@
 /** L'allure d'une enquête : papier, trait, texte discret, bords, cartes, couleur forte. */
 export interface Look {
   paper: string; lead: string; soft: string; edge: string; white: string; accent: string
-  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30. */
-  style?: 'roman' | 'affiche'
+  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé. */
+  style?: 'roman' | 'affiche' | 'papier'
 }
 
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
@@ -40,7 +40,9 @@ export interface Contradiction { cards: [string, string]; type: ClashType; expla
   /** Cette preuve dit où était ce suspect : il n'a plus d'autre version à donner. */
   clears?: string
   proves?: Axis }
-export interface Intrigue { id: string; culprit: string; method: string; motive: string; story: string }
+export interface Intrigue { id: string; culprit: string; method: string; motive: string; story: string
+  /** Les innocents qui mentent, s'ils sont toujours les mêmes. */
+  liars?: string[] }
 
 /** La dernière page du livre : qui l'a fait, comment, et quand. Il ne dévoile rien de l'histoire. */
 export interface Colophon {
@@ -57,6 +59,22 @@ export interface Lead { id: string; title: string; text?: string; suspect?: stri
 /** Le joueur choisit ses pistes au lieu de recevoir toute la pile 2. Au-delà de `free`, chacune coûte de la crédibilité. */
 export interface Leads { free: number; list: Lead[] }
 
+/** Une mini-affaire : quelques cartes, toujours dans le même ordre, une seule solution. Les premières cartes apprennent les gestes. */
+export interface Mini {
+  minutes: number
+  /** Ce que dit Bastiac au début. */
+  hello: string
+  role: string
+  /** Combien mentent, et ce qu'il faut trouver. */
+  rule: string
+  /** Un conseil au-dessus d'une carte, tant qu'elle attend d'être triée. */
+  coach: Record<string, string>
+  /** Ce que dit Bastiac à la fin : la personne accusée n'y est pour rien, c'est juste mais sans preuve, tout est prouvé. */
+  ending: { erreur: string; intuition: string; resolue: string }
+  /** Le titre au-dessus du secret de l'innocent qui mentait. */
+  liar: string
+}
+
 export interface Case {
   id: string
   version: number
@@ -65,6 +83,8 @@ export interface Case {
   summary: string
   intro: string
   colophon: Colophon
+  /** Sans liste de méthodes, on ne demande pas « Comment ? ». */
+  mini?: Mini
   /** Ce que cette enquête a de particulier, s'il faut le savoir avant de jouer. */
   advice?: string
   /** Avec des pistes, la pile 2 ne vient pas toute seule. */

@@ -7,6 +7,8 @@ import type { Axis, Case, Contradiction, Party } from './types'
 export interface Answer { qui: string; comment: string; pourquoi: string }
 export type Verdict = 'resolue' | 'intuition' | 'fragile' | 'erreur'
 export const AXES: readonly Axis[] = ['qui', 'comment', 'pourquoi']
+/** Les questions que pose cette enquête. */
+export const axesOf = (c: Case): readonly Axis[] => c.methods.length > 0 ? AXES : AXES.filter((x) => x !== 'comment')
 
 /** Les paires qui se contredisent dans une partie, par leur clé. */
 export function clashesIn(c: Case, p: Party): string[] {
@@ -28,12 +30,13 @@ export function judge(c: Case, s: Session, answer: Answer): { verdict: Verdict; 
     return known ? [known] : []
   }
   const found = s.found.flatMap(of)
-  const proven = AXES.filter((axis) => found.some((x) => x.proves === axis))
+  const axes = axesOf(c)
+  const proven = axes.filter((axis) => found.some((x) => x.proves === axis))
   // Une déclaration peut tomber de deux façons : une seule suffit.
   const missed = clashesIn(c, party).filter((key) => !s.found.includes(key)).flatMap(of)
     .filter(({ cards, clears }) => clears === undefined && !cards.some((id) => dropped(c, s, id)))
-  const wrong = AXES.filter((axis) => answer[axis] !== truth[axis])
+  const wrong = axes.filter((axis) => answer[axis] !== truth[axis])
   const verdict = wrong.includes('qui') ? 'erreur' : wrong.length > 0 ? 'fragile'
-    : proven.length === AXES.length ? 'resolue' : 'intuition'
+    : proven.length === axes.length ? 'resolue' : 'intuition'
   return { verdict, proven, missed }
 }

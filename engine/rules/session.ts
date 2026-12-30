@@ -77,7 +77,11 @@ export function start(c: Case, p: Party, rng: () => number): Session {
   const cards = deal(c, p)
   const isFirst = (id: string): boolean => c.cards.find((card) => card.id === id)!.first === true
   const spoken = (id: string): boolean => cards.find((card) => card.id === id)!.speaker !== undefined
-  const pile = (n: 1 | 2) => varied(shuffled(cards.filter((card) => card.pile === n).map((card) => card.id), rng), spoken)
+  const pile = (n: 1 | 2): string[] => {
+    const ids = cards.filter((card) => card.pile === n).map((card) => card.id)
+    // Une mini-affaire se raconte dans l'ordre.
+    return c.mini ? ids : varied(shuffled(ids, rng), spoken)
+  }
   return {
     code: partyCode(c, p), pile: pile(1).sort((a, b) => Number(isFirst(b)) - Number(isFirst(a))), second: c.leads ? [] : pile(2),
     board: [], archive: [], later: LATER, tried: [], found: [], credibility: CREDIBILITY, over: false, ...(c.leads && { leads: [] }),

@@ -30,6 +30,8 @@ const fontFace = (name, file, more = '') => `@font-face{font-family:${name};${mo
   const { DRAWINGS } = await import('./drawings.mjs')
   const { ROMAN } = await import('./roman.mjs')
   const { AFFICHE } = await import('./affiche.mjs')
+  const { PAPIER } = await import('./papier.mjs')
+  const papierFonts = fontFace('Titre', '../engine/ui/fonts/caprasimo-latin-400-normal.woff2') + fontFace('Texte', '../engine/ui/fonts/atkinson-hyperlegible-latin-700-normal.woff2')
   const afficheFonts = fontFace('Titre', '../engine/ui/fonts/limelight-latin-400-normal.woff2') + fontFace('Texte', '../engine/ui/fonts/jost-latin-600-normal.woff2')
   const romanFonts = fontFace('Titre', '../engine/ui/fonts/playfair-display-latin-900-normal.woff2', 'font-weight:900;')
     + fontFace('Texte', '../engine/ui/fonts/libre-baskerville-latin-700-normal.woff2') + fontFace('Texte', 'fonts/libre-baskerville-latin-400-italic.woff2', 'font-style:italic;')
@@ -38,7 +40,7 @@ const fontFace = (name, file, more = '') => `@font-face{font-family:${name};${mo
   const browser = await chromium.launch()
   // « Le bief » est un poche des années 90, « L'heure de trop » une affiche des années 30.
   const paint = (id, fonts, images) => {
-    const folder = `${__dirname}/../cases/${id}/images`
+    const folder = `${__dirname}/../${id}/images`
     mkdirSync(folder, { recursive: true })
     return Object.entries(images).map(async ([name, { width, height, out, draw }]) => {
       const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1.5 })
@@ -47,7 +49,7 @@ const fontFace = (name, file, more = '') => `@font-face{font-family:${name};${mo
       writeFileSync(`${folder}/${name}.webp`, await webp(page, undefined, out, .8), 'base64')
     })
   }
-  const painted = [...paint('ecluse', romanFonts, ROMAN), ...paint('levant', afficheFonts, AFFICHE)]
+  const painted = [...paint('cases/ecluse', romanFonts, ROMAN), ...paint('cases/levant', afficheFonts, AFFICHE), ...paint('minis/galette', papierFonts, PAPIER)]
   await Promise.all(Object.entries(DRAWINGS).map(async ([name, draw]) => {
     const page = await browser.newPage({ viewport: { width: 600, height: 800 }, deviceScaleFactor: 1.5 })
     // Le grain du papier mange un peu le trait, comme sous une vraie mine.

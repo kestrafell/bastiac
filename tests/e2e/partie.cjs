@@ -306,6 +306,42 @@ const scenarios = (base) => ({
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
+  async 'la mini-affaire se joue dès le premier lancement, sans essai'(browser) {
+    const g = await open(browser, base, { id: 'galette', shelf: true, empty: true, fresh: true })
+    await g.press('Une petite affaire')
+    await g.press('Commencer')
+    const pairs = [['temoin-marius', 'dit-marius'], ['poubelles', 'dit-odette'], ['feve', 'dit-feve'], ['chaufferie', 'aveu-odette'], ['chaufferie', 'cahier']]
+    for (let turn = 0; turn < 40; turn++) {
+      const s = await g.state()
+      const [top] = s.pile
+      if (top === undefined) break
+      assert.equal(await g.page.locator('.play > .rule').count(), ['dit-marius', 'temoin-marius', 'aveu-marius', 'dit-agathe'].includes(top) ? 1 : 0)
+      const pair = pairs.find(([a, b]) => a === top && s.board.includes(b))
+      if (!pair) { await g.drag(...(pairs.some((x) => x[1] === top) ? SWIPES.droite : SWIPES.gauche)); continue }
+      await g.drag(...SWIPES.haut)
+      await g.page.locator(`[data-key="carte-${pair[1]}"]`).click()
+      await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
+      await g.page.getByRole('heading', { name: 'Contradiction trouvée' }).waitFor()
+      await g.press('Continuer')
+    }
+    assert.equal((await g.state()).credibility, 9)
+    await g.press('Accuser')
+    assert.equal(await g.page.locator('dialog fieldset').count(), 2)
+    for (const id of ['odette', 'don']) await g.page.locator(`dialog input[value="${id}"]`).check()
+    await g.press('J\'accuse')
+    await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
+    // Les gestes sont appris, et l'étagère reste à remplir.
+    await g.press('Jouer une grande enquête')
+    await g.press('Ajouter : Le bief')
+    await g.press('Étagère')
+    assert.deepEqual(await g.page.locator('.cover').evaluateAll((x) => x.map((y) => y.dataset.key)), ['enquete-ecluse'])
+    await g.page.getByText('La part du pauvre. Affaire résolue.').waitFor()
+    await g.page.locator('[data-key="enquete-ecluse"]').click()
+    await g.press('Commencer')
+    await g.page.locator('article.card[data-card]').waitFor()
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
   async 'au premier lancement, l\'étagère est vide et mène au catalogue'(browser) {
     const g = await open(browser, base, { shelf: true, empty: true })
     await g.page.getByText('Ton étagère est vide').waitFor()
