@@ -105,16 +105,25 @@ export function unpin(s: Session, card: string): Outcome {
   return done({ ...s, board: without(s.board, card), archive: [...s.archive, card] })
 }
 
-/** Remet la carte sous la pile en cours. */
+/** Remet la carte tout au fond : elle revient après toutes les autres. */
 export function later(s: Session): Outcome {
-  if (s.over || s.later === 0 || s.pile.length < 2) return refuse(s)
-  return done({ ...s, later: s.later - 1, pile: [...s.pile.slice(1), s.pile[0]] })
+  if (s.over || s.later === 0 || s.pile.length + s.second.length < 2) return refuse(s)
+  const rest = s.second.length > 0 ? { second: [...s.second, s.pile[0]] } : { pile: [...s.pile, s.pile[0]] }
+  return done(next({ ...s, ...rest, later: s.later - 1 }))
 }
 
 export function restore(s: Session, card: string, out?: string): Outcome {
   if (s.over || !s.archive.includes(card)) return refuse(s)
   const placed = place({ ...s, archive: without(s.archive, card) }, card, out)
   return typeof placed === 'string' ? refuse(s, placed) : done(pay(placed, RESTORE))
+}
+
+/** Toutes les contradictions de cette carte sont trouvées : elle n'a plus rien à dire. */
+export function finished(c: Case, s: Session, card: string): boolean {
+  const cards = cardsOf(c, s)
+  const mine = c.contradictions.filter(({ cards: [a, b] }) =>
+    (a === card || b === card) && cards.has(a) && cards.has(b) && clash(cards.get(a)!, cards.get(b)!) === 'oui')
+  return mine.length > 0 && mine.every(({ cards: [a, b] }) => s.found.includes(pairKey(a, b)))
 }
 
 const inHand = (s: Session, card: string): boolean => s.pile[0] === card || s.board.includes(card)
@@ -132,7 +141,13 @@ export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   const tried = [...s.tried, key]
   if (answer === 'non') return { state: pay({ ...s, tried }, WRONG), result: 'faux' }
   const opens = contradictionOf(c, a, b)?.opens
-  return { state: { ...s, tried, found: [...s.found, key], pile: opens ? [opens, ...s.pile] : s.pile }, result: 'juste' }
+  let state: Session = { ...s, tried, found: [...s.found, key] }
+  // Une carte qui a tout dit se range seule, sans rien coûter.
+  for (const card of [a, b].filter((x) => finished(c, state, x))) {
+    state = { ...state, board: without(state.board, card), archive: [...state.archive, card] }
+    if (state.pile[0] === card) state = next(state)
+  }
+  return { state: opens ? { ...state, pile: [opens, ...state.pile] } : state, result: 'juste' }
 }
 
 export const canAccuse = (s: Session): boolean => s.over || s.second.length === 0

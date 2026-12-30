@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { partyCode } from '../engine/rules/party'
-import { archive, canAccuse, confront, LATER, later, pin, restore, start, unpin, type Session } from '../engine/rules/session'
+import { archive, canAccuse, confront, finished, LATER, later, pin, restore, start, unpin, type Session } from '../engine/rules/session'
 import { seeded, smallCase as c } from './small-case'
 
 /** s0 coupable, s1 et s2 mentent. */
@@ -43,8 +43,8 @@ test('une confrontation fausse coûte 3, une seule fois, dans les deux sens', ()
 test('une confrontation juste ouvre l’aveu une seule fois', () => {
   const s = fresh({ pile: ['f0', 'd3'], board: ['d0'] })
   const o = confront(c, s, 'f0', 'd0')
-  expect([o.result, o.state.credibility, o.state.found.length, o.state.pile]).toEqual(['juste', 9, 1, ['v0', 'f0', 'd3']])
-  expect(confront(c, { ...o.state, pile: ['f0', 'd3'] }, 'd0', 'f0').result).toBe('deja')
+  expect([o.result, o.state.credibility, o.state.found.length, o.state.pile]).toEqual(['juste', 9, 1, ['v0', 'd3']])
+  expect(confront(c, { ...o.state, pile: ['f0', 'd3'], board: ['d0'] }, 'd0', 'f0').result).toBe('deja')
 })
 test('il faut une carte épinglée, et l’autre en main ou épinglée', () => {
   const s = fresh({ pile: ['f0', 'd3'], board: ['d0', 'f1'], archive: ['d1'] })
@@ -79,7 +79,7 @@ test('la même personne : elle a déjà changé de version, cela ne coûte rien'
   expect(confront(c, s, 'v0', 'd0')).toEqual({ state: s, result: 'personne' })
 })
 test('plus tard : sous la pile, trois fois par partie', () => {
-  let s = fresh({ pile: ['d0', 'em0', 'f1'] })
+  let s = fresh({ pile: ['d0', 'em0', 'f1'], second: [] })
   for (const next of ['em0', 'f1', 'd0']) {
     const o = later(s)
     expect([o.result, o.state.pile[0], o.state.credibility]).toEqual(['fait', next, s.credibility])
@@ -88,7 +88,22 @@ test('plus tard : sous la pile, trois fois par partie', () => {
   expect([LATER, s.later, s.pile]).toEqual([3, 0, ['d0', 'em0', 'f1']])
   expect(later(s)).toEqual({ state: s, result: 'interdit' })
 })
+test('plus tard : la carte revient après toutes les autres, seconde pile comprise', () => {
+  const s = fresh({ pile: ['d0', 'em0'], second: ['f3', 'f4'] })
+  const once = later(s).state
+  expect([once.pile, once.second]).toEqual([['em0'], ['f3', 'f4', 'd0']])
+  const twice = later(once).state
+  expect([twice.pile, twice.second]).toEqual([['f3', 'f4', 'd0', 'em0'], []])
+})
+test('les deux cartes d’une contradiction trouvée se rangent seules', () => {
+  const s = frozen(fresh({ pile: ['f0', 'd3'], board: ['d1', 'd0'], archive: ['em0'] }))
+  const { state } = confront(c, s, 'f0', 'd0')
+  expect([state.pile, state.board, state.archive, state.credibility]).toEqual([['v0', 'd3'], ['d1'], ['em0', 'f0', 'd0'], 9])
+  expect(['f0', 'd0', 'd1', 'v0'].map((x) => finished(c, state, x))).toEqual([true, true, false, false])
+  const last = confront(c, fresh({ pile: ['f0'], second: ['f3'], board: ['d0'] }), 'f0', 'd0').state
+  expect([last.pile, last.second]).toEqual([['v0', 'f3'], []])
+})
 test('plus tard ne sert à rien sur la dernière carte de la pile', () => {
-  const s = fresh({ pile: ['d0'] })
+  const s = fresh({ pile: ['d0'], second: [] })
   expect(later(s)).toEqual({ state: s, result: 'interdit' })
 })

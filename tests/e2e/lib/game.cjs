@@ -13,8 +13,9 @@ async function rules() {
 }
 
 /** Ouvre une page de téléphone, jusqu'à l'enquête si `shelf` est faux. `outside` recueille les requêtes hors du jeu, `errors` les erreurs. */
-async function open(browser, base, { shelf = false, ...options } = {}) {
+async function open(browser, base, { shelf = false, fresh = false, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, ...options })
+  if (!fresh) await context.addInitScript(() => { try { localStorage.setItem('bastiac.essai', 'fait') } catch { /* Page vide. */ } })
   const page = await context.newPage()
   const errors = []
   const outside = []

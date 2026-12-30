@@ -5,6 +5,16 @@ import type { Case } from '../rules/types'
 
 const KEY = 'bastiac.partie'
 const SOLVED = 'bastiac.resolues'
+const TRIED = 'bastiac.essai'
+
+/** L'essai guidé ne s'impose qu'une fois. */
+export function trialDone(): boolean {
+  try { return localStorage.getItem(TRIED) !== null } catch { return false }
+}
+
+export function markTrial(): void {
+  try { localStorage.setItem(TRIED, 'fait') } catch { /* Navigation privée. */ }
+}
 
 export function save(s: Session): void {
   try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* Navigation privée : on joue sans sauvegarde. */ }

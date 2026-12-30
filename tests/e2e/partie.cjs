@@ -159,8 +159,33 @@ const scenarios = (base) => ({
     const first = (await g.state()).pile
     for (let i = 0; i < 4; i++) await g.drag(...SWIPES.bas)
     const s = await g.state()
-    assert.deepEqual([s.later, s.pile], [0, [...first.slice(3), ...first.slice(0, 3)]])
+    assert.deepEqual([s.later, s.pile, s.second.slice(-3)], [0, first.slice(3), first.slice(0, 3)])
     assert.ok(await g.page.getByRole('button', { name: /^Plus tard/ }).isDisabled())
+  },
+
+  async 'la première partie commence par un essai, une seule fois'(browser) {
+    const g = await open(browser, base, { fresh: true })
+    await g.press('Commencer')
+    await g.drag(...SWIPES.gauche)
+    await g.page.getByText('Vers la droite').first().waitFor()
+    assert.equal(await g.state(), null)
+    await g.drag(...SWIPES.droite)
+    await g.drag(...SWIPES.haut)
+    await g.page.locator('button.slot').click()
+    await g.press('Continuer')
+    assert.equal((await g.state()).pile.length, 14)
+    await g.press('Accuser')
+    await g.page.getByText('Trie encore 14 cartes').first().waitFor()
+    await g.press('Continuer')
+    await g.page.evaluate(() => dispatchEvent(new HashChangeEvent('hashchange')))
+    await g.page.locator('[data-key="enquete-manoir"]').click()
+    await g.press('Commencer une nouvelle partie')
+    assert.equal((await g.state()).pile.length, 14)
+    const h = await open(browser, base, { fresh: true })
+    await h.press('Commencer')
+    await h.press('Passer l\'essai')
+    assert.equal((await h.state()).pile.length, 14)
+    assert.deepEqual([g.errors, h.errors], [[], []])
   },
 
   async 'un geste hésitant ne joue rien'(browser) {

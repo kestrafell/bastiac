@@ -80,9 +80,12 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 |---|---|---|
 | Droite | Épingler au tableau, 6 places. S'il est plein, on choisit la carte qui part aux archives | 0 |
 | Gauche | Archiver. La carte reste lisible. Marche aussi sur une carte épinglée | 0 |
-| Bas | Plus tard : la carte passe sous la pile, trois fois par partie | 0 |
+| Bas | Plus tard : la carte revient après toutes les autres, trois fois par partie | 0 |
 | Haut | Confronter à une carte épinglée | 3 si rien ne se contredit |
 
+- Une carte dont toutes les contradictions sont trouvées part seule aux archives, sans coût.
+- La toute première partie commence par un essai guidé de deux cartes, qu'on peut passer.
+- Chaque suspect a, dans sa déclaration, un lien visible avec au moins un mobile, qu'il soit coupable ou non.
 - Remettre une carte archivée au tableau coûte 1 point. On peut toujours la relire gratuitement.
 - On peut aussi confronter deux cartes déjà épinglées, au même prix.
 - Une confrontation déjà tentée est refusée, sans coût.

@@ -3,7 +3,7 @@ import './style.css'
 import { manoir } from '../../cases/manoir/case'
 import { drawParty, parseCode } from '../rules/party'
 import {
-  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, LATER, later, pin, PLACES, restore, start, unpin,
+  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, start, unpin,
   type Outcome, type Session,
 } from '../rules/session'
 import type { ClashType, Party, ShownCard } from '../rules/types'
@@ -13,8 +13,9 @@ import { h } from './dom'
 import { about, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
-import { addSolved, forget, load, save, solved } from './save'
+import { addSolved, forget, load, markTrial, save, solved, trialDone } from './save'
 import { followSwipe, type Direction } from './swipe'
+import { trial } from './trial'
 
 const c = manoir
 /** Une enquête range ses images par nom : « couverture », puis l'identifiant de chaque suspect. */
@@ -32,6 +33,8 @@ let s: Session
 /** Ce que le prochain toucher sur le tableau veut dire. */
 let picking: { why: 'confronter' | 'place' | 'reprise'; card: string } | undefined
 let note = ''
+/** Pendant l'essai guidé, les flèches du clavier vont à lui. */
+let trying: ((d: Direction) => void) | undefined
 
 const say = (text: string): void => { note = text; live.textContent = text }
 const card = (id: string): ShownCard => cardsOf(c, s).get(id)!
@@ -72,6 +75,7 @@ function home(): void {
 
 function shelf(): void {
   document.querySelector('dialog')?.remove()
+  trying = undefined
   picking = undefined
   const count = solved(c).length
   const total = c.intrigues.length
@@ -102,6 +106,7 @@ function toShelf(): void {
 
 function casePage(): void {
   document.querySelector('dialog')?.remove()
+  trying = undefined
   picking = undefined
   const code = sentCode()
   const sent = code === undefined ? undefined : parseCode(c, code)
@@ -115,25 +120,36 @@ function casePage(): void {
       code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une nouvelle partie.'),
       h('p', {}, c.intro),
       bastiac(HELLO, true),
-      h('div', { class: 'stack' },
-        sent && button('Jouer la partie reçue', () => begin(sent), { class: 'main' }),
-        saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
-        button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => begin(drawParty(c, Math.random)), { class: saved || sent ? '' : 'main' })),
       heading('h2', 'Ce que tu cherches'),
       h('p', {}, `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. À la fin, dis qui, comment et pourquoi.`),
-      heading('h2', 'Les gestes'),
       h('p', { class: 'rule' }, 'Ce que quelqu\'un dit ou écrit peut être faux. Ce que tu constates est toujours vrai.'),
+      h('div', { class: 'stack' },
+        sent && button('Jouer la partie reçue', () => ready(sent), { class: 'main' }),
+        saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
+        button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => ready(drawParty(c, Math.random)), { class: saved || sent ? '' : 'main' })),
+      heading('h2', 'Les gestes'),
       h('ul', {},
         h('li', {}, h('b', {}, '→ Droite'), ` : épingler la carte au tableau, pour la garder sous les yeux. Il a ${PLACES} places.`),
         h('li', {}, h('b', {}, '← Gauche'), ' : ranger la carte aux archives. Tu peux la relire, mais la remettre au tableau coûte 1 point. Le geste marche aussi sur une carte épinglée.'),
-        h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte passe sous la pile, ${LATER} fois par partie.`),
+        h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte revient après toutes les autres. Tu peux le faire ${LATER} fois dans la partie.`),
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter la carte à une autre, déjà épinglée. Si elles ne se contredisent pas, tu perds 3 points.')),
-      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut accuser.`)))
+      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut accuser.`),
+      button('Essayer les gestes', () => practise(casePage), { 'data-key': 'essai' })))
+}
+
+/** La toute première partie commence par l'essai. */
+const ready = (p: Party): void => trialDone() ? begin(p) : practise(() => begin(p))
+
+function practise(then: () => void): void {
+  document.querySelector('dialog')?.remove()
+  trying = trial(show, () => { trying = undefined; markTrial(); then(); enter() })
+  enter()
 }
 
 function begin(p: Party): void {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   s = start(c, p, Math.random)
+  opened = false
   picking = undefined
   save(s)
   say('')
@@ -144,7 +160,11 @@ function begin(p: Party): void {
 
 // ---------- Partie ----------
 
+/** La dernière action vient de permettre l'accusation. */
+let opened = false
+
 function apply(o: Outcome): void {
+  opened = !canAccuse(s) && canAccuse(o.state) && !o.state.over
   s = o.state
   save(s)
 }
@@ -173,8 +193,8 @@ function play(): void {
     h('main', { class: 'play' },
       s.over
         ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
-        : view ?? h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Tu peux encore confronter des cartes du tableau, ou en reprendre aux archives. Sinon, accuse.')),
-      h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
+        : view ?? h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Pour confronter deux cartes du tableau, touche l\'une des deux. Tu peux aussi en reprendre aux archives. Sinon, accuse.')),
+      h('p', { class: 'note' }, note || (opened ? 'Tu peux accuser dès maintenant, ou continuer.' : left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
       choosing
         ? h('div', { class: 'moves one' }, button('Annuler', cancel, { 'data-key': 'annuler' }))
         : h('div', { class: 'moves' },
@@ -195,7 +215,7 @@ function play(): void {
     h('footer', {},
       button(`Archives (${s.archive.length})`, () => archives(), { 'data-key': 'archives', disabled: choosing }),
       button(`Carnet (${s.found.length})`, () => notebook(), { 'data-key': 'carnet', disabled: choosing }),
-      button('Accuser', accuse, { 'data-key': 'accuser', disabled: choosing || !canAccuse(s), class: s.over || !x ? 'main' : '' })))
+      button('Accuser', accuse, { 'data-key': 'accuser', disabled: choosing, class: s.over || !x ? 'main' : canAccuse(s) ? '' : 'wait' })))
   if (view) view.classList.toggle('tall', document.documentElement.scrollHeight > innerHeight + 8)
 }
 
@@ -215,15 +235,16 @@ function act(d: Direction): void {
   if (d === 'bas') {
     const o = later(s)
     apply(o)
-    say(o.result === 'fait' ? 'Carte remise sous la pile.' : s.later === 0 ? `Tu as déjà remis ${LATER} cartes à plus tard.` : 'C\'est la dernière carte de la pile.')
+    say(o.result === 'fait' ? 'Cette carte reviendra après toutes les autres.' : s.later === 0 ? `Tu as déjà remis ${LATER} cartes à plus tard.` : 'C\'est la dernière carte à trier.')
   }
   if (d === 'haut') chooseFor(id)
   if (d === 'droite') {
     const o = pin(s)
-    if (o.result === 'plein') { picking = { why: 'place', card: id }; say('Tableau plein. Quelle carte part aux archives ?') }
+    if (o.result === 'plein') { picking = { why: 'place', card: id }; say('Tableau plein. Quelle carte archiver ? La reprendre coûterait 1 point.') }
     else { apply(o); say('') }
   }
   play()
+  if (opened) live.textContent = 'Tu peux accuser dès maintenant, ou continuer.'
 }
 
 function chooseFor(id: string): void {
@@ -306,7 +327,7 @@ function settle(a: string, b: string): void {
   if (o.result === 'juste') {
     const { explain, opens, type } = contradictionOf(c, a, b)!
     dialog('Contradiction trouvée', [
-      h('p', {}, explain), h('p', { class: 'small' }, `Noté au carnet. ${TYPES[type]}.`),
+      h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. Les cartes qui ont tout dit sont rangées.`),
       opens !== undefined && h('p', {}, `${speakerOf(card(opens))} change de version. Sa nouvelle déclaration est sur le dessus de la pile.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'faux') {
@@ -328,7 +349,8 @@ function archives(): void {
     ...[...s.archive].reverse().map((id) => {
       const box = full(id)
       const row = h('div', { class: 'row' },
-        !s.over && button('Reprendre (−1)', () => { close(); takeBack(id) }, { 'aria-label': `Reprendre pour 1 point : ${label(card(id))}` }))
+        finished(c, s, id) ? h('p', { class: 'small' }, 'Contradiction trouvée : cette carte a tout dit.')
+          : !s.over && button('Reprendre (−1)', () => { close(); takeBack(id) }, { 'aria-label': `Reprendre pour 1 point : ${label(card(id))}` }))
       box.append(row)
       return box
     }),
@@ -358,6 +380,10 @@ const QUESTIONS = { qui: 'Qui ?', comment: 'Comment ?', pourquoi: 'Pourquoi ?' }
 const LISTS = { qui: c.suspects, comment: c.methods, pourquoi: c.motives }
 
 function accuse(): void {
+  if (!canAccuse(s)) {
+    const n = s.pile.length
+    return void dialog('C\'est trop tôt', [h('p', {}, `Trie encore ${n} carte${n > 1 ? 's' : ''}, et tu pourras accuser. Une nouvelle déclaration peut s'y ajouter.`)], button('Continuer', close, { class: 'main' }))
+  }
   const form = h('form', { method: 'dialog', submit: (e) => {
     e.preventDefault()
     const data = new FormData(form)
@@ -448,7 +474,8 @@ addEventListener('keydown', (e) => {
   const d = ARROWS[e.key]
   if (!d || picking) return
   e.preventDefault()
-  act(d)
+  if (trying) trying(d)
+  else act(d)
 })
 addEventListener('hashchange', home)
 

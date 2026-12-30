@@ -17,7 +17,7 @@ interface SuspectCards {
 const suspects: SuspectCards[] = [
   {
     id: 'solange', pile: 1,
-    says: '« Je suis le médecin de la famille. J\'ai lu dans ma chambre. L\'horloge du hall a sonné onze heures, puis j\'ai éteint. »',
+    says: '« Je suis le médecin de la famille. J\'ai aussi signé tous les certificats de l\'usine. Ce soir, j\'ai lu dans ma chambre. L\'horloge du hall a sonné onze heures, puis j\'ai éteint. »',
     first: {
       key: 'horloge', from: '22:55', to: '23:05', claim: 'sonne', real: 'arretee',
       title: 'L\'horloge du hall', text: 'Une horloge plus haute que toi. La vitre du cadran est couverte de buée.',
@@ -35,7 +35,7 @@ const suspects: SuspectCards[] = [
   },
   {
     id: 'victor', pile: 1,
-    says: '« Edmond était mon oncle. J\'étais au téléphone avec ma banque de New York, de dix heures et demie à onze heures. Demandez-leur. »',
+    says: '« Edmond était mon oncle. Il payait mes dettes. De dix heures et demie à onze heures, j\'étais au téléphone avec ma banque de New York. Demandez-leur. »',
     first: {
       key: 'telephone', from: '22:30', to: '23:00', claim: 'marche', real: 'coupe',
       title: 'Le sapin', text: 'Devant le manoir, un sapin est couché sur le fil du téléphone. La ligne est morte.',
@@ -53,7 +53,7 @@ const suspects: SuspectCards[] = [
   },
   {
     id: 'irene', pile: 1,
-    says: '« Je suis sa secrétaire depuis vingt ans. Ce soir encore, j\'ai tapé son courrier dans ma chambre. Six pages. J\'ai fini à onze heures. »',
+    says: '« Vingt ans que je suis sa secrétaire. Je signe même à sa place, et il me lègue la maison du lac. Ce soir, j\'ai tapé son courrier dans ma chambre. Six pages, finies à onze heures. »',
     first: {
       key: 'courrier', from: '22:30', to: '23:00', claim: 'tape', real: 'pas-tape',
       title: 'La machine à écrire', text: 'La machine de la secrétaire, dans sa chambre. Il n\'y en a pas d\'autre au manoir. Tu retires la housse.',
@@ -71,7 +71,7 @@ const suspects: SuspectCards[] = [
   },
   {
     id: 'basile', pile: 2,
-    says: '« Je suis l\'intendant. Un peu avant dix heures, avant la neige, j\'ai fermé les volets du salon. Ensuite, j\'ai rangé la cuisine, comme chaque soir. »',
+    says: '« Je suis l\'intendant. Mon frère Luc travaillait à l\'usine. Depuis 1971, pas une lettre. Ce soir, j\'ai fermé les volets du salon un peu avant dix heures, avant la neige. »',
     first: {
       key: 'volets', from: '22:00', to: '22:40', claim: 'fermes', real: 'ouverts',
       title: 'Les volets du salon', text: 'Le salon donne sur le parc. Les volets sont fermés. Tu ouvres la fenêtre.',
@@ -89,12 +89,12 @@ const suspects: SuspectCards[] = [
   },
   {
     id: 'nadia', pile: 2,
-    says: '« Je suis pianiste. Edmond m\'avait invitée à jouer demain. J\'ai répété au piano de dix heures à onze heures. Personne n\'est venu m\'écouter. »',
+    says: '« Je suis pianiste, invitée à jouer demain. Mon père était ouvrier d\'Edmond. Je ne l\'ai pas revu depuis mes huit ans. J\'ai répété au piano de dix heures à onze heures. »',
     first: {
       key: 'piano', from: '22:00', to: '23:00', claim: 'joue', real: 'muet',
-      title: 'Le piano', text: 'Le seul piano du manoir. Le couvercle est baissé, une partition posée dessus.',
-      fits: 'Tu soulèves le couvercle. Les touches portent des traces de doigts toutes fraîches.',
-      breaks: 'Tu soulèves le couvercle. Les touches sont grises de poussière, d\'un bout à l\'autre.',
+      title: 'Le piano', text: 'Le seul piano du manoir. Le couvercle est levé, une partition est ouverte. Tu regardes les touches de près.',
+      fits: 'Elles portent des traces de doigts toutes fraîches.',
+      breaks: 'Elles sont grises de poussière, d\'un bout à l\'autre.',
       type: 'spatiale', explain: 'La poussière est intacte. Personne n\'a joué ce soir.',
     },
     confession: '« Je n\'ai pas joué. Mes mains tremblent trop, depuis un an. J\'ai marché dans la serre jusqu\'à onze heures, pour me calmer. »',
@@ -142,7 +142,7 @@ const options: OptionCards[] = [
     axis: 'methode', id: 'gaz', others: ['poison', 'chute'], key: 'conduit',
     paperTitle: 'La facture du ramoneur', paper: 'Datée de ce matin : « Poêle du bureau. Conduit ramoné, dégagé sur toute la hauteur. Payé. »',
     traceTitle: 'Le poêle du bureau',
-    fits: 'Le feu est éteint. Tu approches une allumette du conduit. La flamme se penche, aspirée vers l\'intérieur.',
+    fits: 'Le feu est éteint. Tu approches une allumette du conduit. La flamme se penche, aspirée vers le haut.',
     breaks: 'Le feu est éteint. Tu approches une allumette du conduit. La flamme reste droite : rien ne l\'aspire.',
     type: 'spatiale', explain: 'L\'air ne passe plus. On a bouché le conduit après le ramonage.',
   },
@@ -205,7 +205,7 @@ const contradictions: Contradiction[] = [
 
 export const manoir: Case = {
   id: 'manoir', version: 1, title: 'Le manoir', liars: 2,
-  intro: 'Un vendredi de novembre 1991. Edmond Sauvaire, ancien industriel, est mort dans son bureau, au pied du petit escalier, une tasse de tisane renversée près du poêle. C\'était entre dix heures et demie et onze heures du soir. La neige tombe depuis dix heures. Quelqu\'un a sonné la cloche d\'alarme du parc. Un voisin l\'a entendue, puis il est descendu au village donner l\'alerte. À minuit, tu arrives avec la commissaire Bastiac. La neige bloque la route derrière vous. Dans la maison, il y a cinq suspects.',
+  intro: 'Un vendredi de novembre 1991. Edmond Sauvaire, ancien industriel, est mort dans son bureau, au pied du petit escalier, une tasse de tisane renversée près du poêle. C\'était entre dix heures et demie et onze heures du soir. La neige tombe depuis dix heures. Plus tard, Basile Renard, l\'intendant, a trouvé le corps et sonné la cloche d\'alarme. Un voisin l\'a entendue et a prévenu le village. À minuit, tu arrives avec la commissaire Bastiac. La neige bloque la route derrière vous. Dans la maison, il y a cinq suspects.',
   suspects: [
     { id: 'solange', name: 'Solange Maes' },
     { id: 'victor', name: 'Victor Sauvaire' },
@@ -229,6 +229,6 @@ export const manoir: Case = {
     { id: 'douzieme', culprit: 'basile', method: 'poison', motive: 'vengeance',
       story: 'Le douzième ouvrier s\'appelait Luc Renard. Il avait dix-neuf ans, et c\'était le frère de Basile. On avait dit à la famille qu\'il était parti à l\'étranger. Vingt ans plus tard, Basile a lu le dos de la photo encadrée, et il a compris ce que son patron cachait. Basile a préparé la tisane lui-même, comme tous les soirs. Il a compté les gouttes.' },
     { id: 'concert', culprit: 'nadia', method: 'chute', motive: 'vengeance',
-      story: 'Nadia Ferrand n\'a pas été invitée par hasard : elle avait tout fait pour l\'être. Son père est mort dans l\'usine en 1971, et on lui avait fait croire qu\'il les avait quittés. Elle a décloué le tapis avec un coupe-papier. Edmond était en haut de l\'escalier quand elle l\'a appelé d\'en bas. Il s\'est retourné trop vite, et le tapis a glissé.' },
+      story: 'Nadia Ferrand n\'a pas été invitée par hasard : elle avait tout fait pour l\'être. Son père est mort dans l\'usine en 1971, et on lui avait fait croire qu\'il avait abandonné sa famille. Elle a décloué le tapis avec un coupe-papier. Edmond était en haut de l\'escalier quand elle l\'a appelé d\'en bas. Il s\'est retourné trop vite, et le tapis a glissé.' },
   ],
 }
