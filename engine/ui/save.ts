@@ -8,7 +8,7 @@ import type { Case } from '../rules/types'
 const keyOf = (c: Case): string => `bastiac.partie.${c.id}`
 /** L'ancienne clé, quand il n'y avait qu'une enquête. */
 const OLD = 'bastiac.partie'
-const SOLVED = 'bastiac.resolues'
+export const SOLVED = 'bastiac.resolues'
 const TRIED = 'bastiac.essai'
 
 /** L'essai guidé ne s'impose qu'une fois. */
@@ -64,7 +64,7 @@ function read(c: Case, key: string): Session | undefined {
   }
 }
 
-function isWhole(c: Case, s: Session): boolean {
+export function isWhole(c: Case, s: Session): boolean {
   if (typeof s.code !== 'string' || !parseCode(c, s.code)) return false
   if (![s.pile, s.second, s.board, s.archive, s.tried, s.found].every((x) => Array.isArray(x) && x.every((y) => typeof y === 'string'))) return false
   if (!Number.isInteger(s.credibility) || s.credibility < 0 || s.credibility > CREDIBILITY || s.over !== (s.credibility === 0)) return false
@@ -78,9 +78,10 @@ function isWhole(c: Case, s: Session): boolean {
 
 // ---------- Étagère, notes et idées ----------
 
-const SHELF = 'bastiac.etagere'
-const STARS = 'bastiac.etoiles'
-const IDEAS = 'bastiac.idees'
+export const SHELF = 'bastiac.etagere'
+export const STARS = 'bastiac.etoiles'
+export const IDEAS = 'bastiac.idees'
+export const SENT = 'bastiac.envoyees'
 /** Avant tout choix, les premières enquêtes de la série. */
 const FIRST = 3
 
@@ -116,8 +117,9 @@ export function writeStars(key: string, n: number): void {
 }
 
 export type MyIdea = Idea & { id: string }
+export const isIdea = (x: unknown): x is MyIdea => !!x && ['id', ...NAMES].every((name) => typeof (x as Record<string, unknown>)[name] === 'string')
 export function readIdeas(): MyIdea[] {
   const all = readJson(IDEAS)
-  return Array.isArray(all) ? all.filter((x): x is MyIdea => !!x && ['id', ...NAMES].every((name) => typeof x[name] === 'string')) : []
+  return Array.isArray(all) ? all.filter(isIdea) : []
 }
 export const writeIdeas = (ideas: MyIdea[]): void => writeJson(IDEAS, ideas)

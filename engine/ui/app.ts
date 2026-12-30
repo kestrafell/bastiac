@@ -17,6 +17,7 @@ import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
 import { addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
+import { backup, restore as useCode, shareShelf } from './backup'
 import { IDEAS, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { trial } from './trial'
@@ -123,12 +124,32 @@ function shelf(): void {
     button(`Catalogue (${CASES.length} enquêtes)`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
     button(`Voter pour la prochaine enquête (${IDEAS} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
     h('div', { class: 'maker' }, logo(),
-      button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }))))
+      button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }),
+      button('Changer d\'appareil ou partager', transfer, { 'data-key': 'transfert' }))))
   if (mine.length > 0) {
     // On retrouve la dernière enquête ouverte.
     go(Math.max(0, mine.indexOf(c)), 'instant')
     settle()
   }
+}
+
+/** Des codes à copier d'un appareil et à coller sur un autre. Ni compte, ni envoi. */
+function transfer(): void {
+  const field = h('textarea', { rows: '3', autocomplete: 'off', spellcheck: 'false' })
+  const said = h('p', { role: 'status' })
+  dialog('Tes codes', [
+    h('p', {}, h('b', {}, 'Pour toi. '), 'Ce code emporte tout sur ton ordinateur, ton téléphone ou ta tablette : étagère, solutions, parties en cours, notes et idées. Ne le donne pas : il permet de changer tes votes.'),
+    copyButton('Copier mon code', () => backup(CASES)),
+    h('p', {}, h('b', {}, 'Pour quelqu\'un d\'autre. '), 'Celui-ci ne contient que les titres de ton étagère, avec tes étoiles.'),
+    copyButton('Partager mon étagère', () => shareShelf(CASES)),
+    h('label', { class: 'ask' }, 'Colle ici un code reçu', field), said,
+  ],
+  button('Utiliser ce code', () => {
+    const got = useCode(CASES, field.value)
+    if (!got) { said.textContent = 'Ce code est abîmé ou incomplet. Copie-le en entier, puis réessaie.'; return }
+    shelf()
+    dialog('C\'est fait', [h('p', {}, got === 'tout' ? 'Tes affaires sont là. Les parties, les solutions et les idées de cet appareil sont gardées.' : 'Les titres reçus sont sur ton étagère, avec les tiens.')], button('Continuer', close, { class: 'main' }))
+  }, { class: 'main' }), button('Fermer', close))
 }
 
 function openCase(x: Case): void {

@@ -365,6 +365,56 @@ const scenarios = (base) => ({
     assert.deepEqual(calls.at(-1), ['GET', null])
   },
 
+  async 'un code emporte tout sur un autre appareil, sans rien effacer'(browser) {
+    const copied = async (g) => {
+      await g.page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (x) => { window.copie = x } } }) })
+      await g.press('Changer d')
+      await g.press('Copier mon code')
+      await g.page.getByText('Copié.').waitFor()
+      return g.page.evaluate(() => window.copie)
+    }
+    const a = await open(browser, base)
+    await a.press('4 étoiles sur 5')
+    await a.press('Commencer')
+    await a.drag(...SWIPES.droite)
+    const game = await a.state()
+    await a.press('Étagère')
+    await a.press('Catalogue')
+    await a.press('Retirer : Le bief')
+    await a.press('Retirer sans noter')
+    await a.press('Étagère')
+    const code = await copied(a)
+
+    const b = await open(browser, base, { shelf: true, fresh: true })
+    await b.press('Changer d')
+    await b.page.getByLabel('Colle ici').fill(code.slice(0, -9))
+    await b.press('Utiliser ce code')
+    await b.page.getByText('abîmé').waitFor()
+    await b.page.getByLabel('Colle ici').fill(`Mon code :\n${code.slice(0, 50)}\n${code.slice(50)}\nÀ bientôt`)
+    await b.press('Utiliser ce code')
+    await b.press('Continuer')
+    assert.deepEqual(await b.state(), game)
+    assert.deepEqual(await b.page.locator('.cover').evaluateAll((x) => x.map((y) => y.dataset.key)), ['enquete-manoir', 'enquete-levant'])
+    await b.page.locator('[data-key="enquete-manoir"]').click()
+    assert.equal(await b.page.locator('[aria-pressed="true"]').getAttribute('aria-label'), '4 étoiles sur 5')
+    // L'étagère partagée s'ajoute à celle de quelqu'un d'autre, sans sa partie ni ses notes.
+    const d = await open(browser, base, { shelf: true })
+    await d.press('Catalogue')
+    await d.press('Retirer : Le manoir')
+    await d.press('Retirer sans noter')
+    await d.press('Étagère')
+    await a.press('Partager mon étagère')
+    const shared = await a.page.waitForFunction((x) => window.copie !== x && window.copie, code).then((x) => x.jsonValue())
+    assert.match(shared, /Le manoir ★★★★, L'heure de trop/)
+    await d.press('Changer d')
+    await d.page.getByLabel('Colle ici').fill(shared)
+    await d.press('Utiliser ce code')
+    await d.press('Continuer')
+    assert.equal(await d.page.locator('.cover').count(), 3)
+    assert.deepEqual([await d.state(), await d.page.evaluate(() => localStorage.getItem('bastiac.etoiles'))], [null, null])
+    assert.deepEqual([a, b, d].flatMap((x) => [...x.errors, ...x.outside]), [])
+  },
+
   async 'lien de partie, bon puis abîmé'(browser, r) {
     const code = r.partyCode(r.c, r.allParties(r.c)[7])
     const g = await open(browser, `${base}#partie=${code}`)

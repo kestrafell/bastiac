@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { readJson, writeJson } from './save'
+import { readJson, SENT, writeJson } from './save'
 import { scoreOf, type Votes } from '../rules/votes'
 import bundled from '../../votes/votes.json'
 
@@ -7,7 +7,6 @@ import bundled from '../../votes/votes.json'
 export const SERVICE = document.querySelector<HTMLMetaElement>('meta[name="votes"]')?.content ?? ''
 
 const RECEIVED = 'bastiac.votes'
-const SENT = 'bastiac.envoyees'
 interface Sent { token: string; note: number }
 
 const clean = (x: unknown): Votes => !x || typeof x !== 'object' ? {}
