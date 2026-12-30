@@ -3,7 +3,7 @@ import './style.css'
 import { manoir } from '../../cases/manoir/case'
 import { drawParty, parseCode } from '../rules/party'
 import {
-  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, LATER, later, pin, PLACES, restore, start,
+  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, LATER, later, pin, PLACES, restore, start, unpin,
   type Outcome, type Session,
 } from '../rules/session'
 import type { ClashType, Party, ShownCard } from '../rules/types'
@@ -118,7 +118,7 @@ function casePage(): void {
       h('p', { class: 'rule' }, 'Ce que quelqu\'un dit ou écrit peut être faux. Ce que tu constates est toujours vrai.'),
       h('ul', {},
         h('li', {}, h('b', {}, '→ Droite'), ` : épingler au tableau. Il y a ${PLACES} places.`),
-        h('li', {}, h('b', {}, '← Gauche'), ' : archiver. Tu peux relire, mais reprendre une carte coûte 1 point.'),
+        h('li', {}, h('b', {}, '← Gauche'), ' : archiver. Tu peux relire, mais reprendre une carte coûte 1 point. Le geste marche aussi sur une carte épinglée.'),
         h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte passe sous la pile, ${LATER} fois par partie.`),
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter à une carte épinglée. Si rien ne se contredit, tu perds 3 points.')),
       h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, il faut accuser. Trois personnes mentent, une seule a tué. À la fin, dis qui, comment et pourquoi.`)))
@@ -180,8 +180,10 @@ function play(): void {
           const id = s.board[i]
           if (id === undefined) return h('span', { class: 'slot' }, '·')
           const y = card(id)
-          return h('button', { type: 'button', class: `slot ${y.kind}`, 'data-key': `carte-${id}`, disabled: picking?.card === id, click: () => touch(id) },
+          const slot = h('button', { type: 'button', class: `slot ${y.kind}`, 'data-key': `carte-${id}`, disabled: picking?.card === id, click: () => touch(id) },
             h('small', {}, y.kind === 'dit' ? '❝' : '◉'), ' ', label(y))
+          if (!choosing && !s.over) followSwipe(slot, (d) => { if (d === 'gauche') putAway(id) })
+          return slot
         }))),
     h('footer', {},
       button(`Archives (${s.archive.length})`, () => archives(), { 'data-key': 'archives', disabled: choosing }),
@@ -221,6 +223,12 @@ function chooseFor(id: string): void {
   if (s.board.every((x) => x === id)) return say('Épingle d\'abord une carte : c\'est à elle que tu confronteras les autres.')
   picking = { why: 'confronter', card: id }
   say('Confronter à quelle carte du tableau ?')
+}
+
+function putAway(id: string): void {
+  apply(unpin(s, id))
+  say('Carte archivée.')
+  play()
 }
 
 /** Une carte du tableau a été touchée. */
@@ -269,7 +277,7 @@ const full = (id: string): HTMLElement => {
 
 function read(id: string): void {
   dialog('Carte épinglée', [full(id)],
-    ...(s.over ? [] : [button('Confronter à une autre épinglée', () => { close(); chooseFor(id); play() })]),
+    ...(s.over ? [] : [button('Confronter à une autre épinglée', () => { close(); chooseFor(id); play() }), button('Archiver', () => { close(); putAway(id) })]),
     button('Fermer', close))
 }
 

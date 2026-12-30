@@ -99,6 +99,12 @@ export function archive(s: Session): Outcome {
   return done(next({ ...s, archive: [...s.archive, s.pile[0]] }))
 }
 
+/** Envoie une carte épinglée aux archives, sans rien payer. */
+export function unpin(s: Session, card: string): Outcome {
+  if (s.over || !s.board.includes(card)) return refuse(s)
+  return done({ ...s, board: without(s.board, card), archive: [...s.archive, card] })
+}
+
 /** Remet la carte sous la pile en cours. */
 export function later(s: Session): Outcome {
   if (s.over || s.later === 0 || s.pile.length < 2) return refuse(s)

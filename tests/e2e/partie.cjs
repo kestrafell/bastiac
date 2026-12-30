@@ -63,6 +63,31 @@ const scenarios = (base) => ({
     assert.deepEqual([after.archive, after.board.at(-1)], [[full.board[2]], full.pile[0]])
   },
 
+  async 'une carte épinglée s\'archive d\'un glissement ou d\'un bouton'(browser) {
+    const g = await open(browser, base)
+    await g.press('Commencer')
+    for (let i = 0; i < 3; i++) await g.drag(...SWIPES.droite)
+    const { board, credibility } = await g.state()
+    const slot = (id) => `[data-key="carte-${id}"]`
+    // Un petit mouvement, ou un geste vers la droite, ne fait rien et n'ouvre rien.
+    await g.drag(-25, 0, slot(board[0]))
+    await g.drag(100, 0, slot(board[0]))
+    assert.deepEqual([(await g.state()).board, await g.page.locator('dialog').count()], [board, 0])
+    await g.drag(-100, 0, slot(board[1]))
+    assert.deepEqual([(await g.state()).board, (await g.state()).archive], [[board[0], board[2]], [board[1]]])
+    // Un toucher juste après un glissement compte aussi.
+    await g.page.locator(slot(board[0])).tap()
+    await g.page.locator('dialog').getByRole('button', { name: 'Archiver' }).click()
+    const s = await g.state()
+    assert.deepEqual([s.board, s.archive, s.credibility], [[board[2]], [board[1], board[0]], credibility])
+    assert.equal(await g.page.locator('dialog[open]').count(), 0)
+    // Pendant une confrontation, glisser n'archive pas.
+    await g.drag(...SWIPES.haut)
+    await g.drag(-100, 0, slot(board[2]))
+    assert.deepEqual((await g.state()).board, [board[2]])
+    assert.deepEqual(g.errors, [])
+  },
+
   async 'recharger en pleine partie'(browser) {
     const g = await open(browser, base)
     await g.press('Commencer')

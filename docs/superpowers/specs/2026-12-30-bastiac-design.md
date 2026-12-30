@@ -79,7 +79,7 @@ La pile compte 27 cartes, en deux temps : 14, puis 13 quand la première pile es
 | Geste | Effet | Coût |
 |---|---|---|
 | Droite | Épingler au tableau, 6 places. S'il est plein, on choisit la carte qui part aux archives | 0 |
-| Gauche | Archiver. La carte reste lisible | 0 |
+| Gauche | Archiver. La carte reste lisible. Marche aussi sur une carte épinglée | 0 |
 | Bas | Plus tard : la carte passe sous la pile, trois fois par partie | 0 |
 | Haut | Confronter à une carte épinglée | 3 si rien ne se contredit |
 

@@ -58,6 +58,27 @@ main({
     assert.equal(done, 1)
   },
 
+  async 'une carte épinglée s\'archive à la souris'(browser) {
+    const g = await open(browser, base, { hasTouch: false, isMobile: false })
+    await g.press('Commencer')
+    await g.page.keyboard.press('ArrowRight')
+    const drag = async (dx) => {
+      const box = await g.page.locator('button.slot').boundingBox()
+      await g.page.mouse.move(box.x + 80, box.y + 20)
+      await g.page.mouse.down()
+      await g.page.mouse.move(box.x + 80 + dx, box.y + 20, { steps: 5 })
+      await g.page.mouse.up()
+    }
+    await drag(-30)
+    assert.equal(await g.page.locator('dialog').count(), 0)
+    // Un geste avorté ne bloque pas le clavier.
+    await g.page.locator('button.slot').press('Enter')
+    await g.press('Fermer')
+    await drag(-75)
+    assert.deepEqual([(await g.state()).board.length, (await g.state()).archive.length], [0, 1])
+    assert.equal(await g.page.locator('dialog').count(), 0)
+  },
+
   async 'Échap annule, et le focus revient'(browser) {
     const g = await open(browser, base)
     await g.press('Commencer')

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { partyCode } from '../engine/rules/party'
-import { archive, canAccuse, confront, LATER, later, pin, restore, start, type Session } from '../engine/rules/session'
+import { archive, canAccuse, confront, LATER, later, pin, restore, start, unpin, type Session } from '../engine/rules/session'
 import { seeded, smallCase as c } from './small-case'
 
 /** s0 coupable, s1 et s2 mentent. */
@@ -21,6 +21,14 @@ test('la septième carte demande une place', () => {
   expect(state.board).toEqual(['em0', 'em2', 'ew0', 'ew1', 'ew2', 'd0'])
   expect([state.archive, state.pile, state.credibility]).toEqual([['em1'], ['d1'], 9])
   expect(pin(s, 'f4').result).toBe('interdit')
+})
+test('une carte épinglée part aux archives gratuitement, et libère sa place', () => {
+  const s = frozen(fresh({ pile: ['d0'], board: ['em0', 'em1', 'em2'], archive: ['d1'] }))
+  const { state, result } = unpin(s, 'em1')
+  expect([result, state.board, state.archive, state.pile, state.credibility]).toEqual(['fait', ['em0', 'em2'], ['d1', 'em1'], ['d0'], 9])
+  expect(unpin(s, 'd0')).toEqual({ state: s, result: 'interdit' })
+  expect(unpin({ ...s, over: true }, 'em1').result).toBe('interdit')
+  expect(unpin({ ...s, pile: [] }, 'em1').result).toBe('fait')
 })
 test('une confrontation fausse coûte 3, une seule fois, dans les deux sens', () => {
   const s = fresh({ pile: ['f1', 'x'], board: ['d0', 'em0'] })

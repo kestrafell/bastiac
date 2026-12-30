@@ -24,8 +24,8 @@ async function open(browser, base, { shelf = false, ...options } = {}) {
   await page.goto(base)
   if (!shelf && !base.includes('#')) await page.locator('[data-key="enquete-manoir"]').click()
   const cdp = await context.newCDPSession(page)
-  const drag = async (dx, dy, steps = 6) => {
-    const box = await page.locator('article.card').boundingBox()
+  const drag = async (dx, dy, target = 'article.card', steps = 6) => {
+    const box = await page.locator(target).boundingBox()
     const x = box.x + box.width / 2
     const y = box.y + Math.min(box.height / 2, 120)
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
