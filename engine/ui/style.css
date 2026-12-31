@@ -112,6 +112,7 @@ button.plain { padding: 0 .3rem 0 0; border: 0; background: none; text-decoratio
 .alert { padding: .6rem; background: var(--white); border: 2px solid var(--lead); }
 .stack { display: grid; gap: .5rem; margin-top: .3rem; }
 .stack > div { display: grid; gap: .4rem; }
+button .hint { display: block; }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 .5rem; }
 .cred { display: flex; flex-wrap: wrap; gap: .15rem; margin: .25rem 0; }
 .cred i { width: .62rem; height: .62rem; border: 1px solid; }

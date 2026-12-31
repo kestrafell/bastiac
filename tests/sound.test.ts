@@ -13,7 +13,7 @@ test('les bruits sont courts, discrets, et ne claquent pas', () => {
     const x = wave(from, kind)
     const name = `${from} ${kind}`
     const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
-    expect([name, x.every(Number.isFinite), top > .1 && top < .4, x.length <= 2 * RATE]).toEqual([name, true, true, true])
+    expect([name, x.every(Number.isFinite), top > .1 && top < .8, x.length <= 2 * RATE]).toEqual([name, true, true, true])
     expect([name, Math.abs(x[0]) < .001, Math.abs(x.at(-1)!) < .001]).toEqual([name, true, true])
   }
 })

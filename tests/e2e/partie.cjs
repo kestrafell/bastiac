@@ -559,6 +559,31 @@ const scenarios = (base) => ({
     assert.deepEqual([await heard(), g.errors, g.outside], [2, [], []])
   },
 
+  async 'le son sort vraiment, même quand la mémoire du navigateur est refusée'(browser) {
+    const g = await open(browser, 'about:blank#', { id: 'danse' })
+    await g.page.addInitScript(() => {
+      window.peak = 0
+      Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('refusé', 'SecurityError') } })
+      const connect = AudioNode.prototype.connect
+      AudioNode.prototype.connect = function (to, ...x) {
+        if (to instanceof AudioDestinationNode) {
+          const ear = this.context.createAnalyser()
+          const heard = new Float32Array(ear.fftSize)
+          connect.call(this, ear)
+          const listen = () => { ear.getFloatTimeDomainData(heard); window.peak = Math.max(window.peak, ...heard); setTimeout(listen, 10) }
+          listen()
+        }
+        return connect.call(this, to, ...x)
+      }
+    })
+    await g.page.goto(base)
+    await openMini(g, 'danse')
+    await g.press('Mettre le son')
+    await g.page.getByRole('button', { name: 'Couper le son' }).waitFor()
+    await g.page.waitForFunction(() => window.peak > .1)
+    assert.deepEqual(g.errors, [])
+  },
+
   async 'une seule petite affaire sur l\'accueil, et plus aucune quand on connaît le jeu'(browser) {
     const g = await open(browser, base, { id: 'galette', shelf: true, empty: true })
     const seen = () => g.page.locator('.taster').evaluateAll((all) => all.map((x) => x.dataset.key))

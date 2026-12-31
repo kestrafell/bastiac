@@ -202,7 +202,10 @@ const soundButton = (): HTMLButtonElement | undefined => {
   const { sound } = c
   if (!sound) return undefined
   const text = (on: boolean): string => on ? 'Couper le son' : 'Mettre le son'
-  const toggle = button(text(soundOn()), () => { toggle.textContent = text(switchSound(sound)) }, { 'data-key': 'son' })
+  const toggle = button(text(soundOn()), () => {
+    const on = switchSound(sound)
+    toggle.replaceChildren(text(on), on ? h('span', { class: 'small hint' }, 'Rien entendu ? Monte le volume, et quitte le mode silencieux.') : '')
+  }, { 'data-key': 'son' })
   return toggle
 }
 /** Hors d'une affaire, `from` manque. La carte est nommée, jamais recopiée. */

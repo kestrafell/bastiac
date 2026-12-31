@@ -6,6 +6,8 @@ import { readJson, writeJson } from './save'
 /** Des bruits courts, fabriqués par du code. Coupés au départ, et jamais un indice : ils suivent un geste ou un résultat déjà écrit à l'écran. */
 export const RATE = 44_100
 const KEY = 'bastiac.son'
+/** Un téléphone a un petit haut-parleur : les bruits, courts, s'y perdent vite. */
+const LOUD = 2
 
 /** L'onde d'un bruit. Le même calcul donne toujours le même son. */
 export function wave(from: Sound, name: Noise): Float32Array<ArrayBuffer> {
@@ -17,11 +19,13 @@ export function wave(from: Sound, name: Noise): Float32Array<ArrayBuffer> {
   for (let i = 0; i < out.length; i++) out[i] = paints.reduce((sum, paint) => sum + paint(i / RATE, noise), 0)
   const top = out.reduce((m, x) => Math.max(m, Math.abs(x)), 0)
   // Un départ et une fin en douceur : sans eux, le haut-parleur claque.
-  for (let i = 0; i < out.length; i++) out[i] *= peak / top * Math.min(1, i / 60, (out.length - 1 - i) / 900)
+  for (let i = 0; i < out.length; i++) out[i] *= LOUD * peak / top * Math.min(1, i / 60, (out.length - 1 - i) / 900)
   return out
 }
 
-export const soundOn = (): boolean => readJson(KEY) === true
+/** Gardé aussi ici : un aperçu dans une application peut refuser la mémoire du navigateur. */
+let on: boolean | undefined
+export const soundOn = (): boolean => on ??= readJson(KEY) === true
 let studio: AudioContext | undefined
 const ready = new Map<string, AudioBuffer>()
 
@@ -46,7 +50,8 @@ export function noise(from: Sound, name: Noise): void {
 }
 
 export function switchSound(from: Sound): boolean {
-  writeJson(KEY, !soundOn())
-  noise(from, 'epingle')
+  on = !soundOn()
+  writeJson(KEY, on)
+  noise(from, 'trouve')
   return soundOn()
 }
