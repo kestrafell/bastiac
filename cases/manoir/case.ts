@@ -211,6 +211,7 @@ export const manoir: Case = {
     date: 'décembre 2026',
   },
   summary: 'Un manoir sous la neige, novembre 1991',
+  sound: 'crayon',
   intro: 'Un vendredi de novembre 1991. Edmond Sauvaire, ancien industriel, est mort dans son bureau, au pied du petit escalier, une tasse de tisane renversée près du poêle. C\'était entre dix heures et demie et onze heures du soir. La neige tombe depuis dix heures. Plus tard, Basile Tessan, l\'intendant, a trouvé le corps et sonné la cloche d\'alarme. Un voisin l\'a entendue et a prévenu le village. À minuit, tu arrives avec la commissaire Bastiac. La neige bloque la route derrière vous. Dans la maison, il y a cinq suspects.',
   suspects: [
     { id: 'solange', name: 'Solange Maes', who: 'médecin de la famille' },

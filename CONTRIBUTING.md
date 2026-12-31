@@ -73,6 +73,13 @@ Une petite affaire est le meilleur premier essai : quatre personnes, une quinzai
 
 Son message donne l'affaire, l'édition et la carte. Un texte pas clair se corrige sans rien changer d'autre. Un indice faux ou injuste demande une nouvelle édition, voir `README.md`. Si la leçon sert aux autres, note-la ici.
 
+## Les sons
+
+- Cinq bruits courts, les mêmes moments partout : ranger, épingler, trouver, se tromper, finir. Seule la matière change.
+- Choisis une matière dans `engine/ui/noises.ts` et écris son nom dans `sound`, ou ajoutes-en une. Sans `sound`, l'affaire reste muette, et c'est permis.
+- Le son est coupé au départ. Il ne donne jamais d'indice : on doit pouvoir tout jouer sans entendre.
+- Pas de musique, pas de voix, et aucun enregistrement pris ailleurs.
+
 ## Avant d'envoyer
 
 - Le contenu est original, voir `LICENSING.md`. Cherche ton titre, tes noms et ton idée centrale sur le web.

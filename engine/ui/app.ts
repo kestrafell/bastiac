@@ -21,7 +21,8 @@ import { backup, restore as useCode, shareShelf } from './backup'
 import { SERVICE } from './ballot'
 import { share, type Share } from './share'
 import { report } from './report'
-import { noise, soundOn, switchSound, type Noise } from './sound'
+import type { Noise } from './noises'
+import { noise, soundOn, switchSound } from './sound'
 import { ideaCount, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { keep, online } from './offline'
@@ -195,12 +196,13 @@ function transfer(): void {
 }
 
 const keepShelf = (): Promise<boolean> => keep(onShelf(CASES))
-const hear = (x: Noise): void => { if (c.sound) noise(x) }
+const hear = (x: Noise): void => { if (c.sound) noise(c.sound, x) }
 /** Coupé au départ : on joue souvent là où il ne faut pas faire de bruit. */
-const soundButton = (): HTMLElement | undefined => {
-  if (!c.sound) return undefined
+const soundButton = (): HTMLButtonElement | undefined => {
+  const { sound } = c
+  if (!sound) return undefined
   const text = (on: boolean): string => on ? 'Couper le son' : 'Mettre le son'
-  const toggle = button(text(soundOn()), () => { toggle.textContent = text(switchSound()) }, { 'data-key': 'son' })
+  const toggle = button(text(soundOn()), () => { toggle.textContent = text(switchSound(sound)) }, { 'data-key': 'son' })
   return toggle
 }
 /** Hors d'une affaire, `from` manque. La carte est nommée, jamais recopiée. */
@@ -649,9 +651,8 @@ const foundList = (keys: string[]): HTMLElement => h('ul', {}, ...keys.map((key)
 
 function notebook(): void {
   const sound = soundButton()
-  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found), ...c.oracle ? trust() : [],
-    sound && h('div', { class: 'stack' }, sound)],
-    problem('Pendant la partie', c, s.pile[0] === undefined ? undefined : label(card(s.pile[0]))), button('Fermer', close))
+  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found), ...c.oracle ? trust() : []],
+    ...sound ? [sound] : [], problem('Pendant la partie', c, s.pile[0] === undefined ? undefined : label(card(s.pile[0]))), button('Fermer', close))
 }
 
 // ---------- Accusation et fin ----------

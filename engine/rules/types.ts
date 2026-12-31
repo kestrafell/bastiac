@@ -6,6 +6,9 @@ export interface Look {
   style?: 'roman' | 'affiche' | 'papier' | 'ecole' | 'plaquette' | 'ecran' | 'tirage'
 }
 
+/** La matière des bruits, dans engine/ui/noises.ts : photo, mine de plomb, canal, train, écran, papier découpé, craie, plume. */
+export type Sound = 'tirage' | 'crayon' | 'eau' | 'rail' | 'ecran' | 'papier' | 'craie' | 'plume'
+
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
 /** « double » : un innocent qui ment deux fois avant de dire vrai, dans les enquêtes `twice`. */
 export type Role = 'honnete' | 'menteur' | 'double' | 'coupable'
@@ -123,8 +126,8 @@ export interface Case {
   oracle?: { name: string; sure: number; /** Ce qui l'a trompée, raconté à la fin. */ epilogue: string }
   /** Chaque enquête peut avoir son identité. Sans valeur : la mine de plomb sur papier crème. */
   look?: Look
-  /** Les bruits de cette enquête. À l'essai : « tirage » seulement. Sans valeur : pas de son, et pas de bouton. */
-  sound?: 'tirage'
+  /** La matière de ses bruits. Sans valeur : pas de son, et pas de bouton. */
+  sound?: Sound
   /** Combien de personnes disent faux sans être la réponse à « Qui ? », par mensonge ou par erreur. À zéro, celle qu'on prend en défaut est la bonne : les cartes doivent brouiller la piste autrement, par le tirage. */
   liars: number
   /** Un des innocents qui mentent le fait deux fois. Le tirage choisit lequel. */

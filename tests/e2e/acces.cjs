@@ -74,7 +74,7 @@ main({
     await g.press('Commencer')
     const done = await g.page.evaluate(() => {
       document.querySelector('[data-key=carnet]').click()
-      document.querySelector('dialog button:last-of-type').click()
+      Array.from(document.querySelectorAll('dialog button')).at(-1).click()
       dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
       return JSON.parse(localStorage.getItem('bastiac.partie.manoir')).board.length
     })

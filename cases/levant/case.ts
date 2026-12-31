@@ -268,6 +268,7 @@ export const levant: Case = {
   // Une affiche de voyage des années 30 : crème, noir et vermillon.
   look: { paper: '#f3e6c8', lead: '#17130f', soft: '#584a3a', edge: '#8a7048', white: '#fffaec', accent: '#a82a17', style: 'affiche' },
   summary: 'Un train de nuit bloqué à la frontière suisse, mars 1937',
+  sound: 'rail',
   intro: 'Mars 1937. Le rapide de nuit Paris-Venise s\'arrête à Vallorbe, première gare suisse, aux portes de la vallée des horlogers. Plus loin, la montagne a glissé sur la voie. Dans le hall, deux horloges se touchent, la française et la suisse. Le train garde l\'heure française. Quand il dit deux heures, la gare dit trois heures. À trois heures dix à la gare, la vitre de la cabine 7 éclate. La porte n\'est pas fermée à clé. Edgar Morvane, marchand d\'armes, est au sol, au pied du lit. Il est seul, et il est mort. Cinq personnes ne dormaient pas. Judith Bastiac et toi, qui la secondes, passiez la nuit à l\'hôtel de la gare. Le chef de gare vient frapper à votre porte : la police et le médecin sont de l\'autre côté de l\'éboulement. Bastiac examine le corps à la lampe, et ne voit rien de net. Elle interdit qu\'on le déplace. Au petit jour, elle réunit les cinq dans le hall, sous les deux horloges.',
   advice: 'Deux heures dix au train, c\'est trois heures dix à la gare. Chaque montre suit l\'un ou l\'autre : ta première carte dit laquelle.',
   suspects: NAMES.map(([id, name, who]) => ({ id, name, who, mark: { text: `montre : ${watchOf(id)}`, short: watchOf(id) }, secret: suspects.find((x) => x.id === id)!.secret })),

@@ -270,6 +270,7 @@ export const clarte: Case = {
   // Un écran blanc et froid, un seul violet. Le jaune est réservé à Bastiac.
   look: { paper: '#eef1f7', lead: '#0e0f16', soft: '#474c5e', edge: '#757c90', white: '#ffffff', accent: '#4b24c9', style: 'ecran' },
   summary: 'Une jeune entreprise et sa machine, mars 2031',
+  sound: 'ecran',
   intro: 'Mars 2031. Dans quelques heures, une jeune entreprise présentera au monde Clarté, une machine qui prétend tout déchiffrer. Tristan Vauquelin l\'a créée. Hier soir, vers onze heures et demie, le dernier pot s\'est terminé, et l\'immeuble s\'est fermé jusqu\'au matin. À sept heures, on trouve Tristan sur le sol de la salle des serveurs, sans une goutte de sang. Sa montre note chaque battement de son cœur : le dernier est à 23 h 41. Il n\'y a pas de caméra dans cette salle : il y rangeait ses secrets. Cinq personnes ont passé la nuit ici. Clarté a déjà donné un nom, et la presse attend dehors. La commissaire Bastiac a éteint le grand écran et sorti son stylo. Elle ne travaille qu\'avec toi.',
   advice: 'Clarté ne ment jamais, mais on peut la tromper. Ne regarde pas le pourcentage : regarde d\'où il vient. Et se faire prendre deux fois ne fait pas de quelqu\'un un assassin.',
   twist: { title: 'Ce que croit Clarté', text: 'En haut de l\'écran, tu vois le nom qu\'elle accuse. Elle est toujours sûre à 94 %, et elle croit tout ce qu\'on lui dit. Fais tomber une déclaration : elle accuse la personne qui mentait. Lis sa nouvelle version : Clarté la croit de nouveau. Ton carnet montre à qui elle fait confiance, et pourquoi.' },

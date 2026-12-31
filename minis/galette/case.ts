@@ -38,6 +38,7 @@ export const galette: Case = {
   },
   // Du papier découpé, un soir d'hiver : bleu de neige, bleu de nuit, rouge de couronne.
   look: { paper: '#dde8f1', lead: '#15233f', soft: '#3f5270', edge: '#5d7390', white: '#fdfcf7', accent: '#a5301c', style: 'papier' },
+  sound: 'papier',
   intro: 'Le samedi 6 janvier 1979, tu tires les rois chez la commissaire Bastiac, avec trois de ses voisins. Dans la cuisine, sous une cloche en verre, elle a laissé la part du pauvre, sur une assiette à fleurs : celle qu\'on garde pour qui viendrait frapper. Vers neuf heures, tu sors au balcon avec elle, voir tomber la neige. Elle est si épaisse qu\'on ne distingue plus la rue. Les autres partent chacun de leur côté. Un quart d\'heure plus tard, la cloche est posée sur la table. La part a disparu, et l\'assiette aussi.',
   suspects: [
     { id: 'marius', name: 'Marius Tessier', who: 'retraité, au deuxième', secret: 'Marius Tessier postait une lettre à son frère Émile. Ils ne se parlaient plus depuis douze ans. Il l\'avait recommencée trois fois. Il n\'a pas osé le dire à table, alors il a parlé de son journal.' },

@@ -43,6 +43,7 @@ export const sept: Case = {
   // Une plaquette de poésie : du blanc, du noir, un seul bleu.
   look: { paper: '#f8f6f0', lead: '#1b1b1d', soft: '#55524d', edge: '#817c73', white: '#fffffd', accent: '#1f3f94', style: 'plaquette' },
   twist: { title: 'Le poème', text: 'Il reste sous tes yeux toute la partie. Bastiac en est sûre : il raconte l\'endroit et l\'époque où on l\'a écrit. Reste à savoir où, et qui parle. Pour le confronter, glisse une carte vers le haut, puis touche un vers. Une carte du tableau se confronte aussi : touche-la d\'abord.' },
+  sound: 'plume',
   intro: 'Samedi 20 novembre 1954. Tu accompagnes la commissaire Bastiac à une soirée de poésie, à la librairie Aubin. Le poète Léonce Varenne y présente son livre, imprimé en douze exemplaires numérotés. À l\'entracte, quelqu\'un ouvre le numéro sept : il y manque une page. Varenne pâlit, et refuse de dire ce qu\'il y avait dessus. Bastiac prend un autre exemplaire, le numéro trois, et y retrouve la page. C\'est un poème de sept vers, celui que Varenne a lu au début de la soirée. Elle te le tend.',
   suspects: [
     { id: 'leonce', name: 'Léonce Varenne', who: 'poète, il lit ce soir', secret: 'Léonce Varenne n\'a pas écrit ce poème. En 1943, il était caché dans la cave d\'Anselme Rey, et Rosalie aussi. Elle le lui a laissé un matin, en montant. Il l\'a gardé onze ans, puis il l\'a signé. Il trouvait qu\'« Avril » sonnait mal. Il a mis « Mai ». Le nom au bord, il ne l\'a jamais cherché. Il avait peur que ce ne soit pas le sien.' },

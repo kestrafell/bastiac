@@ -38,6 +38,7 @@ export const faute: Case = {
   },
   // Un cahier d'écolier : encre violette, marge rouge.
   look: { paper: '#f3f0e6', lead: '#2a2150', soft: '#544c78', edge: '#756e9c', white: '#fffefa', accent: '#ab2424', style: 'ecole' },
+  sound: 'craie',
   intro: 'Le mardi 19 juin 1962, tu accompagnes la commissaire Bastiac dans l\'école d\'un bourg. Les élèves des environs viennent y passer le certificat d\'études, et sa nièce aussi. Les sujets attendaient dans une grande enveloppe de l\'inspection, au fond d\'une armoire. Pendant la nuit, on l\'a ouverte, puis recollée. Sur le bureau du maître, il y a un billet sans signature, en capitales : « TOUT LE MONDE CONNAIS LA DICTÉE. » Si c\'est vrai, l\'examen est annulé pour tous.',
   suspects: PEOPLE,
   // Ici, la deuxième question est « Qui a écrit le billet ? ».
