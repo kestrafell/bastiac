@@ -77,9 +77,9 @@ const suspects: SuspectCards[] = [
   },
   {
     id: 'denis',
-    says: '« Je suis en vacances. Hélène est mon ex-femme. Notre fils Julien s\'est noyé ici en 1986. J\'ai des bougies pour sa croix. Après la panne, j\'ai joué de l\'harmonica à bord, jusqu\'à minuit. »',
+    says: '« Je suis en vacances. Hélène est mon ex-femme. Son frère Julien, mon ami, s\'est noyé ici en 1986. J\'ai des bougies pour sa croix. Après la panne, j\'ai joué de l\'harmonica à bord, jusqu\'à minuit. »',
     witness: {
-      by: 'odile', fits: '« Vers onze heures, j\'ai reconnu la chanson, sur le bateau de Denis. Il la jouait déjà à son petit, le soir, pour l\'endormir. »',
+      by: 'odile', fits: '« Vers onze heures, j\'ai reconnu la chanson, sur le bateau de Denis. Il la jouait déjà avec son ami Julien, il y a dix ans. »',
       breaks: '« Vers onze heures, les grenouilles chantaient tout contre le bateau de Denis. Elles se taisent dès qu\'on joue ou qu\'on bouge à bord. »',
       type: 'spatiale', explain: 'Les grenouilles se taisent dès qu\'on joue à bord, et elles chantaient. Denis ne jouait pas.',
     },
@@ -143,7 +143,7 @@ const options: OptionCards[] = [
   },
   {
     axis: 'mobile', id: 'vengeance', others: ['dette', 'silence'], key: 'garde',
-    paperTitle: 'Un rapport de 1986', paper: '« Noyade d\'un enfant dans l\'écluse, le 9 août. L\'éclusier était de repos ce jour-là. Il n\'a rien pu faire. »',
+    paperTitle: 'Un rapport de 1986', paper: '« Noyade d\'un homme de trente ans dans l\'écluse, le 9 août. L\'éclusier était de repos ce jour-là. Il n\'a rien pu faire. »',
     traceTitle: 'Le vieux planning', text: 'Août 1986, punaisé derrière l\'armoire de sa chambre. Tu cherches la case du 9.',
     fits: 'On y lit : « Firmin, repos. » L\'encre a jauni avec le papier.', breaks: 'On y lit : « Firmin, de garde. » Quelqu\'un a essayé de gratter.',
     type: 'motif', explain: 'Firmin était de garde le jour de la noyade, et il l\'a caché.',
@@ -226,8 +226,8 @@ export const ecluse: Case = {
     { id: 'plan', culprit: 'helene', method: 'somnifere', motive: 'silence',
       story: 'Les nouvelles portes de l\'écluse étaient dangereuses. Hélène Sorbier le savait, et elle avait signé quand même. Firmin avait trouvé l\'erreur sur le plan et il allait prévenir le journal. Elle est passée le voir, comme pour s\'excuser, et elle a mis dix comprimés dans son café. Quand il a vacillé au bord du sas, elle l\'a poussé d\'une main.' },
     { id: 'garde', culprit: 'helene', method: 'vannes', motive: 'vengeance',
-      story: 'Hélène Sorbier avait demandé ce chantier pour une seule raison : lire les archives de l\'écluse. Le 9 août 1986, Firmin était de garde. Il avait bu, et il n\'a pas entendu Julien appeler. Cette nuit, il dégageait la branche en bas de l\'échelle quand elle a forcé l\'armoire et ouvert les vannes. Elle lui a laissé le temps de comprendre pourquoi.' },
+      story: 'Hélène Sorbier avait demandé ce chantier pour une seule raison : lire les archives de l\'écluse. Le 9 août 1986, Firmin était de garde. Il avait bu, et il n\'a pas entendu Julien, le frère d\'Hélène, appeler. Cette nuit, il dégageait la branche en bas de l\'échelle quand elle a forcé l\'armoire et ouvert les vannes. Elle lui a laissé le temps de comprendre pourquoi.' },
     { id: 'aout', culprit: 'denis', method: 'passerelle', motive: 'vengeance',
-      story: 'Chaque été, Denis Lavergne revenait photographier l\'écluse. Cette année, il a photographié un vieux planning, derrière une armoire. Firmin était de garde le jour où Julien s\'est noyé, et il avait menti à tout le monde. Après la dernière ronde, Denis a retiré deux goupilles de la passerelle. Puis, depuis l\'autre rive, il a crié le prénom de son fils. Firmin est venu.' },
+      story: 'Chaque été, Denis Lavergne revenait photographier l\'écluse. Cette année, il a photographié un vieux planning, derrière une armoire. Firmin était de garde le jour où Julien s\'est noyé, et il avait menti à tout le monde. Après la dernière ronde, Denis a retiré deux goupilles de la passerelle. Puis, depuis l\'autre rive, il a crié le prénom de son ami. Firmin est venu.' },
   ],
 }

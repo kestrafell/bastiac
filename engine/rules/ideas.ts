@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /** Une idée d'enquête. Chaque ligne peut rester vide : quelqu'un d'autre la complétera. */
 export const FIELDS = {
-  title: 'Titre', place: 'Où et quand', victim: 'La victime', suspects: 'Les suspects', lie: 'Le mensonge',
+  title: 'Titre', place: 'Où et quand', victim: 'Ce qui est arrivé', suspects: 'Les personnes', lie: 'Ce qui trompe',
 } as const
+/** Les noms d'avant, dans les idées déjà partagées. */
+const OLD: Partial<Record<Field, string>> = { victim: 'La victime', suspects: 'Les suspects', lie: 'Le mensonge' }
 export type Field = keyof typeof FIELDS
 export type Idea = Record<Field, string>
 
@@ -29,7 +31,8 @@ export function textToIdea(text: string): Idea | undefined {
   const idea = emptyIdea()
   for (const line of text.split(/\r?\n/)) {
     const [, name, value] = /^\s*([^:]+?)\s*:(.*)$/.exec(line) ?? []
-    const field = NAMES.find((x) => FIELDS[x].toLowerCase() === name?.replace(/\s+/g, ' ').toLowerCase())
+    const said = name?.replace(/\s+/g, ' ').toLowerCase()
+    const field = NAMES.find((x) => [FIELDS[x], OLD[x]].some((y) => y !== undefined && y.toLowerCase() === said))
     if (field) idea[field] = oneLine(value)
   }
   return NAMES.some((x) => idea[x]) ? idea : undefined

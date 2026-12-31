@@ -11,7 +11,7 @@ export const link = (href: string, text: string): HTMLElement => h('a', { href, 
 /** Ce qu'est le jeu, et qui le fait. */
 export const about = (): HTMLElement[] => [
   logo(),
-  h('p', {}, 'Bastiac est une série d\'enquêtes. Tu tries des cartes, tu confrontes celles qui se contredisent, puis tu dis qui, comment et pourquoi. L\'histoire et les personnages sont inventés.'),
+  h('p', {}, 'Bastiac est une série d\'enquêtes. Tu tries des cartes, tu confrontes celles qui se contredisent, puis tu dis ce qui s\'est passé. L\'histoire et les personnages sont inventés.'),
   h('p', {}, SERVICE === ''
     ? 'Tout est gratuit, sans publicité ni achat. Le jeu tourne dans ton navigateur, sans rien installer. Rien n\'est envoyé : ta partie et tes solutions trouvées restent dans ce navigateur.'
     : 'Tout est gratuit, sans publicité ni achat. Le jeu tourne dans ton navigateur, sans rien installer. Ta partie et tes solutions trouvées restent dans ce navigateur. Le jeu ne va en ligne, sur kestrafell.com, dans deux cas : pour lire les étoiles et les idées quand tu ouvres le catalogue ou les idées, et quand tu touches un bouton pour envoyer une note ou une idée. En lecture, il n\'envoie rien sur toi. Ta note part avec les raisons que tu as cochées et un numéro tiré au sort, sans ton nom. Ton idée part avec le nom à citer, si tu en donnes un. Pour freiner les abus, le site compte les envois du jour par adresse internet, sous une forme brouillée, effacée au premier envoi du lendemain.'),

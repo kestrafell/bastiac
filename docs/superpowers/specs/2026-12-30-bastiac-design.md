@@ -52,6 +52,7 @@ Côté technique, le web est retenu contre Godot et Flutter. Les jeux Kestrafell
 - L'allure de Bastiac peut changer d'une enquête à l'autre (images `bastiac` et `bastiac-sourire` de l'enquête), **tant qu'elle reste une femme**. Sa voix, elle, ne change pas. Elle peut aussi changer d'époque et de métier : en 1937, elle est de passage dans une gare suisse, et le chef de gare vient la chercher.
 - La commissaire **Judith Bastiac** revient dans chaque enquête. Le joueur est son adjoint ou son adjointe, et le jeu lui dit « tu » sans jamais préciser son genre. L'introduction de chaque enquête dit où il ou elle se trouve dans l'histoire.
 - Bastiac parle peu : une phrase au début, une au verdict, une remarque sèche quand une confrontation est fausse. **Elle ne donne jamais d'indice.** Ses remarques sont tirées sans regarder la solution. Les auteurs reçoivent une fiche du personnage, pour que sa voix reste la même.
+- **La forme d'une enquête est libre** : pas forcément un meurtre, ni des menteurs, ni un coupable. Ses mots à elle sont dans `words`. Aucun enfant victime, même dans le passé d'un personnage. Les limites sont dans `CONTRIBUTING.md`.
 - Aucune histoire ne relie les enquêtes. On peut en ajouter ou en retirer une sans casser les autres.
 - Une enquête compte 4 à 6 suspects, plus la victime. **Chaque suspect est coupable dans au moins une intrigue.** Sinon, un habitué saurait qui est toujours innocent.
 

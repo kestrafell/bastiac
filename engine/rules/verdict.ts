@@ -8,7 +8,8 @@ export interface Answer { qui: string; comment: string; pourquoi: string }
 export type Verdict = 'resolue' | 'intuition' | 'fragile' | 'erreur'
 export const AXES: readonly Axis[] = ['qui', 'comment', 'pourquoi']
 /** Les questions que pose cette enquête. */
-export const axesOf = (c: Case): readonly Axis[] => c.methods.length > 0 ? AXES : AXES.filter((x) => x !== 'comment')
+export const axesOf = (c: Case): readonly Axis[] =>
+  AXES.filter((x) => x === 'qui' || (x === 'comment' ? c.methods : c.motives).length > 0)
 
 /** Les paires qui se contredisent dans une partie, par leur clé. */
 export function clashesIn(c: Case, p: Party): string[] {

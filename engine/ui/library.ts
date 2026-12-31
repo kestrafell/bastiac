@@ -323,6 +323,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       back('← Idées', () => { ideas(); t.enter() }),
       t.heading('h1', 'Ton idée'),
       h('p', { class: 'small', role: 'status' }, idea.sent ? `Proposée le ${idea.sent}. Elle paraîtra après relecture, si elle est retenue. Ce que tu changes maintenant reste ici.` : 'Elle s\'enregistre toute seule. Laisse vide ce que tu ne sais pas encore.'),
+      h('p', { class: 'small' }, 'Un vol, une lettre, un malentendu : il ne faut ni mort ni menteur. Une seule chose est exclue d\'avance : faire du mal à un enfant, ou le faire disparaître.'),
       ...lines,
       h('div', {}, h('p', {}, 'Ta note'), starRow(nameOf(idea), () => readStars(`idee:${idea.id}`), (n) => writeStars(`idee:${idea.id}`, n))),
       h('div', { class: 'stack' },
@@ -371,7 +372,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
     t.dialog('Proposer ton idée ?', [
       h('p', {}, 'Elle part vers kestrafell.com pour être relue. Si elle est retenue, tout le monde pourra la lire, voter et la compléter.'),
       h('label', { class: 'ask' }, 'Nom à citer, si tu veux (il sera public)', name),
-      h('p', { class: 'small' }, 'Envoie seulement une idée à toi. Tu acceptes qu\'elle soit corrigée et partagée sous la même licence que le jeu, GPL 3 ou ultérieure.'), said,
+      h('p', { class: 'small' }, 'Envoie seulement une idée à toi, sans enfant victime ni acte montré en exemple. Tu acceptes qu\'elle soit corrigée et partagée sous la même licence que le jeu, GPL 3 ou ultérieure.'), said,
     ], go, t.button('Pas maintenant', t.close))
   }
 

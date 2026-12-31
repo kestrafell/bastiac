@@ -41,6 +41,7 @@ export interface Contradiction { cards: [string, string]; type: ClashType; expla
   /** Cette preuve dit où était ce suspect : il n'a plus d'autre version à donner. */
   clears?: string
   proves?: Axis }
+/** `culprit` : la réponse à « Qui ? ». Ce n'est pas toujours quelqu'un qui a mal agi. */
 export interface Intrigue { id: string; culprit: string; method: string; motive: string; story: string
   /** Les innocents qui mentent, s'ils sont toujours les mêmes. */
   liars?: string[] }
@@ -60,28 +61,37 @@ export interface Lead { id: string; title: string; text?: string; suspect?: stri
 /** Le joueur choisit ses pistes au lieu de recevoir toute la pile 2. Au-delà de `free`, chacune coûte de la crédibilité. */
 export interface Leads { free: number; list: Lead[] }
 
-/** Une mini-affaire : quelques cartes, toujours dans le même ordre, une seule solution. Les premières cartes apprennent les gestes. */
-export interface Mini {
-  minutes: number
-  /** Comment on appelle ces gens : « voisins », « suspects ». */
-  people: string
-  /** Ce qu'on annonce : « plus difficile », par exemple. Le joueur range alors ses cartes seul, et rien ne dit s'il a ses preuves. Sans valeur : elle apprend à jouer. */
-  level?: string
+/** Les mots propres à une enquête. Une grande enquête sans meurtre, ou sans menteur, doit les écrire : sinon le jeu parle de meurtre et de mensonge. */
+export interface Words {
+  /** Comment on appelle ces gens : « voisins », « témoins ». Sans valeur : « suspects ». */
+  people?: string
   /** Les questions de la fin, si elles ne sont pas « Qui ? », « Comment ? », « Pourquoi ? ». */
   questions?: Partial<Record<Axis, string>>
   /** Ce que dit Bastiac au début. */
   hello: string
-  role: string
-  /** Combien mentent, et ce qu'il faut trouver. */
+  role?: string
+  /** Ce qu'il faut trouver, et combien mentent. Si personne ne ment, le dire. */
   rule: string
-  /** Un conseil au-dessus d'une carte, tant qu'elle attend d'être triée. Sans conseil, les gestes sont rappelés avant de jouer. */
-  coach: Record<string, string>
-  /** Ce que dit Bastiac à la fin : la personne accusée n'y est pour rien, c'est juste mais sans preuve, tout est prouvé. */
+  /** Ce que dit Bastiac à la fin : ce n'est pas la bonne personne, c'est juste mais sans preuve, tout est prouvé. */
   ending: { erreur: string; intuition: string; resolue: string }
-  /** Le titre au-dessus du secret de l'innocent qui mentait. */
-  liar: string
+  /** Le titre au-dessus du secret des innocents qui mentaient. */
+  liar?: string
   /** Un mot de la fin, sur ceux qui disaient vrai. */
   epilogue?: string
+  /** Personne n'est à accuser : le bouton dit « Conclure ». */
+  calm?: true
+}
+
+/** Une mini-affaire : quelques cartes, toujours dans le même ordre, une seule solution. Les premières cartes apprennent les gestes. */
+export interface Mini extends Omit<Words, 'calm'> {
+  minutes: number
+  people: string
+  role: string
+  liar: string
+  /** Ce qu'on annonce : « plus difficile », par exemple. Le joueur range alors ses cartes seul, et rien ne dit s'il a ses preuves. Sans valeur : elle apprend à jouer. */
+  level?: string
+  /** Un conseil au-dessus d'une carte, tant qu'elle attend d'être triée. Sans conseil, les gestes sont rappelés avant de jouer. */
+  coach: Record<string, string>
 }
 
 /** La fiche d'une enquête, pour l'étagère et le catalogue. Une enquête entière en est une aussi. */
@@ -100,8 +110,9 @@ export interface Case {
   summary: string
   intro: string
   colophon: Colophon
-  /** Sans liste de méthodes, on ne demande pas « Comment ? ». */
   mini?: Mini
+  /** Sans valeur : un meurtre, des menteurs, un coupable. */
+  words?: Words
   /** Ce que cette enquête a de particulier, s'il faut le savoir avant de jouer. */
   advice?: string
   /** Avec des pistes, la pile 2 ne vient pas toute seule. */
@@ -112,7 +123,7 @@ export interface Case {
   oracle?: { name: string; sure: number; /** Ce qui l'a trompée, raconté à la fin. */ epilogue: string }
   /** Chaque enquête peut avoir son identité. Sans valeur : la mine de plomb sur papier crème. */
   look?: Look
-  /** Combien d'innocents mentent dans chaque partie. */
+  /** Combien de personnes disent faux sans être la réponse à « Qui ? », par mensonge ou par erreur. À zéro, celle qu'on prend en défaut est la bonne : les cartes doivent brouiller la piste autrement, par le tirage. */
   liars: number
   /** Un des innocents qui mentent le fait deux fois. Le tirage choisit lequel. */
   twice?: true
@@ -120,7 +131,9 @@ export interface Case {
   draws?: number
   /** `who` : qui il est, en quelques mots. Écrit sous son nom, sur chaque carte. `secret` : pourquoi il ment quand il est innocent, et où il était. Raconté à la fin. */
   suspects: (Named & { who: string; /** Un rappel montré à côté du nom sur ses cartes, et en un mot sur le tableau. */ mark?: { text: string; short: string }; secret?: string; /** Une phrase de plus, s'il a menti deux fois. */ again?: string })[]
+  /** Une liste vide : on ne demande pas « Comment ? ». */
   methods: Named[]
+  /** Une liste vide : on ne demande pas « Pourquoi ? ». */
   motives: Named[]
   cards: Card[]
   contradictions: Contradiction[]

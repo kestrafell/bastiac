@@ -10,7 +10,8 @@ import { accused, beliefs, type Belief } from '../rules/oracle'
 import { otherTime } from '../rules/clash'
 import type { Axis, Lead, Case, ClashType, Look, Party, ShownCard } from '../rules/types'
 import { axesOf, judge, truthOf, type Answer } from '../rules/verdict'
-import { HELLO, OVER_LINE, TIME_LINE, VERDICT_LINES, VERDICT_TITLES, WRONG_LINES } from './bastiac'
+import { OVER_LINE, TIME_LINE, WRONG_LINES } from './bastiac'
+import { wordsOf } from './words'
 import { h } from './dom'
 import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
@@ -283,21 +284,22 @@ function casePage(): void {
   const code = sentCode()
   const sent = code === undefined ? undefined : parseCode(c, code)
   const saved = load(c)
+  const words = wordsOf(c)
   show(
     h('main', { class: 'page' },
       h('div', { class: 'top' }, button('← Étagère', toShelf, { class: 'plain' })),
       h('div', { class: 'head' },
         h('img', { src: image('couverture'), alt: '', width: '900', height: '1200' }),
-        h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, c.mini ? `${c.suspects.length} ${c.mini.people}, ${c.cards.filter((x) => x.pile === 1 || x.pile === 2).length} cartes, ${c.mini.minutes} minutes.` : `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
+        h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, c.mini ? `${c.suspects.length} ${words.people}, ${c.cards.filter((x) => x.pile === 1 || x.pile === 2).length} cartes, ${c.mini.minutes} minutes.` : `${c.suspects.length} ${words.people}, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
       code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien vient d\'une autre édition de cette enquête. Commence une nouvelle partie, puis renvoie ton lien.'),
       outdated(c) ? h('p', { class: 'alert' }, `Cette enquête a changé depuis ta dernière partie, qui ne peut plus continuer. Tes solutions trouvées sont gardées.${c.news ? ` Ce qui change : ${c.news}` : ''}`)
         : news !== undefined && h('p', { class: 'alert' }, `Nouvelle édition. Ce qui change : ${news}`),
       h('p', { class: 'intro' }, c.intro),
-      bastiac(c.mini?.hello ?? HELLO, true),
+      bastiac(words.hello, true),
       heading('h2', 'Ton rôle'),
-      h('p', {}, c.mini?.role ?? 'Tu secondes Judith Bastiac. Elle interroge les suspects et fouille les lieux avec toi. À toi de trier ce qui en sort, et de trouver ce qui se contredit.'),
-      h('p', {}, c.mini?.rule ?? `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. Une personne prise en défaut change de version : vérifie aussi la nouvelle. À la fin, dis qui, comment et pourquoi.`),
-      !coached() && h('p', { class: 'rule' }, `Bord en pointillé : une déclaration ou un écrit, cela peut être faux. Bord plein : un constat${c.cards.some((x) => x.sure) ? ' ou un témoignage' : ''}, c'est toujours vrai.${!c.mini && c.cards.some((x) => x.sure) ? ' Même un menteur dit vrai quand il parle des autres.' : ''}`),
+      h('p', {}, words.role),
+      h('p', {}, words.rule),
+      !coached() && h('p', { class: 'rule' }, `Bord en pointillé : une déclaration ou un écrit, cela peut être faux. Bord plein : un constat${c.cards.some((x) => x.sure) ? ' ou un témoignage' : ''}, c'est toujours vrai.${words.trust}`),
       c.advice !== undefined && h('p', { class: 'rule' }, c.advice),
       c.twist !== undefined && heading('h2', c.twist.title),
       c.twist !== undefined && h('p', {}, c.twist.text),
@@ -305,7 +307,7 @@ function casePage(): void {
         sent && button('Jouer la partie reçue', () => ready(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
         button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => ready(drawParty(c, Math.random, lastOf(c))), { class: saved || sent ? '' : 'main' })),
-      heading('h2', `Les ${c.mini?.people ?? 'suspects'}`),
+      heading('h2', `Les ${words.people}`),
       h('div', { class: 'cast' }, ...c.suspects.map(({ id, name, who }) => h('div', { class: 'who' }, face(image(id)!), h('div', {}, h('p', { class: 'speaker' }, name), h('p', { class: 'small' }, who))))),
       // Une mini-affaire apprend ses gestes carte après carte.
       ...coached() ? [] : [heading('h2', 'Les gestes'),
@@ -314,7 +316,7 @@ function casePage(): void {
         h('li', {}, h('b', {}, '← Gauche'), ' : ranger la carte aux archives. Tu peux la relire, et la remettre au tableau. La première reprise de la partie est gratuite, les suivantes coûtent 1 point. Le geste marche aussi sur une carte épinglée.'),
         h('li', {}, h('b', {}, '↓ Bas'), ` : plus tard. La carte revient après toutes les autres. Tu peux le faire ${LATER} fois dans la partie.`),
         h('li', {}, h('b', {}, '↑ Haut'), ' : confronter la carte à une autre, déjà épinglée. Si elles ne se contredisent pas, tu perds 3 points.')),
-      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut accuser.`),
+      h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut ${words.verb}.`),
       button('Essayer les gestes', () => practise(casePage), { 'data-key': 'essai' }),
       !c.mini && rating()],
       colophon(c)))
@@ -386,7 +388,7 @@ function play(): void {
       c.oracle && !choosing && h('p', { class: 'oracle' }, h('b', {}, c.oracle.name), ` accuse : ${machine()}`),
       !s.over && !choosing && x && c.mini?.coach[x.id] !== undefined && h('p', { class: 'rule' }, c.mini.coach[x.id]),
       s.over
-        ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
+        ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis ' + wordsOf(c).order + '.'), top !== undefined && full(top))
         : view ?? (leads.length > 0 ? leadList(leads) : h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Pour confronter deux cartes du tableau, touche l\'une des deux. Tu peux aussi en reprendre aux archives. Sinon, accuse.'))),
       h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier${s.board.length === PLACES - 1 ? ', une place au tableau' : ''}` : '')),
       choosing
@@ -411,7 +413,7 @@ function play(): void {
     h('footer', {},
       button(`Archives (${s.archive.length})`, () => archives(), { 'data-key': 'archives', disabled: choosing }),
       button(`Carnet (${s.found.length})`, () => notebook(), { 'data-key': 'carnet', disabled: choosing }),
-      button('Accuser', accuse, { 'data-key': 'accuser', disabled: choosing, class: s.over || (!x && leads.length === 0) ? 'main' : canAccuse(s) ? '' : 'wait' })))
+      button(wordsOf(c).open, accuse, { 'data-key': 'accuser', disabled: choosing, class: s.over || (!x && leads.length === 0) ? 'main' : canAccuse(s) ? '' : 'wait' })))
   if (view) view.classList.toggle('tall', document.documentElement.scrollHeight > innerHeight + 8)
 }
 
@@ -630,14 +632,13 @@ function notebook(): void {
 
 // ---------- Accusation et fin ----------
 
-const QUESTIONS = { qui: 'Qui ?', comment: 'Comment ?', pourquoi: 'Pourquoi ?' }
-const question = (axis: Axis): string => c.mini?.questions?.[axis] ?? QUESTIONS[axis]
+const question = (axis: Axis): string => wordsOf(c).question(axis)
 const lists = () => ({ qui: c.suspects, comment: c.methods, pourquoi: c.motives })
 
 function accuse(): void {
   if (!canAccuse(s)) {
     const n = s.pile.length
-    return void dialog('C\'est trop tôt', [h('p', {}, `Trie encore ${n} carte${n > 1 ? 's' : ''}, et tu pourras accuser. Une nouvelle déclaration peut s'y ajouter.`)], button('Continuer', close, { class: 'main' }))
+    return void dialog('C\'est trop tôt', [h('p', {}, `Trie encore ${n} carte${n > 1 ? 's' : ''}, et tu pourras ${wordsOf(c).verb}. Une nouvelle déclaration peut s'y ajouter.`)], button('Continuer', close, { class: 'main' }))
   }
   const left = s.pile.length + s.second.length
   const proven = s.found.flatMap((key) => { const [a, b] = key.split('|'); return contradictionOf(c, a, b)?.proves ?? [] })
@@ -652,8 +653,8 @@ function accuse(): void {
     // Dans une grande enquête, le dire désignerait la personne qu'on vient de confondre.
     c.mini && helped(c) && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
     ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name, axis === 'qui' && h('span', { class: 'small job' }, c.suspects.find((x) => x.id === id)!.who)))))),
-  h('button', { type: 'submit', class: 'main' }, 'J\'accuse'))
-  dialog('Ton accusation', [
+  h('button', { type: 'submit', class: 'main' }, wordsOf(c).submit))
+  dialog(wordsOf(c).heading, [
     h('p', { class: 'small' }, `Pour que l'affaire soit résolue, il faut une preuve à chaque réponse : une contradiction notée dans ton carnet.${left > 0 ? ` Il te reste ${left} carte${left > 1 ? 's' : ''} à trier.` : ''}`),
     form], button('Pas encore', close))
 }
@@ -672,11 +673,11 @@ function end(answer: Answer): void {
   if (axes.every((axis) => answer[axis] === truth[axis])) addSolved(c, party.intrigue)
   // Les gestes sont appris : inutile de les refaire essayer.
   if (c.mini) markTrial()
-  const title = c.mini && verdict === 'erreur' ? 'Mauvaise piste' : VERDICT_TITLES[verdict]
+  const title = wordsOf(c).title(verdict)
   say(title)
   show(h('main', { class: 'page' },
     heading('h1', title),
-    bastiac((verdict === 'fragile' ? undefined : c.mini?.ending[verdict]) ?? VERDICT_LINES[verdict], verdict === 'resolue'),
+    bastiac(wordsOf(c).ending(verdict), verdict === 'resolue'),
     h('table', {},
       h('tr', {}, h('td', {}), h('th', { scope: 'col' }, 'Ta réponse'), h('th', { scope: 'col' }, 'La vérité'), h('th', { scope: 'col' }, 'Preuve')),
       ...axes.map((axis) => h('tr', {}, h('th', { scope: 'row' }, question(axis)),
@@ -686,7 +687,7 @@ function end(answer: Answer): void {
     h('p', {}, c.intrigues.find((i) => i.id === party.intrigue)!.story),
     c.oracle && h('p', {}, `${c.oracle.name} avait d'abord accusé ${c.suspects[party.draw! % c.suspects.length].name}, sûre à ${c.oracle.sure} %. ${c.suspects[party.draw! % c.suspects.length].id === truth.qui ? 'C\'était vrai. Par hasard.' : 'C\'était faux.'} ${c.oracle.epilogue}`),
     ...liarsEnd(party),
-    c.mini?.epilogue !== undefined && h('p', {}, c.mini.epilogue),
+    wordsOf(c).epilogue !== undefined && h('p', {}, wordsOf(c).epilogue),
     // Tout de suite après l'histoire : plus bas, peu de gens iraient.
     !c.mini && rating(),
     h('div', { class: 'stack' },
@@ -715,8 +716,9 @@ function end(answer: Answer): void {
 /** Ce que cachaient les menteurs innocents, si l'enquête le raconte. */
 function liarsEnd(party: Party): HTMLElement[] {
   const liars = c.suspects.filter(({ id }) => party.liars.includes(id))
+  if (liars.length === 0) return []
   if (liars.some(({ secret }) => secret === undefined)) return [h('p', {}, `${liars.map(({ name }) => name).join(' et ')} mentaient aussi, mais n'ont tué personne.`)]
-  return [heading('h2', c.mini?.liar ?? 'Ils ont menti, mais pas tué'), ...liars.map(({ id, secret, again }) => h('p', {}, secret, again !== undefined && roleOf(c, party, id) === 'double' && ` ${again}`))]
+  return [heading('h2', wordsOf(c).liar), ...liars.map(({ id, secret, again }) => h('p', {}, secret, again !== undefined && roleOf(c, party, id) === 'double' && ` ${again}`))]
 }
 
 function feedback(result: string): HTMLElement {

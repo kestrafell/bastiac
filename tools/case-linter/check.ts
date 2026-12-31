@@ -3,7 +3,7 @@ import { clash, minutes } from '../../engine/rules/clash'
 import { allParties, deal, intrigueOf, versionsIn } from '../../engine/rules/party'
 import { contradictionOf, CREDIBILITY, LEAD, pairKey } from '../../engine/rules/session'
 import type { Case, Contradiction } from '../../engine/rules/types'
-import { AXES, truthOf } from '../../engine/rules/verdict'
+import { axesOf, truthOf } from '../../engine/rules/verdict'
 
 /** `rule` suit la numérotation de la conception, section 5. */
 export interface Problem { rule: number; party?: string; card?: string; message: string }
@@ -64,7 +64,7 @@ export function checkCase(c: Case): Problem[] {
     for (const card of cards) if (!reached.has(card.id)) add(4, `La carte ${card.id} n'arrive jamais : aucune confrontation possible ne l'ouvre.`, card.id, where)
 
     const truth = truthOf(c, p)
-    for (const axis of AXES) {
+    for (const axis of axesOf(c)) {
       const proofs = present.filter((x) => x.proves === axis)
       if (proofs.length !== 1) add(5, `Il faut une seule preuve pour « ${axis} » dans chaque partie. Il y en a ${proofs.length}.`, undefined, where)
     }
@@ -137,6 +137,12 @@ function checkWriting(c: Case): Problem[] {
     }
   }
   text(c.intro, 'l\'introduction')
+  if (c.words) {
+    const { hello, rule, ending } = c.words
+    text(hello, 'la première phrase de Bastiac (words.hello)', undefined, MAX_TEXT)
+    text(rule, 'la règle de cette enquête (words.rule)', undefined, 400)
+    for (const [id, line] of Object.entries(ending)) text(line, `la phrase de fin « ${id} » (words.ending)`, undefined, MAX_TEXT)
+  } else if (c.liars === 0 && !c.mini) add('Aucun innocent ne ment : écris les mots de cette enquête (words), sinon le jeu annonce des menteurs.')
   for (const { id, who, mark } of c.suspects) {
     text(who, `qui est ${id}`, undefined, 40)
     if (mark !== undefined) {
@@ -194,8 +200,8 @@ function checkWriting(c: Case): Problem[] {
   }
   for (const i of c.intrigues) {
     known(c.suspects, i.culprit, 'Suspect')
-    known(c.methods, i.method, 'Méthode')
-    known(c.motives, i.motive, 'Mobile')
+    if (c.methods.length > 0) known(c.methods, i.method, 'Méthode')
+    if (c.motives.length > 0) known(c.motives, i.motive, 'Mobile')
     text(i.story, `le récit de ${i.id}`)
   }
   return problems
