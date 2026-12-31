@@ -4,8 +4,8 @@ import { h } from './dom'
 /** Ce qu'on partage : un message, et une image qui se comprend sans lui. */
 export interface Share { text: string; title: string; covers: string[]; lines: string[] }
 
-/** Où trouver le jeu. À remplacer par sa propre page quand elle existera. */
-const SITE = 'https://kestrafell.com/'
+/** Où trouver le jeu : l'adresse où il est ouvert. Le fichier unique n'en a pas, il donne le site du studio. */
+const SITE = import.meta.env.MODE === 'fichier' ? 'https://kestrafell.com/' : location.href.replace(/[?#].*$/, '')
 const W = 1080
 const H = 1350
 const FONT = '"Atkinson Hyperlegible", sans-serif'

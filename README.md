@@ -8,6 +8,10 @@ Ceci est un **prototype**. Il sert à savoir si les gestes et les déductions do
 
 ## Jouer
 
+En ligne : https://kestrafell.github.io/bastiac/
+
+Pour le lancer chez toi :
+
 Il faut Node 22.
 
 ```bash
@@ -21,6 +25,8 @@ npm run dev
 `npm run build` crée le site dans `dist/`, et `dist/bastiac-prototype.html` : tout le jeu dans un seul fichier, à envoyer ou à ouvrir directement.
 
 Sur le site, chaque enquête est un fichier à part. Celles de l'étagère sont gardées sur l'appareil et se jouent sans connexion. Les autres restent en ligne. En retirer une n'efface ni la partie, ni les solutions, ni la note.
+
+Chaque envoi sur `main` met le site à jour, si tous les tests passent. `public/` contient l'icône et l'image d'aperçu des liens.
 
 ## Écrire une enquête
 

@@ -93,3 +93,12 @@ Son message donne l'affaire, l'édition et la carte. Un texte pas clair se corri
 
 - Le contenu est original, voir `LICENSING.md`. Cherche ton titre, tes noms et ton idée centrale sur le web.
 - `npm test` contrôle la logique sur toutes les parties. Il ne dit pas si l'affaire est juste, claire ou émouvante : pour cela, il faut des joueurs.
+
+## Envoyer ton enquête
+
+1. Copie le dépôt (« Fork »), et écris dans ta copie.
+2. Lance `npm run check` et `npm test`. Le contrôle explique en français ce qui ne va pas.
+3. Signe tes envois : `git commit -s`. Cette ligne dit que le travail est de toi, ou que tu as le droit de le donner sous la licence du jeu. C'est le [DCO](https://developercertificate.org/), sans contrat ni papier.
+4. Ouvre une « pull request ». Ne dévoile pas la solution dans son titre : beaucoup de relecteurs veulent jouer d'abord.
+
+Une simple idée suffit aussi : un fichier texte dans `ideas/`.

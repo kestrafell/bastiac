@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 env:
@@ -27,3 +28,23 @@ jobs:
           "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/playwright/node_modules" >> "$GITHUB_ENV"
       - run: npm run e2e
+      # Seulement quand GitHub Pages est ouvert dans les réglages du dépôt, et jamais depuis une proposition.
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event.repository.has_pages && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+  en-ligne:
+    needs: tests
+    if: github.event.repository.has_pages && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
