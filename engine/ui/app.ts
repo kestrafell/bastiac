@@ -268,7 +268,7 @@ function casePage(): void {
       heading('h2', 'Ton rôle'),
       h('p', {}, c.mini?.role ?? 'Tu secondes Judith Bastiac. Elle interroge les suspects et fouille les lieux avec toi. À toi de trier ce qui en sort, et de trouver ce qui se contredit.'),
       h('p', {}, c.mini?.rule ?? `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. Une personne prise en défaut change de version : vérifie aussi la nouvelle. À la fin, dis qui, comment et pourquoi.`),
-      !coached() && h('p', { class: 'rule' }, `Bord en pointillé : une déclaration ou un écrit, cela peut être faux. Bord plein : un constat${c.cards.some((x) => x.sure) ? ' ou un témoignage' : ''}, c'est toujours vrai.`),
+      !coached() && h('p', { class: 'rule' }, `Bord en pointillé : une déclaration ou un écrit, cela peut être faux. Bord plein : un constat${c.cards.some((x) => x.sure) ? ' ou un témoignage' : ''}, c'est toujours vrai.${!c.mini && c.cards.some((x) => x.sure) ? ' Un menteur ne ment que sur lui-même.' : ''}`),
       c.advice !== undefined && h('p', { class: 'rule' }, c.advice),
       c.twist !== undefined && heading('h2', c.twist.title),
       c.twist !== undefined && h('p', {}, c.twist.text),
@@ -358,7 +358,7 @@ function play(): void {
       s.over
         ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
         : view ?? (leads.length > 0 ? leadList(leads) : h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Pour confronter deux cartes du tableau, touche l\'une des deux. Tu peux aussi en reprendre aux archives. Sinon, accuse.'))),
-      h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier` : '')),
+      h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier${s.board.length === PLACES - 1 ? '. Une seule place au tableau.' : ''}` : '')),
       choosing
         ? h('div', { class: 'moves one' }, button('Annuler', cancel, { 'data-key': 'annuler' }))
         : leads.length === 0 && h('div', { class: 'moves' },
@@ -437,7 +437,10 @@ function cancel(): void {
 function act(d: Direction): void {
   const id = s.pile[0]
   if (id === undefined || s.over || picking) return
-  if (d === 'gauche') { apply(archive(s)); say('') }
+  // Une nouvelle version lue rassure la machine : elle revient à un autre nom, et le dit.
+  const named = c.oracle && accused(c, s).suspect
+  const told = (): string => c.oracle && accused(c, s).suspect !== named ? `Nouvelle version vérifiée : ${c.oracle.name} change d'avis.` : ''
+  if (d === 'gauche') { apply(archive(s)); say(told()) }
   if (d === 'bas') {
     const before = card(id)
     const o = later(s)
@@ -448,7 +451,7 @@ function act(d: Direction): void {
   if (d === 'droite') {
     const o = pin(s)
     if (o.result === 'plein') { picking = { why: 'place', card: id }; say(`Tableau plein. Quelle carte archiver ?${s.restored ? ' La reprendre coûterait 1 point.' : ''}`) }
-    else { apply(o); say('') }
+    else { apply(o); say(told()) }
   }
   play()
 }
@@ -651,7 +654,7 @@ function end(answer: Answer): void {
         h('td', {}, nameOf(axis, truth[axis])), h('td', {}, proven.includes(axis) ? 'oui' : 'non')))),
     heading('h2', 'Ce qui s\'est passé'),
     h('p', {}, c.intrigues.find((i) => i.id === party.intrigue)!.story),
-    c.oracle && h('p', {}, `${c.oracle.name} avait d'abord accusé ${c.suspects[party.draw!].name}, sûre à ${c.oracle.sure} %. ${c.suspects[party.draw!].id === truth.qui ? 'C\'était vrai. Par hasard.' : 'C\'était faux.'}`),
+    c.oracle && h('p', {}, `${c.oracle.name} avait d'abord accusé ${c.suspects[party.draw!].name}, sûre à ${c.oracle.sure} %. ${c.suspects[party.draw!].id === truth.qui ? 'C\'était vrai. Par hasard.' : 'C\'était faux.'} ${c.oracle.epilogue}`),
     ...liarsEnd(party.liars),
     c.mini?.epilogue !== undefined && h('p', {}, c.mini.epilogue),
     // Tout de suite après l'histoire : plus bas, peu de gens iraient.

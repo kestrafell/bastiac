@@ -100,7 +100,7 @@ export interface Case {
   /** La règle propre à cette enquête. Elle se comprend sans avoir joué aux autres. */
   twist?: { title: string; text: string }
   /** Une machine qui accuse toujours quelqu'un, sûre d'elle à `sure` pour cent. Le tirage choisit son premier nom : il ne dit rien de la solution. */
-  oracle?: { name: string; sure: number }
+  oracle?: { name: string; sure: number; /** Ce qui l'a trompée, raconté à la fin. */ epilogue: string }
   /** Chaque enquête peut avoir son identité. Sans valeur : la mine de plomb sur papier crème. */
   look?: Look
   /** Combien d'innocents mentent dans chaque partie. */
