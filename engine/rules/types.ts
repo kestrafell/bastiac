@@ -2,8 +2,8 @@
 /** L'allure d'une enquête : papier, trait, texte discret, bords, cartes, couleur forte. */
 export interface Look {
   paper: string; lead: string; soft: string; edge: string; white: string; accent: string
-  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé ; « ecole », un cahier et un tableau noir ; « plaquette », un recueil de poésie. */
-  style?: 'roman' | 'affiche' | 'papier' | 'ecole' | 'plaquette'
+  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé ; « ecole », un cahier et un tableau noir ; « plaquette », un recueil de poésie ; « ecran », un écran blanc et froid. */
+  style?: 'roman' | 'affiche' | 'papier' | 'ecole' | 'plaquette' | 'ecran'
 }
 
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
@@ -99,6 +99,8 @@ export interface Case {
   leads?: Leads
   /** La règle propre à cette enquête. Elle se comprend sans avoir joué aux autres. */
   twist?: { title: string; text: string }
+  /** Une machine qui accuse toujours quelqu'un, sûre d'elle à `sure` pour cent. Le tirage choisit son premier nom : il ne dit rien de la solution. */
+  oracle?: { name: string; sure: number }
   /** Chaque enquête peut avoir son identité. Sans valeur : la mine de plomb sur papier crème. */
   look?: Look
   /** Combien d'innocents mentent dans chaque partie. */

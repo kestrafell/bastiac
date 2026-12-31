@@ -13,6 +13,9 @@
 @font-face { font-family: Garamond7; src: url(./fonts/eb-garamond-latin-400-normal.woff2); }
 @font-face { font-family: Garamond7; font-weight: 500; src: url(./fonts/eb-garamond-latin-500-normal.woff2); }
 @font-face { font-family: Garamond7; font-style: italic; src: url(./fonts/eb-garamond-latin-400-italic.woff2); }
+@font-face { font-family: Machine; src: url(./fonts/jetbrains-mono-latin-400-normal.woff2); }
+@font-face { font-family: Machine; font-weight: 600 700; src: url(./fonts/jetbrains-mono-latin-700-normal.woff2); }
+@font-face { font-family: Stylo; src: url(./fonts/patrick-hand-latin-400-normal.woff2); }
 /* Une mine de plomb sur du papier : les mêmes teintes que les dessins. */
 :root { --paper: #f4f0e7; --lead: #37363a; --soft: #5a5756; --edge: #837d72; --white: #fbf9f4; --accent: #37363a; }
 * { box-sizing: border-box; }
@@ -299,3 +302,28 @@ dialog > .stack:has(> :only-child) { position: sticky; bottom: -1rem; margin-bot
 [data-style=plaquette] button.slot { rotate: none; border-color: #0000; }
 [data-style=plaquette] button.slot::before { content: none; }
 [data-style=plaquette] span.slot { border: 1px solid #ffffff80; color: #ffffffd0; }
+
+/* « ecran » : un écran blanc et froid, sans une ombre. Seul Bastiac y met du jaune et de l'encre. */
+[data-style=ecran] :is(h1, h2, .oracle, .kind, .cred, .mark) { font-family: Machine, ui-monospace, monospace; }
+[data-style=ecran] h1 { font-size: 1.45rem; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; }
+[data-style=ecran] h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
+[data-style=ecran] .page > h2 { margin-top: .8rem; padding-top: .5rem; border-top: 3px solid var(--accent); }
+[data-style=ecran] .kind { font-size: .72rem; letter-spacing: -.03em; }
+[data-style=ecran] :is(button, .card, .rule, .mini, .face, .face img, .slot, dialog, fieldset, textarea, .head img) { border-radius: 0; }
+[data-style=ecran] .head img { width: 8rem; border: 0; }
+[data-style=ecran] .cred { color: var(--accent); }
+[data-style=ecran] .rule { border-left-color: var(--accent); }
+.oracle { padding: .15rem .5rem; background: var(--accent); color: var(--white); font-size: .8rem; line-height: 1.35; }
+.with-oracle { gap: .35rem; }
+[data-style=ecran] .board { background: radial-gradient(#757c9066 1px, #0000 1.5px) 0 0 / .8rem .8rem, #dfe4ee; box-shadow: none; }
+[data-style=ecran] button.slot { rotate: none; border: 1px solid var(--edge); box-shadow: none; }
+[data-style=ecran] button.slot::before { content: none; }
+[data-style=ecran] span.slot { border: 1px dashed var(--edge); color: var(--soft); background: #ffffff66; }
+/* Bastiac n'écrit qu'à la main : ce qu'elle dit, et le carnet. */
+[data-style=ecran] .bastiac { padding: .5rem; background: #ffe15a; }
+[data-style=ecran] .bastiac p:not(.small) { font: 1.2rem/1.15 Stylo, cursive; }
+[data-style=ecran] .bastiac .small { color: var(--lead); }
+[data-style=ecran] dialog[data-title=Carnet] { background: #ffe15a; font: 1.15rem/1.2 Stylo, cursive; }
+[data-style=ecran] dialog[data-title=Carnet] > .stack { background: #ffe15a; }
+[data-style=ecran] dialog[data-title=Carnet] h2 { font: 1.5rem/1.1 Stylo, cursive; }
+[data-style=ecran] dialog[data-title=Carnet] .small { font-size: 1.05rem; color: var(--lead); }

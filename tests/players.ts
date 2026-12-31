@@ -52,7 +52,10 @@ export function playFully(c: Case, p: Party, skill: Skill, rng: () => number): P
       if (s.pile[0] !== id && !s.board.includes(id)) step(restore(s, id, spare([a, b])))
     }
     // Une des deux au moins doit être au tableau : ici, l'autre peut être en main.
-    step(confront(c, s, a, b))
+    const o = confront(c, s, a, b)
+    // Bastiac a répondu sans rien faire payer : il n'y revient pas.
+    if (o.result === 'presque') beliefs.set(pairKey(a, b), false)
+    step(o)
   }
   const proven = (axis: string) => s.found.some((key) => contradictionOf(c, ...key.split('|') as [string, string])?.proves === axis)
 

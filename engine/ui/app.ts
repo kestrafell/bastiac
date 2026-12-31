@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import './style.css'
+import { clarte } from '../../cases/clarte/case'
 import { ecluse } from '../../cases/ecluse/case'
 import { levant } from '../../cases/levant/case'
 import { manoir } from '../../cases/manoir/case'
@@ -11,6 +12,7 @@ import { follow, freeLeads, LEAD, leadsLeft,
   archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, restoreCost, start, unpin, poem, helped, dropped, replyTo,
   type Outcome, type Session,
 } from '../rules/session'
+import { accused, beliefs, type Belief } from '../rules/oracle'
 import { otherTime } from '../rules/clash'
 import type { Axis, Lead, Case, ClashType, Look, Party, ShownCard } from '../rules/types'
 import { axesOf, judge, truthOf, type Answer } from '../rules/verdict'
@@ -27,7 +29,7 @@ import { ideaCount, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { trial } from './trial'
 
-const CASES: Case[] = [manoir, ecluse, levant]
+const CASES: Case[] = [manoir, ecluse, levant, clarte]
 /** Les mini-affaires. Elles ne sont ni sur l'étagère, ni au catalogue : ce n'est encore qu'un essai. */
 const MINIS: Case[] = [galette, faute, sept]
 /** L'enquête ouverte. */
@@ -350,7 +352,8 @@ function play(): void {
       button('← Étagère', toShelf, { class: 'plain', title: c.title, 'data-key': 'etagere' }),
       h('span', { class: 'cred', role: 'img', 'aria-label': `Crédibilité : ${s.credibility} sur ${CREDIBILITY}` },
         `${'■'.repeat(s.credibility)}${'□'.repeat(CREDIBILITY - s.credibility)}`)),
-    h('main', { class: `play${poem(c).length > 0 ? ' with-poem' : ''}${choosing ? ' picking' : ''}` },
+    h('main', { class: `play${poem(c).length > 0 ? ' with-poem' : ''}${choosing ? ' picking' : ''}${c.oracle ? ' with-oracle' : ''}` },
+      c.oracle && !choosing && h('p', { class: 'oracle' }, h('b', {}, c.oracle.name), ` accuse : ${machine()}`),
       !s.over && !choosing && x && c.mini?.coach[x.id] !== undefined && h('p', { class: 'rule' }, c.mini.coach[x.id]),
       s.over
         ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
@@ -380,6 +383,19 @@ function play(): void {
       button(`Carnet (${s.found.length})`, () => notebook(), { 'data-key': 'carnet', disabled: choosing }),
       button('Accuser', accuse, { 'data-key': 'accuser', disabled: choosing, class: s.over || (!x && leads.length === 0) ? 'main' : canAccuse(s) ? '' : 'wait' })))
   if (view) view.classList.toggle('tall', document.documentElement.scrollHeight > innerHeight + 8)
+}
+
+/** Le nom que donne la machine en ce moment, toujours aussi sûre d'elle. */
+const machine = (): string => `${c.suspects.find((x) => x.id === accused(c, s).suspect)!.name}, ${c.oracle!.sure} %`
+const TRUST: Record<Belief, string> = {
+  croit: 'Elle croit sa déclaration.', fausse: 'Sa déclaration est fausse. Nouvelle version à lire.',
+  verifie: 'Elle croit sa nouvelle version, sûre à 97 %.', trompee: 'Sa nouvelle version est fausse aussi.',
+}
+/** À qui la machine fait confiance, et pourquoi. Le joueur l'a déjà lu ou trouvé. */
+function trust(): Node[] {
+  const all = beliefs(c, s)
+  return [heading('h2', `Ce que croit ${c.oracle!.name}`), h('div', { class: 'cast' }, ...c.suspects.map(({ id, name }) =>
+    h('div', { class: 'who' }, face(image(id)!), h('div', {}, h('p', { class: 'speaker' }, name), h('p', { class: 'small' }, TRUST[all[id]].replace('97', String(c.oracle!.sure)))))))]
 }
 
 /** Le poème, sous les yeux toute la partie. Ses vers deviennent des boutons quand on cherche quoi confronter. */
@@ -473,7 +489,7 @@ function dialog(title: string, body: (Node | false | undefined)[], ...buttons: H
   const before = document.querySelector('dialog')
   before?.remove()
   if (!before?.open) opener = document.activeElement?.closest<HTMLElement>('[data-key]')?.dataset.key
-  const box = h('dialog', { 'aria-label': title }, heading('h2', title), ...body, h('div', { class: 'stack' }, ...buttons))
+  const box = h('dialog', { 'aria-label': title, 'data-title': title }, heading('h2', title), ...body, h('div', { class: 'stack' }, ...buttons))
   box.addEventListener('close', () => {
     if (!box.isConnected) return
     box.remove()
@@ -511,6 +527,7 @@ function oppose(a: string, b: string): void {
 }
 
 function settle(a: string, b: string): void {
+  const before = c.oracle && accused(c, s).suspect
   const o = confront(c, s, a, b)
   const cost = s.credibility - o.state.credibility
   apply(o)
@@ -522,6 +539,7 @@ function settle(a: string, b: string): void {
     dialog('Contradiction trouvée', [
       h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. ${helped(c) ? 'Les cartes qui ne servent plus vont aux archives.' : opens !== undefined ? 'L\'ancienne déclaration va aux archives.' : 'À toi de ranger les cartes.'}`),
       opens !== undefined && h('p', {}, `${speakerOf(card(opens))} change de version. Sa nouvelle déclaration est sur le dessus de la pile.`),
+      c.oracle && accused(c, s).suspect !== before && h('p', { class: 'oracle' }, h('b', {}, c.oracle.name), ` change d'avis. Elle accuse : ${machine()}`),
       clears !== undefined && h('p', {}, `${lists().qui.find((x) => x.id === clears)!.name} n'a plus d'autre version à donner.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'faux') {
@@ -574,7 +592,7 @@ const foundList = (keys: string[]): HTMLElement => h('ul', {}, ...keys.map((key)
 }))
 
 function notebook(): void {
-  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found)], button('Fermer', close))
+  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found), ...c.oracle ? trust() : []], button('Fermer', close))
 }
 
 // ---------- Accusation et fin ----------
@@ -633,6 +651,7 @@ function end(answer: Answer): void {
         h('td', {}, nameOf(axis, truth[axis])), h('td', {}, proven.includes(axis) ? 'oui' : 'non')))),
     heading('h2', 'Ce qui s\'est passé'),
     h('p', {}, c.intrigues.find((i) => i.id === party.intrigue)!.story),
+    c.oracle && h('p', {}, `${c.oracle.name} avait d'abord accusé ${c.suspects[party.draw!].name}, sûre à ${c.oracle.sure} %. ${c.suspects[party.draw!].id === truth.qui ? 'C\'était vrai. Par hasard.' : 'C\'était faux.'}`),
     ...liarsEnd(party.liars),
     c.mini?.epilogue !== undefined && h('p', {}, c.mini.epilogue),
     // Tout de suite après l'histoire : plus bas, peu de gens iraient.

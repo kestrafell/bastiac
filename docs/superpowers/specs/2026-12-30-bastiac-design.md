@@ -62,6 +62,7 @@ Côté technique, le web est retenu contre Godot et Flutter. Les jeux Kestrafell
 | 1 | Un manoir isolé | « Celui qui ment est coupable. » Ici, des innocents mentent aussi |
 | 2 | Un canal, « Le bief » (dossier `cases/ecluse`) | « Celui qui ment deux fois est coupable. » Ici, des innocents mentent deux fois, pour protéger quelqu'un |
 | 3 | Un train de luxe en 1934, « L'heure de trop » (dossier `cases/levant`) | « Une heure est une heure. » À la frontière, la gare avance d'une heure sur le train, et chaque montre a la sienne |
+| 4 | Une jeune entreprise en 2031, « Indice de confiance » (dossier `cases/clarte`) | « Une machine sûre d'elle a raison. » Clarté croit ce qu'on lui donne, et elle est toujours sûre à 97 %. Il faut regarder d'où vient le chiffre |
 | 4 | Une île | « Un témoin sincère a raison. » Ici, un témoin se trompe de bonne foi |
 
 Les enquêtes 1 à 3 sont écrites. La dernière sert à vérifier que le format suffit.
@@ -163,6 +164,7 @@ Mesuré : les trois premières enquêtes avaient le même squelette (30 cartes, 
 
 - **Le manoir :** aucune. Il apprend à jouer.
 - **Le bief (essai) :** les pistes. Après le premier tri, la pile 2 ne vient plus toute seule. Huit pistes, cinq gratuites, puis 1 point chacune. Une piste ne prend jamais le dernier point. On peut accuser dès le premier tri.
+- **Indice de confiance :** une machine accuse quelqu'un en haut de l'écran (`oracle`). Son premier nom vient du tirage, sans rapport avec la solution. Elle change d'avis quand une déclaration tombe, et le carnet montre à qui elle fait confiance. Elle ne sait rien de plus que le joueur. Lui opposer une carte ne coûte rien : Bastiac répond.
 - **L'heure de trop (proposé) :** une frise, entre l'heure de la gare et celle du train.
 
 Le linter vérifie les pistes (règles 10 et 11) : chaque carte de la pile 2 appartient à une seule piste, chaque piste donne une carte dans toutes les parties, et suivre toutes les pistes laisse de la crédibilité.
@@ -426,3 +428,5 @@ Une scène, trois suspects, une dizaine de cartes, une seule solution, environ c
 - À valider avec cinq vraies personnes, sans rien leur expliquer, avant d'ouvrir le format aux contributeurs.
 
 **Le poème (« L'exemplaire sept »).** Des cartes `pile: 'poeme'` restent à l'écran toute la partie, hors des six places. Elles sont toujours vraies, ne s'archivent pas, et se confrontent comme les autres. Pendant le choix, le poème prend la place de la carte et ses vers deviennent des boutons. Une explication de contradiction constate, elle ne conclut pas à la place du joueur.
+
+Une affaire annoncée difficile (`level`) n'aide plus : le joueur range ses cartes, et rien ne dit s'il a ses preuves. Bastiac peut répondre à une paire précise (`replies`) ; si l'idée est juste mais la preuve manque (`free`), cela ne coûte rien. L'accueil montre une seule petite affaire, et plus aucune dès qu'une grande enquête est résolue. Toutes restent au catalogue.

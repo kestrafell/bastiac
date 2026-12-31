@@ -1,0 +1,255 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// ATTENTION : ce fichier contient les solutions. Ne le lis pas si tu veux jouer.
+// Textes provisoires du prototype, écrits avec l'aide de Claude.
+import type { Card, Case, ClashType, Contradiction, Role } from '../../engine/rules/types'
+
+/*
+ * Clarté ne ment pas : elle croit ce qu'on lui donne. Une déclaration d'abord, puis un capteur.
+ * Elle « vérifie » la deuxième version de tous les menteurs, toujours à 97 % : ce chiffre ne dit rien.
+ * Pour l'innocent, quelqu'un était bien là. Pour le coupable, le capteur a pris un objet pour une personne.
+ * Le capteur trompé se voit aussi quand le suspect est honnête : la carte seule ne désigne personne.
+ * Le premier nom qu'elle donne vient du tirage. Il n'a aucun rapport avec la solution.
+ */
+interface SuspectCards {
+  id: string
+  says: string
+  /** Un autre suspect dit ce qu'il a vu ou entendu. Il dit vrai, sans savoir ce que cela veut dire. */
+  witness: { by: string; fits: string; breaks: string; type: ClashType; explain: string }
+  second: string
+  /** Ce qui a convaincu Clarté, puis la chose elle-même, vue de près. */
+  sensor: { source: string; title: string; somebody: string; nobody: string; explain: string }
+  secret: string
+}
+
+const suspects: SuspectCards[] = [
+  {
+    id: 'solene',
+    says: '« Tristan et moi, on a tout bâti à deux. Hier soir, j\'ai relu les contrats dans mon bureau vitré, lampe allumée, jusqu\'à minuit. Il restait des virgules à deux millions. »',
+    witness: {
+      by: 'remi', fits: '« Vers onze heures et demie, je suis passé devant le bureau de Solène. J\'ai pu lire un plan de métro tout froissé. On y voyait comme en plein jour. »',
+      breaks: '« Vers onze heures et demie, je suis passé devant le bureau de Solène. Je me suis recoiffé dans la vitre. On s\'y voyait comme dans un miroir. »',
+      type: 'spatiale', explain: 'Une vitre fait miroir quand il fait noir derrière. La lampe de Solène était éteinte.',
+    },
+    second: '« Bon. Je n\'étais pas à mon bureau. J\'étais sur la scène de l\'auditorium, toute seule, à répéter un discours. J\'y étais encore à minuit. »',
+    sensor: {
+      source: 'le micro de l\'auditorium', title: 'Le micro de l\'auditorium',
+      somebody: 'Il est resté ouvert. Une annonce d\'accueil tourne en boucle, une voix de femme. La scène a été cirée hier à dix heures du soir. Des pas vont et viennent devant le pupitre.',
+      nobody: 'Il est resté ouvert. Une annonce d\'accueil tourne en boucle, une voix de femme. La scène a été cirée hier à dix heures du soir. Elle brille, sans une trace de pas.',
+      explain: 'Le micro a entendu l\'annonce, et Clarté a cru entendre Solène. Personne n\'a marché sur la scène.',
+    },
+    secret: 'Solène Marchetti bégaie depuis l\'enfance. Personne ne le sait ici. Avant chaque discours, elle passe des heures seule sur la scène, à dompter les mots un par un. Elle a préféré un mensonge à un aveu qui l\'aurait fait trébucher.',
+  },
+  {
+    id: 'ousmane',
+    says: '« Tristan m\'a licencié hier, après six ans. J\'ai passé mes papiers à la broyeuse, dans mon bureau, jusqu\'à minuit. Elle hurle comme une perceuse, cette machine. »',
+    witness: {
+      by: 'agathe', fits: '« Vers onze heures et demie, j\'ai enregistré une note à voix basse, devant le bureau d\'Ousmane. Elle est fichue. On n\'entend qu\'un vacarme. »',
+      breaks: '« Vers onze heures et demie, j\'ai enregistré une note à voix basse, devant le bureau d\'Ousmane. Elle est parfaite. On m\'entend même avaler. »',
+      type: 'spatiale', explain: 'La broyeuse hurle comme une perceuse, et la note d\'Agathe est parfaite. Personne ne broyait de papiers.',
+    },
+    second: '« J\'ai menti, et j\'ai honte. J\'étais au garage, assis au volant de ma voiture. J\'y étais encore à minuit. Ne le répétez à personne ici. »',
+    sensor: {
+      source: 'la caméra du garage', title: 'La voiture au garage',
+      somebody: 'Une caméra la filme de dos. Au volant, elle voit une casquette et un blouson, sur l\'appui-tête. Devant, le siège est couché, avec un duvet ouvert et un réveil.',
+      nobody: 'Une caméra la filme de dos. Au volant, elle voit une casquette et un blouson, sur l\'appui-tête. Devant, des cartons remplissent le siège, jusqu\'au toit.',
+      explain: 'La caméra a vu une casquette, et Clarté a cru voir Ousmane. Avec ces cartons, personne ne pouvait s\'asseoir au volant.',
+    },
+    secret: 'Ousmane Keita dort dans sa voiture depuis trois mois. Il a laissé l\'appartement à ses filles et à leur mère. Il se rase au bureau, il arrive le premier, et tout le monde l\'admire pour cela. Il ne voulait pas qu\'on le plaigne.',
+  },
+  {
+    id: 'milan',
+    says: '« Quand Clarté se trompe, je corrige, en direct, à trois centimes la faute. Hier, j\'ai tenu mon poste jusqu\'à minuit. Je n\'en ai pas laissé passer une seule. »',
+    witness: {
+      by: 'ousmane', fits: '« Vers onze heures et demie, j\'ai demandé à Clarté la capitale de l\'Australie. Elle a dit Sydney. Une seconde après, elle a dit Canberra. »',
+      breaks: '« Vers onze heures et demie, j\'ai demandé à Clarté la capitale de l\'Australie. Elle a dit Sydney. J\'ai redemandé trois fois. Toujours Sydney. »',
+      type: 'linguistique', explain: 'La capitale de l\'Australie, c\'est Canberra. Milan corrige en direct, et cette faute est restée. Il n\'était pas à son poste.',
+    },
+    second: '« Je n\'étais pas à mon poste, c\'est vrai. J\'étais à la cantine, tout seul, à vider les plats du pot. J\'y étais encore à minuit. Ça ne regarde personne. »',
+    sensor: {
+      source: 'le détecteur de la cantine', title: 'Le détecteur de la cantine',
+      somebody: 'Il compte ce qui bouge. Un ballon « C\'EST DEMAIN ! » se balance juste devant. Sur le buffet du pot, le film plastique est arraché, et la moitié des plats est vide.',
+      nobody: 'Il compte ce qui bouge. Un ballon « C\'EST DEMAIN ! » se balance juste devant. Sur le buffet du pot, le film plastique est tendu, et tous les plats sont pleins.',
+      explain: 'Le détecteur a compté un ballon, et Clarté a cru compter Milan. Personne n\'a touché aux plats.',
+    },
+    secret: 'Milan Dorval remplissait des boîtes. Ils sont cinq correcteurs dans deux pièces, et à trois centimes la faute on ne mange pas tous les soirs. Il emportait les restes du pot. Il a eu peur de passer pour un voleur de petits fours.',
+  },
+  {
+    id: 'agathe',
+    says: '« On m\'invite pour écrire la légende de Clarté. J\'ai interrogé le robot d\'accueil dans le hall, jusqu\'à minuit. Il ne lâche jamais la personne à qui il parle. »',
+    witness: {
+      by: 'solene', fits: '« Vers onze heures et demie, j\'ai sonné le robot d\'accueil pour qu\'il me monte un dossier. Il n\'est pas venu. Un message : « Je suis occupé. » »',
+      breaks: '« Vers onze heures et demie, j\'ai sonné le robot d\'accueil pour qu\'il me monte un dossier. Il est venu tout de suite, et il est resté bavarder. »',
+      type: 'spatiale', explain: 'Le robot ne lâche jamais la personne à qui il parle, et il est monté tout de suite. Agathe n\'était pas avec lui.',
+    },
+    second: '« D\'accord. J\'étais à la salle de presse, assise dans le fauteuil, à taper un texte. J\'y étais encore à minuit. Et non, vous ne le lirez pas. »',
+    sensor: {
+      source: 'le clavier de la salle de presse', title: 'Le clavier de la salle de presse',
+      somebody: 'Une fuite au plafond goutte sur les touches : tic, tic, tic. Le seul fauteuil est tiré, le coussin creusé. Dessous, un mouchoir en boule.',
+      nobody: 'Une fuite au plafond goutte sur les touches : tic, tic, tic. Le seul fauteuil est neuf, encore serré dans son plastique de livraison.',
+      explain: 'Une goutte tombait sur les touches, et Clarté a cru qu\'Agathe écrivait. Personne ne s\'est assis dans ce fauteuil.',
+    },
+    secret: 'Le journal d\'Agathe Roussel a fermé il y a deux mois. Clarté écrit maintenant à sa place, pour presque rien. Agathe n\'a prévenu personne, et elle est venue avec sa vieille carte de presse. Elle tapait un dernier article, que personne n\'attendait.',
+  },
+  {
+    id: 'remi',
+    says: '« Tristan était mon petit frère. Il ne m\'appelait plus. J\'ai regardé la finale au salon, jusqu\'à minuit. Zéro à zéro du début à la fin. J\'ai failli m\'endormir. »',
+    witness: {
+      by: 'milan', fits: '« Vers onze heures et demie, toute la rue a crié, puis un long soupir. Et plus rien. Je déteste le foot, mais là, j\'ai eu de la peine pour eux. »',
+      breaks: '« Vers onze heures et demie, toute la rue a hurlé. Des klaxons, des casseroles, des gens qui chantaient. Je déteste le foot, j\'ai mis mon casque. »',
+      type: 'chronologique', explain: 'On ne klaxonne pas pour un zéro à zéro. Quelqu\'un avait marqué, et Rémi ne le sait même pas.',
+    },
+    second: '« Je n\'ai pas vu le match. J\'étais à la salle de sieste, au lit, sous la couette. J\'y étais encore à minuit. Ne me demandez pas pourquoi, s\'il vous plaît. »',
+    sensor: {
+      source: 'le capteur de chaleur de la salle de sieste', title: 'Le lit de la salle de sieste',
+      somebody: 'Un capteur y cherche la chaleur d\'un corps. Sous la couette, une bouillotte électrique, à 37 degrés. L\'oreiller est creusé, et les draps sont tout froissés.',
+      nobody: 'Un capteur y cherche la chaleur d\'un corps. Sous la couette, une bouillotte électrique, à 37 degrés. Les draps gardent les plis du repassage.',
+      explain: 'Le capteur a trouvé 37 degrés, et Clarté a cru trouver Rémi. Ces draps n\'ont pas servi : personne n\'a dormi là.',
+    },
+    secret: 'Rémi Vauquelin est malade. Le traitement l\'assomme, et il s\'était couché dans le premier lit venu. Il était venu le dire à son frère. Il avait remis cela au lendemain, pour ne pas lui gâcher sa fête.',
+  },
+]
+
+interface OptionCards {
+  axis: 'methode' | 'mobile'
+  id: string
+  others: string[]
+  key: string
+  paperTitle: string
+  paper: string
+  traceTitle: string
+  text: string
+  fits: string
+  breaks: string
+  type: ClashType
+  explain: string
+}
+
+const options: OptionCards[] = [
+  {
+    axis: 'methode', id: 'air', others: ['courant', 'pompe'], key: 'bouteilles',
+    paperTitle: 'Le bilan du matin', paper: 'Écrit par Clarté à six heures : « Salle des serveurs. Pas d\'alarme dans la nuit, donc rien n\'a servi. Six bouteilles de gaz pleines. Certitude : 97 %. »',
+    traceTitle: 'Les bouteilles de gaz', text: 'Six bouteilles rouges, au mur de la salle. En cas d\'incendie, leur gaz chasse l\'air, et le feu s\'étouffe. Tu tapes dessus du doigt, une par une.',
+    fits: 'Six fois le même bruit, sourd et court.', breaks: 'Cinq bruits sourds. La sixième sonne comme une cloche.',
+    type: 'spatiale', explain: 'Une bouteille qui sonne comme une cloche est vide. Clarté n\'a pas entendu d\'alarme, alors elle a compté six bouteilles pleines.',
+  },
+  {
+    axis: 'methode', id: 'courant', others: ['air', 'pompe'], key: 'baie',
+    paperTitle: 'La fiche de l\'électricien', paper: 'Datée d\'hier, quatre heures : « Baie numéro 4 en panne, la poignée prend le jus. J\'ai coupé le courant. Ne rallumez pas avant ma visite de lundi. »',
+    traceTitle: 'La baie numéro 4', text: 'Une armoire de serveurs, plus haute que toi, au fond de la salle. Tu t\'accroupis devant, sans rien toucher.',
+    fits: 'Pas un voyant, pas un souffle. Une araignée s\'est installée sur la grille.', breaks: 'Elle ronronne, et tous ses voyants clignotent. La poignée a noirci.',
+    type: 'spatiale', explain: 'La baie devait rester éteinte jusqu\'à lundi. Quelqu\'un a remis le courant, et la poignée a noirci.',
+  },
+  {
+    axis: 'methode', id: 'pompe', others: ['air', 'courant'], key: 'insuline',
+    paperTitle: 'Le suivi de santé', paper: 'Tenu par Clarté : « 23 h 30. Tristan a reçu ses quatre unités d\'insuline, comme chaque soir. Le reste attend dans la pompe. Certitude : 97 %. »',
+    traceTitle: 'La pompe à insuline', text: 'Un petit boîtier gris, à la ceinture de Tristan. Il était diabétique. Elle se règle de loin, avec un téléphone. Tu essuies l\'écran.',
+    fits: '« Réservoir : 196 sur 200. Prochaine dose à sept heures. »', breaks: '« Réservoir : 0 sur 200. Merci de recharger. »',
+    type: 'spatiale', explain: 'Il devait rester presque tout le réservoir. La pompe a tout donné d\'un coup.',
+  },
+  {
+    axis: 'mobile', id: 'vente', others: ['idee', 'sortie'], key: 'signature',
+    paperTitle: 'Le communiqué de presse', paper: 'Écrit par Clarté, prêt à partir à dix heures : « Tristan est fier de vendre Clarté pour deux milliards. Il a signé ce matin, très ému. »',
+    traceTitle: 'Le discours de Tristan', text: 'Six feuilles pliées dans sa poche, pour dix heures. Il y a des ratures partout. Tu vas droit à la dernière.',
+    fits: 'Elle finit ainsi : « Et maintenant, passez-moi ce stylo. »', breaks: 'Elle finit ainsi : « Remballez ce stylo. Clarté sera gratuite. »',
+    type: 'motif', explain: 'Clarté racontait déjà la signature. Tristan, lui, allait refuser de vendre.',
+  },
+  {
+    axis: 'mobile', id: 'idee', others: ['vente', 'sortie'], key: 'inventeur',
+    paperTitle: 'Le brevet', paper: 'Signé il y a sept ans : « L\'inventeur déclare avoir eu seul l\'idée de Clarté. Il n\'a eu ni aide, ni associé, ni modèle. »',
+    traceTitle: 'La feuille sous verre', text: 'Au mur de son bureau, dans un beau cadre : la première page de Clarté, écrite à la main. Tu retournes le cadre et tu sors la feuille.',
+    fits: 'Au dos, la même main : « Trouvé sous la douche ! Ne rien dire à personne. »', breaks: 'Au dos, une autre main : « Garde-la-moi, Tristan. On la fera à deux. »',
+    type: 'motif', explain: 'Tristan n\'a pas eu l\'idée seul. Quelqu\'un la lui avait confiée, et il l\'a signée.',
+  },
+  {
+    axis: 'mobile', id: 'sortie', others: ['vente', 'idee'], key: 'erreurs',
+    paperTitle: 'Le rapport d\'essais', paper: 'Remis aux acheteurs la semaine dernière : « Clarté aide déjà vingt tribunaux. Mille affaires jugées, et pas une seule plainte. »',
+    traceTitle: 'La corbeille à papier', text: 'Sous le bureau de Tristan. Tu déplies les boulettes sur le sol, une par une, comme on épluche un chou.',
+    fits: 'Des menus de pizzeria, un dessin de chat, et une grille de mots croisés.', breaks: 'Trente lettres de gens jugés à tort. Sur chacune, au feutre : « Tant pis. »',
+    type: 'motif', explain: 'Il y avait des plaintes. Tristan les lisait, les jetait, et sortait Clarté quand même.',
+  },
+]
+
+const NAMES = [['solene', 'Solène Marchetti', 'associée de Tristan'], ['ousmane', 'Ousmane Keita', 'ingénieur, licencié hier'], ['milan', 'Milan Dorval', 'corrige Clarté, payé à la faute'], ['agathe', 'Agathe Roussel', 'journaliste invitée'], ['remi', 'Rémi Vauquelin', 'frère aîné de Tristan']] as const
+
+const roles = (id: string, list: Role[]) => ({ roles: { [id]: list } })
+const LIES: Role[] = ['menteur', 'coupable']
+
+const suspectCards = suspects.flatMap(({ id, says, witness, second, sensor }, i): Card[] => [
+  { id: `dit-${id}`, kind: 'dit', title: 'Déclaration', speaker: id, pile: 1, versions: [
+    { id: 'seule', text: says, facts: [{ key: `alibi-${id}`, value: 'vrai' }] }] },
+  { id: `temoin-${id}`, kind: 'dit', sure: true, title: 'Témoignage', speaker: witness.by, pile: i % 2 === 0 ? 1 : 2, versions: [
+    { id: 'a', when: roles(id, ['honnete']), text: witness.fits, facts: [{ key: `alibi-${id}`, value: 'vrai' }] },
+    { id: 'b', when: roles(id, LIES), text: witness.breaks, facts: [{ key: `alibi-${id}`, value: 'faux' }] }] },
+  { id: `aveu-${id}`, kind: 'dit', title: 'Nouvelle version', speaker: id, pile: 'aveu', versions: [
+    { id: 'seule', when: roles(id, LIES), text: second, detail: `Clarté a vérifié : « Vrai, 97 %. Source : ${sensor.source}. »`, facts: [{ key: `lieu-${id}`, value: 'quelqu-un' }] }] },
+  { id: `trace-${id}`, kind: 'constat', title: sensor.title, pile: 2, versions: [
+    { id: 'a', when: roles(id, ['menteur']), text: sensor.somebody, facts: [{ key: `lieu-${id}`, value: 'quelqu-un' }] },
+    { id: 'b', when: roles(id, ['honnete', 'coupable']), text: sensor.nobody, facts: [{ key: `lieu-${id}`, value: 'personne' }] }] },
+])
+
+const optionCards = options.flatMap(({ axis, id, others, key, paperTitle, paper, traceTitle, text, fits, breaks }): Card[] => [
+  { id: `ecrit-${id}`, kind: 'dit', title: paperTitle, pile: axis === 'methode' ? 1 : 2, versions: [{ id: 'seule', text: paper, facts: [{ key, value: 'comme-ecrit' }] }] },
+  { id: `constat-${id}`, kind: 'constat', title: traceTitle, pile: axis === 'methode' ? 2 : 1, versions: [
+    { id: 'a', when: { [axis]: others }, text, detail: fits, facts: [{ key, value: 'comme-ecrit' }] },
+    { id: 'b', when: { [axis]: [id] }, text, detail: breaks, facts: [{ key, value: 'autrement' }] }] },
+])
+
+/** Le premier nom de Clarté. Le tirage le choisit, sans regarder la solution. */
+const verdict: Card = { id: 'clarte', kind: 'dit', title: 'Le verdict de Clarté', pile: 1, first: true, versions: NAMES.map(([id, name], n) => ({
+  id, when: { tirage: [n] }, facts: [],
+  text: `« J'ai trouvé. Coupable : ${name}. Certitude : 97 %. Source : son profil. »`,
+  detail: 'Bastiac, au stylo, dans la marge : « Et si on allait voir ? »',
+})) }
+
+const contradictions: Contradiction[] = [
+  ...suspects.flatMap(({ id, witness, sensor }): Contradiction[] => [
+    { cards: [`dit-${id}`, `temoin-${id}`], type: witness.type, explain: witness.explain, opens: `aveu-${id}` },
+    { cards: [`aveu-${id}`, `trace-${id}`], type: 'spatiale', explain: sensor.explain, proves: 'qui' }]),
+  ...options.map(({ axis, id, type, explain }): Contradiction => (
+    { cards: [`ecrit-${id}`, `constat-${id}`], type, explain, proves: axis === 'methode' ? 'comment' : 'pourquoi' })),
+]
+
+const cards = [...suspectCards, ...optionCards, verdict]
+
+export const clarte: Case = {
+  id: 'clarte', version: 1, title: 'Indice de confiance', liars: 2, draws: NAMES.length,
+  oracle: { name: 'Clarté', sure: 97 },
+  colophon: {
+    credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],
+    making: 'Titres en JetBrains Mono, texte en Atkinson Hyperlegible, notes de Bastiac en Patrick Hand. Les portraits sont des lignes plus ou moins épaisses, comme les verrait un scanner. Bastiac, elle, est au feutre sur un papier collant. Tout est tracé par du code.',
+    date: 'décembre 2026',
+  },
+  // Un écran blanc et froid, un seul violet. Le jaune est réservé à Bastiac.
+  look: { paper: '#eef1f7', lead: '#0e0f16', soft: '#474c5e', edge: '#757c90', white: '#ffffff', accent: '#4b24c9', style: 'ecran' },
+  summary: 'Une jeune entreprise et sa machine, mars 2031',
+  intro: 'Mars 2031. Dans quelques heures, une jeune entreprise présentera au monde Clarté, une machine qui prétend tout déchiffrer. Tristan Vauquelin l\'a créée. Hier soir, après un dernier pot, l\'immeuble s\'est fermé jusqu\'au matin. À sept heures, on trouve Tristan sur le sol de la salle des serveurs, sans une blessure. Sa montre note chaque battement de son cœur : le dernier est à 23 h 52. Il n\'y a pas de caméra dans cette salle. Cinq personnes ont passé la nuit ici. Clarté a déjà donné un nom, et la presse attend dehors. La commissaire Bastiac a éteint le grand écran et sorti son stylo. Elle ne travaille qu\'avec toi.',
+  advice: 'Clarté ne ment jamais, mais on peut la tromper. Ne regarde pas le pourcentage : regarde d\'où il vient.',
+  twist: { title: 'Ce que croit Clarté', text: 'En haut de l\'écran, tu vois le nom qu\'elle accuse. Elle croit chaque déclaration, jusqu\'à ce que tu la fasses tomber. Alors elle change d\'avis, toujours sûre à 97 %. Ton carnet montre à qui elle fait confiance, et pourquoi.' },
+  suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret })),
+  methods: [{ id: 'air', name: 'Étouffé par le gaz anti-incendie' }, { id: 'courant', name: 'Électrocuté par une baie' }, { id: 'pompe', name: 'Tué par sa pompe à insuline' }],
+  motives: [{ id: 'vente', name: 'Pour sauver la vente' }, { id: 'idee', name: 'Pour une idée volée' }, { id: 'sortie', name: 'Pour empêcher la sortie de Clarté' }],
+  cards,
+  contradictions,
+  replies: [
+    // Un pourcentage ne se confronte pas : l'essayer apprend la règle, sans rien coûter.
+    ...cards.filter((x) => x !== verdict).map(({ id }) => ({ cards: ['clarte', id] as [string, string], free: true as const,
+      text: '« Un pourcentage, ça ne se contredit pas, ça s\'ignore. Cherche ce qui l\'a nourri. »' })),
+    ...suspects.flatMap(({ id }) => [
+      { cards: [`dit-${id}`, `trace-${id}`] as [string, string], free: true as const, text: '« Personne ne t\'a encore parlé de cet endroit. Garde ça en tête. »' },
+      { cards: [`aveu-${id}`, `trace-${id}`] as [string, string], text: '« Pour une fois, la machine a raison. Ça arrive. »' }]),
+  ],
+  intrigues: [
+    { id: 'stylo', culprit: 'solene', method: 'air', motive: 'vente',
+      story: 'Solène Marchetti avait mis sa maison en gage pour Clarté. Hier soir, Tristan lui a lu la fin de son discours : il ne vendait plus. Elle l\'a suivi jusqu\'à la salle des serveurs, pour discuter. Puis elle est sortie, elle a bloqué la porte, et elle a ouvert une bouteille de gaz. L\'air est revenu tout seul avant le matin. Elle savait qu\'à l\'auditorium, une annonce parlait à sa place.' },
+    { id: 'tantpis', culprit: 'solene', method: 'courant', motive: 'sortie',
+      story: 'Solène Marchetti avait trouvé les lettres. Trente personnes jugées à tort, et sa signature à côté de celle de Tristan. Elle l\'a supplié de tout arrêter. Il a répondu : « Tant pis. » Alors elle a rallumé la baie 4, et elle l\'a appelé : Clarté ne répondait plus. Il a couru, et il a saisi la poignée. Elle voulait que plus personne ne paie pour une erreur. Elle a laissé la machine chercher un coupable.' },
+    { id: 'sixans', culprit: 'ousmane', method: 'courant', motive: 'idee',
+      story: 'Il y a sept ans, Ousmane Keita a griffonné une idée et l\'a confiée à un ami. L\'ami l\'a mise sous verre, dans son bureau, et ne lui en a jamais reparlé. Ousmane a attendu un mot pendant six ans. Hier, il a reçu une lettre de licenciement. Il connaissait la baie 4 et sa poignée. Il a remis le courant, et il a demandé à Tristan de l\'aider une dernière fois. Puis il a posé sa casquette sur un appui-tête.' },
+    { id: 'centimes', culprit: 'milan', method: 'pompe', motive: 'idee',
+      story: 'Milan Dorval avait inventé Clarté à vingt ans, dans une chambre qu\'il partageait avec Tristan. Il lui avait laissé la feuille. Sept ans plus tard, il corrigeait sa propre idée, à trois centimes la faute. Hier, au pot, Tristan lui a serré la main sans le reconnaître. Milan savait quelles questions Clarté ne sait pas refuser. Il lui a demandé de vider la pompe. Elle a répondu : « Bien sûr. »' },
+    { id: 'lettre', culprit: 'agathe', method: 'air', motive: 'sortie',
+      story: 'Une des trente lettres venait du père d\'Agathe Roussel. Un tribunal l\'avait cru coupable, sur la foi d\'un chiffre : 97 %. Il a perdu son travail, puis sa maison. Agathe a demandé une invitation, et elle a posé une seule question à Tristan. Il n\'a pas su dire de qui elle parlait. Elle a refermé la porte de la salle des serveurs et ouvert une bouteille de gaz. En passant devant la salle de presse, elle a entendu une goutte taper à sa place.' },
+    { id: 'frere', culprit: 'remi', method: 'pompe', motive: 'vente',
+      story: 'Rémi Vauquelin avait prêté à son frère tout ce qu\'il possédait. La vente devait le rembourser, et payer ses soins. Hier soir, Tristan lui a annoncé la bonne nouvelle : Clarté serait gratuite. Il était si fier. Rémi réglait déjà la pompe de son petit frère quand ils étaient enfants. Il connaissait le code par cœur, c\'était leur ancienne adresse. Ensuite, il a glissé une bouillotte dans un lit, et il n\'a pas dormi.' },
+  ],
+}

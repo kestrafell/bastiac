@@ -113,7 +113,7 @@ main({
     assert.equal(await g.page.evaluate(() => document.activeElement.dataset.key), 'carnet')
   },
 
-  ...Object.fromEntries(['100%', '200%'].flatMap((size) => ['manoir', 'ecluse', 'levant'].map((id) => [`rien ne déborde, ${id}, texte à ${size}`, async (browser) => {
+  ...Object.fromEntries(['100%', '200%'].flatMap((size) => ['manoir', 'ecluse', 'levant', 'clarte'].map((id) => [`rien ne déborde, ${id}, texte à ${size}`, async (browser) => {
     const g = await open(browser, base, { shelf: true, id })
     const { page } = g
     if (id === 'manoir') {

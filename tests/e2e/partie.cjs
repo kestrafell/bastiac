@@ -315,6 +315,33 @@ const scenarios = (base) => ({
     assert.equal(await g.page.locator('article.card').evaluate((x) => x.style.transform), '')
   },
 
+  async 'Clarté accuse, change d\'avis, et l\'affaire se gagne'(browser) {
+    const r = await rules('clarte')
+    const party = r.allParties(r.c)[7]
+    const named = r.c.suspects[party.draw].name
+    const g = await open(browser, base, { id: 'clarte', shelf: true, empty: true })
+    await g.press('Choisir une enquête')
+    await g.press('Ajouter : Indice de confiance')
+    await g.prepare(`${base}#partie=${r.partyCode(r.c, party)}`)
+    await g.press('Jouer la partie reçue')
+    assert.equal((await g.page.locator('.play .oracle').innerText()).replace(/\u00a0/g, ' '), `Clarté accuse : ${named}, 97 %`)
+    await g.page.locator('[data-key=carnet]').click()
+    assert.equal(await g.page.locator('dialog .cast', { hasText: 'Elle croit sa déclaration.' }).locator('.who').count(), 5)
+    await g.press('Fermer')
+    // Un pourcentage ne se confronte pas : l'essayer ne coûte rien.
+    await g.drag(...SWIPES.droite)
+    const other = (await g.state()).pile[0]
+    await g.drag(...SWIPES.haut)
+    await g.page.locator('[data-key="carte-clarte"]').click()
+    await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
+    await g.page.getByText('Cela ne coûte rien.').waitFor()
+    await g.press('Continuer')
+    assert.deepEqual([(await g.state()).credibility, (await g.state()).pile[0]], [9, other])
+    await win(r, g, (d) => g.drag(...SWIPES[d]))
+    await g.page.getByText(`Clarté avait d'abord accusé ${named}`).waitFor()
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
   async 'l\'étagère se feuillette, et revient à la dernière enquête ouverte'(browser) {
     const g = await open(browser, base, { shelf: true })
     const now = (id) => g.page.locator(`.cover.now[data-key="enquete-${id}"]`).waitFor()
@@ -449,14 +476,14 @@ const scenarios = (base) => ({
     const g = await open(browser, base, { shelf: true })
     const button = g.page.locator('[data-key="catalogue"]')
     // Premier lancement : rien n'est nouveau.
-    assert.equal(await button.innerText(), 'Catalogue (6 affaires)')
-    await g.page.evaluate(() => { localStorage['bastiac.vues'] = '["manoir","ecluse","galette","faute","sept"]'; dispatchEvent(new HashChangeEvent('hashchange')) })
-    assert.equal(await button.innerText(), 'Catalogue (6 affaires, 1 nouvelle)')
+    assert.equal(await button.innerText(), 'Catalogue (7 affaires)')
+    await g.page.evaluate(() => { localStorage['bastiac.vues'] = '["manoir","ecluse","clarte","galette","faute","sept"]'; dispatchEvent(new HashChangeEvent('hashchange')) })
+    assert.equal(await button.innerText(), 'Catalogue (7 affaires, 1 nouvelle)')
     await button.click()
     assert.equal(await g.page.locator('.book .new').count(), 1)
     assert.match(await g.page.locator('.book').first().innerText(), /^Nouveau\s+L.heure de trop/)
     await g.press('Étagère')
-    assert.equal(await button.innerText(), 'Catalogue (6 affaires)')
+    assert.equal(await button.innerText(), 'Catalogue (7 affaires)')
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
@@ -465,7 +492,7 @@ const scenarios = (base) => ({
     await g.press('Commencer')
     await g.press('Étagère')
     await g.press('Catalogue')
-    assert.equal(await g.page.getByText('Essaie cette enquête et note-la').count(), 3)
+    assert.equal(await g.page.getByText('Essaie cette enquête et note-la').count(), 4)
     // Les votes sont fermés dans cette version : rien à classer.
     assert.equal(await g.page.getByLabel('Les mieux notées').count(), 0)
     await g.press('Retirer : Le manoir')
@@ -516,7 +543,7 @@ const scenarios = (base) => ({
     const one = g.page.locator('[data-key="vote-mortes-eaux"]')
     assert.match(await one.innerText(), /annuaire des marées[^]*à inventer|à inventer[^]*annuaire des marées/)
     await one.getByRole('button', { name: '5 étoiles sur 5' }).click()
-    await g.press('Affaires (6)')
+    await g.press('Affaires (7)')
     await g.press('Idées (2)')
     assert.equal(await one.locator('[aria-pressed="true"]').getAttribute('aria-label'), '5 étoiles sur 5')
     await g.press('Écrire mon idée')
