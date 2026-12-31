@@ -123,6 +123,8 @@ export interface Case {
   oracle?: { name: string; sure: number; /** Ce qui l'a trompée, raconté à la fin. */ epilogue: string }
   /** Chaque enquête peut avoir son identité. Sans valeur : la mine de plomb sur papier crème. */
   look?: Look
+  /** Les bruits de cette enquête. À l'essai : « tirage » seulement. Sans valeur : pas de son, et pas de bouton. */
+  sound?: 'tirage'
   /** Combien de personnes disent faux sans être la réponse à « Qui ? », par mensonge ou par erreur. À zéro, celle qu'on prend en défaut est la bonne : les cartes doivent brouiller la piste autrement, par le tirage. */
   liars: number
   /** Un des innocents qui mentent le fait deux fois. Le tirage choisit lequel. */

@@ -51,6 +51,7 @@ Les tests dans le navigateur demandent Playwright, installé à part : `npm inst
 
 - `engine/rules` : les règles, sans écran.
 - `engine/ui` : l'écran.
+- `engine/ui/sound.ts` : les bruits, fabriqués par du code. À l'essai sur « Celle qui danse », coupés au départ.
 - `engine/ui/kestrafell` : le logo du studio, à garder tel quel, et son adresse. Une version modifiée du jeu doit le retirer.
 - `cases` et `minis` : les enquêtes et les petites affaires, et donc les solutions. `images/` contient une couverture et un portrait par suspect.
 - `ideas` : les idées de prochaines enquêtes, un fichier texte chacune.

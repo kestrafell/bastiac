@@ -524,6 +524,33 @@ const scenarios = (base) => ({
     await g.press('Fermer')
   },
 
+  async 'le son est coupé au départ, et se met d\'un bouton'(browser) {
+    const g = await open(browser, 'about:blank#', { id: 'danse' })
+    await g.page.addInitScript(() => {
+      window.heard = 0
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (...x) { window.heard++; return start.apply(this, x) }
+    })
+    await g.prepare(base)
+    const heard = () => g.page.evaluate(() => window.heard)
+    await openMini(g, 'danse')
+    await g.press('Commencer')
+    await g.drag(...SWIPES.droite)
+    assert.equal(await heard(), 0)
+    await g.press('Carnet')
+    await g.press('Mettre le son')
+    assert.equal(await heard(), 1)
+    assert.equal(await g.page.getByRole('button', { name: 'Couper le son' }).count(), 1)
+    await g.press('Fermer')
+    await g.drag(...SWIPES.gauche)
+    assert.equal(await heard(), 2)
+    await g.press('Carnet')
+    await g.press('Couper le son')
+    await g.press('Fermer')
+    await g.drag(...SWIPES.gauche)
+    assert.deepEqual([await heard(), g.errors, g.outside], [2, [], []])
+  },
+
   async 'une seule petite affaire sur l\'accueil, et plus aucune quand on connaît le jeu'(browser) {
     const g = await open(browser, base, { id: 'galette', shelf: true, empty: true })
     const seen = () => g.page.locator('.taster').evaluateAll((all) => all.map((x) => x.dataset.key))

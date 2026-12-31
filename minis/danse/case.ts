@@ -33,6 +33,7 @@ export const danse: Case = {
   },
   // Une chambre noire : papier baryté, encre brune, et la lampe rouge.
   look: { paper: '#f1ece4', lead: '#211a18', soft: '#5a4d48', edge: '#857670', white: '#fffdf9', accent: '#a81f1c', style: 'tirage' },
+  sound: 'tirage',
   intro: 'Le samedi 6 octobre 1973, tu accompagnes la commissaire Bastiac chez le photographe du quartier. Il ferme ce soir, pour de bon. Dans la vitrine, une photo attend depuis vingt-quatre ans : une danseuse masquée, au bal de 1949. On l\'a payée, et personne ne l\'a emportée. Le photographe voudrait la rendre avant de baisser le rideau. Trois femmes du quartier étaient à ce bal, toutes les trois en noir, et masquées. Il les a fait venir.',
   suspects: [
     { id: 'yvette', name: 'Yvette Mercadal', who: 'coiffeuse, elle était au bal', secret: 'Yvette Mercadal portait bien son ruban à droite, et la photo le montrait à droite. Elle avait toutes les raisons d\'y croire. Bastiac lui a proposé un tirage pour elle aussi. « Lequel ? » a demandé Yvette. Elle a pris celui de la vitrine. Sur celui-là, a-t-elle dit, c\'était quand même un peu elle.' },

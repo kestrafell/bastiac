@@ -21,6 +21,7 @@ import { backup, restore as useCode, shareShelf } from './backup'
 import { SERVICE } from './ballot'
 import { share, type Share } from './share'
 import { report } from './report'
+import { noise, soundOn, switchSound, type Noise } from './sound'
 import { ideaCount, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { keep, online } from './offline'
@@ -194,6 +195,14 @@ function transfer(): void {
 }
 
 const keepShelf = (): Promise<boolean> => keep(onShelf(CASES))
+const hear = (x: Noise): void => { if (c.sound) noise(x) }
+/** Coupé au départ : on joue souvent là où il ne faut pas faire de bruit. */
+const soundButton = (): HTMLElement | undefined => {
+  if (!c.sound) return undefined
+  const text = (on: boolean): string => on ? 'Couper le son' : 'Mettre le son'
+  const toggle = button(text(soundOn()), () => { toggle.textContent = text(switchSound()) }, { 'data-key': 'son' })
+  return toggle
+}
 /** Hors d'une affaire, `from` manque. La carte est nommée, jamais recopiée. */
 const problem = (where: string, from?: Case, x?: string): HTMLButtonElement =>
   button('Rapporter un problème', () => report({ dialog, button, close, copyButton }, { where, card: x }, from), { 'data-key': 'probleme' })
@@ -312,6 +321,7 @@ function casePage(): void {
         sent && button('Jouer la partie reçue', () => ready(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
         button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => ready(drawParty(c, Math.random, lastOf(c))), { class: saved || sent ? '' : 'main' })),
+      c.sound && h('div', { class: 'stack' }, soundButton()),
       heading('h2', `Les ${words.people}`),
       h('div', { class: 'cast' }, ...c.suspects.map(({ id, name, who }) => h('div', { class: 'who' }, face(image(id)!), h('div', {}, h('p', { class: 'speaker' }, name), h('p', { class: 'small' }, who))))),
       // Une mini-affaire apprend ses gestes carte après carte.
@@ -478,18 +488,19 @@ function act(d: Direction): void {
   // Une nouvelle version lue rassure la machine : elle revient à un autre nom, et le dit.
   const named = c.oracle && accused(c, s).suspect
   const told = (): string => c.oracle && accused(c, s).suspect !== named ? `Nouvelle version vérifiée : ${c.oracle.name} change d'avis.` : ''
-  if (d === 'gauche') { apply(archive(s)); say(told()) }
+  if (d === 'gauche') { apply(archive(s)); hear('glisse'); say(told()) }
   if (d === 'bas') {
     const before = card(id)
     const o = later(s)
     apply(o)
+    if (o.result === 'fait') hear('glisse')
     say(o.result === 'fait' ? `Plus tard : ${label(before)}.` : s.later === 0 ? `Tu as déjà remis ${LATER} cartes à plus tard.` : 'C\'est la dernière carte à trier.')
   }
   if (d === 'haut') chooseFor(id)
   if (d === 'droite') {
     const o = pin(s)
     if (o.result === 'plein') { picking = { why: 'place', card: id }; say(`Tableau plein. Quelle carte archiver ?${s.restored ? ' La reprendre coûterait 1 point.' : ''}`) }
-    else { apply(o); say(told()) }
+    else { apply(o); hear('epingle'); say(told()) }
   }
   play()
 }
@@ -504,6 +515,7 @@ function chooseFor(id: string): void {
 function putAway(id: string): void {
   const put = label(card(id))
   apply(unpin(s, id))
+  hear('glisse')
   say(`Aux archives : ${put}.`)
   play()
 }
@@ -516,6 +528,7 @@ function touch(id: string): void {
   picking = undefined
   const back = backLine()
   apply(why === 'place' ? pin(s, id) : restore(s, source, id))
+  hear('epingle')
   say(why === 'place' ? '' : back)
   play()
 }
@@ -575,6 +588,8 @@ function settle(a: string, b: string): void {
   picking = undefined
   note = ''
   play()
+  if (o.result === 'juste') hear('trouve')
+  if (o.result === 'faux') hear('rate')
   if (o.result === 'juste') {
     const { explain, opens, clears, type } = contradictionOf(c, a, b)!
     dialog('Contradiction trouvée', [
@@ -633,7 +648,9 @@ const foundList = (keys: string[]): HTMLElement => h('ul', {}, ...keys.map((key)
 }))
 
 function notebook(): void {
-  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found), ...c.oracle ? trust() : []],
+  const sound = soundButton()
+  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found), ...c.oracle ? trust() : [],
+    sound && h('div', { class: 'stack' }, sound)],
     problem('Pendant la partie', c, s.pile[0] === undefined ? undefined : label(card(s.pile[0]))), button('Fermer', close))
 }
 
@@ -682,6 +699,8 @@ function end(answer: Answer): void {
   if (c.mini) markTrial()
   const title = wordsOf(c).title(verdict)
   say(title)
+  // Le même bruit pour tout le monde, bonne ou mauvaise réponse.
+  hear('fin')
   show(h('main', { class: 'page' },
     heading('h1', title),
     bastiac(wordsOf(c).ending(verdict), verdict === 'resolue'),
