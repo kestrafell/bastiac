@@ -351,6 +351,14 @@ const scenarios = (base) => ({
     await g.press('Enquête suivante')
     await now('ecluse')
     assert.notEqual(await paper(), before)
+    // « now » change à mi-chemin : on glisse une fois l'étagère arrêtée, sinon le geste part de trop loin.
+    await g.page.evaluate(() => new Promise((ok) => {
+      const rail = document.querySelector('.cover.now').parentElement
+      let last = -1
+      let same = 0
+      const look = () => { same = rail.scrollLeft === last ? same + 1 : 0; last = rail.scrollLeft; if (same >= 6) ok(); else requestAnimationFrame(look) }
+      look()
+    }))
     await g.drag(-190, 0, '.cover.now', 12)
     await now('levant')
     await g.press('Enquête suivante')
