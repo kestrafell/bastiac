@@ -75,7 +75,7 @@ const PEOPLE = {
       + path(P([X(-84), 140], [X(-78), 30], [X(0), 22], [X(0), 146]), '#fff8e6') + path(P([X(84), 140], [X(78), 30], [X(0), 22], [X(0), 146]), '#cfc4ab') + [-52, -26, 26, 52].map((d) => line(`M${X(d)} 34L${X(d * 1.06)} 108`, '#b3a88f', 3)).join('') + line(`M${X(-84)} 114L${X(84)} 114`, '#b3a88f', 3) },
 }
 
-/** Judith Bastiac, version 1934 : carré noir, chapeau cloche et manteau rouge. */
+/** Judith Bastiac, version 1937 : carré noir, chapeau cloche et manteau rouge. */
 const judith = (smile) => ({ w: 69, jaw: 48, chin: 322, neck: 28, eyes: 34, skin: SKIN.pale, nose: 14, lips: 25, mouth: ['#d33a20', '#97210f'], arch: 5, thick: 4, ears: false, smile,
   back: (X) => path(P([X(-74), 150], [X(-90), 268], [X(90), 268], [X(74), 150]), C.black),
   clothes: all(bust(C.red, C.dark, 150), (X) => path(P([X(-38), 312], [X(-96), 330], [X(-78), 392], [X(0), 420], [X(0), 382]), '#2c251f') + path(P([X(38), 312], [X(96), 330], [X(78), 392], [X(0), 420], [X(0), 382]), C.black)),
@@ -86,37 +86,43 @@ const judith = (smile) => ({ w: 69, jaw: 48, chin: 322, neck: 28, eyes: 34, skin
 
 // ---------- Couverture, 600 × 800 ----------
 
+/** Deux horloges qui se touchent, comme à la gare de Bâle. Il y a une heure entre elles. */
+function clock(cx, cy, hub, hours, minutes, name) {
+  const turn = (h, r) => [cx + Math.sin(h * Math.PI / 6) * r, cy - Math.cos(h * Math.PI / 6) * r]
+  const hand = (h, r, w, color) => { const [x, y] = turn(h, r), [a, b] = turn(h + 3, w), [c, d] = turn(h - 3, w), [e, f] = turn(h + 6, 18); return path(P([a, b], [x, y], [c, d], [e, f]), color) }
+  return circle(cx, cy, hub + 20, C.black) + path(`M${cx} ${cy - hub - 20}A${hub + 20} ${hub + 20} 0 0 1 ${cx} ${cy + hub + 20}Z`, '#2e2822') + circle(cx, cy, hub + 9, C.gold)
+    + circle(cx, cy, hub, C.cream) + path(`M${cx} ${cy - hub}A${hub} ${hub} 0 0 1 ${cx} ${cy + hub}Z`, C.sand)
+    + Array.from({ length: 12 }, (_, i) => { const [a, b] = turn(i, hub - 6), [c, d] = turn(i, hub - (i % 3 ? 18 : 28)); return line(`M${n(a)} ${n(b)}L${n(c)} ${n(d)}`, C.black, i % 3 ? 3 : 8) }).join('')
+    + hand(hours + minutes / 60, hub * .6, 15, C.red) + hand(minutes / 5, hub * .86, 4, C.black) + circle(cx, cy, 10, C.black) + circle(cx, cy, 4, C.gold)
+    + `<rect x="${cx - 52}" y="${cy + hub + 26}" width="104" height="30" fill="${C.black}"/><text x="${cx + 2}" y="${cy + hub + 47}" text-anchor="middle" font-family="Texte" font-weight="600" font-size="17" letter-spacing="4" fill="${C.cream}">${name}</text>`
+}
+
 function cover() {
-  const cx = 300, cy = 318, hub = 128
-  const turn = (hours, r) => [cx + Math.sin(hours * Math.PI / 6) * r, cy - Math.cos(hours * Math.PI / 6) * r]
-  const hand = (hours, r, w, color) => { const [x, y] = turn(hours, r), [a, b] = turn(hours + 3, w), [c, d] = turn(hours - 3, w), [e, f] = turn(hours + 6, 22); return path(P([a, b], [x, y], [c, d], [e, f]), color) }
-  const track = (s) => path(P([cx + s * 78, 508], [cx + s * 92, 508], [cx + s * 214, 640], [cx + s * 176, 640]), C.gold)
+  const peak = (x, y, w, light, shade, snow) => path(P([x - w, 470], [x, y], [x, 470]), light) + path(P([x, y], [x + w * .9, 470], [x, 470]), shade)
+    + path(P([x, y], [x - w * .24, y + (470 - y) * .24], [x - w * .13, y + (470 - y) * .2], [x - w * .06, y + (470 - y) * .32], [x, y + (470 - y) * .22]), snow) + path(P([x, y], [x, y + (470 - y) * .22], [x + w * .07, y + (470 - y) * .3], [x + w * .13, y + (470 - y) * .18], [x + w * .22, y + (470 - y) * .245]), C.sand)
+  const window = (x) => `<rect x="${x}" y="488" width="34" height="58" fill="#ffe9a8"/>` + line(`M${x + 17} 488V546M${x} 512H${x + 34}`, C.dark, 4)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">${defs}
     <rect width="600" height="800" fill="${C.night}"/>
-    ${Array.from({ length: 12 }, (_, i) => { const a = Math.PI * (1 + i / 12), b = a + Math.PI / 24; return path(P([cx, 430], [cx + Math.cos(a) * 760, 430 + Math.sin(a) * 760], [cx + Math.cos(b) * 760, 430 + Math.sin(b) * 760]), C.blue, 'opacity=".55"') }).join('')}
-    ${path(P([0, 508], [600, 508], [600, 640], [0, 640]), C.black)}${path(P([0, 508], [196, 508], [60, 640], [0, 640]), '#33473f')}${path(P([600, 508], [404, 508], [540, 640], [600, 640]), '#22312c')}
-    ${[522, 542, 570, 608].map((y, i) => { const t = (y - 508) / 132; return path(P([cx - 104 - t * 124, y], [cx + 104 + t * 124, y], [cx + 107 + t * 128, y + 5 + i * 3], [cx - 107 - t * 128, y + 5 + i * 3]), '#4a3a28') }).join('')}${track(-1)}${track(1)}
-    ${path(P([246, 116], [230, 40], [370, 40], [354, 116], [354, 190], [246, 190]), C.black)}${path(P([300, 40], [370, 40], [354, 116], [354, 190], [300, 190]), '#2e2822')}
-    ${path('M300 40C260 -10 170 10 60 -20L0 -20L0 54C80 40 170 74 240 40Z', C.cream)}${path('M300 40C330 4 400 26 480 -20L250 -20Z', C.sand)}
-    ${path(P([112, 226], [160, 180], [300, 160], [300, 470], [112, 470]), C.dark)}${path(P([488, 226], [440, 180], [300, 160], [300, 470], [488, 470]), '#541108')}
-    ${path(P([104, 450], [300, 432], [300, 520], [150, 520]), C.red)}${path(P([496, 450], [300, 432], [300, 520], [450, 520]), C.dark)}
-    ${[-3, -2, -1, 1, 2, 3].map((i) => path(P([cx + i * 24 - 4, 440], [cx + i * 24 + 4, 440], [cx + i * 32 + 6, 520], [cx + i * 32 - 6, 520]), C.gold)).join('')}
-    ${circle(cx, cy, hub + 26, C.black)}${path(`M300 ${cy - hub - 26}A${hub + 26} ${hub + 26} 0 0 1 300 ${cy + hub + 26}Z`, '#2e2822')}${circle(cx, cy, hub + 12, C.gold)}${circle(cx, cy, hub, C.cream)}${path(`M300 ${cy - hub}A${hub} ${hub} 0 0 1 300 ${cy + hub}Z`, C.sand)}
-    ${Array.from({ length: 12 }, (_, i) => { const [a, b] = turn(i, hub - 8), [c, d] = turn(i, hub - (i % 3 ? 24 : 36)); return line(`M${n(a)} ${n(b)}L${n(c)} ${n(d)}`, C.black, i % 3 ? 4 : 10) }).join('')}
-    ${hand(1 / 3, 74, 9, C.black)}${hand(4 / 3, 74, 9, C.red)}${hand(4, 104, 6, C.black)}${circle(cx, cy, 13, C.black)}${circle(cx, cy, 5, C.gold)}
-    ${[158, 442].map((x) => circle(x, 424, 27, C.black) + circle(x, 424, 19, '#ffe9a8')).join('')}
-    ${path(P([139, 432], [0, 520], [0, 640], [60, 640], [176, 432]), '#ffe9a8', 'opacity=".28"')}${path(P([461, 432], [600, 520], [600, 640], [540, 640], [424, 432]), '#ffe9a8', 'opacity=".28"')}
-    ${(() => { // Bastiac, de dos, face à la machine
-      const x = 468, y = 634
+    ${Array.from({ length: 12 }, (_, i) => { const a = Math.PI * (1 + i / 12), b = a + Math.PI / 24; return path(P([300, 470], [300 + Math.cos(a) * 760, 470 + Math.sin(a) * 760], [300 + Math.cos(b) * 760, 470 + Math.sin(b) * 760]), C.blue, 'opacity=".5"') }).join('')}
+    ${peak(120, 128, 210, '#4d7484', '#2f5464', C.cream)}${peak(500, 150, 220, '#46697a', '#294b5c', C.cream)}${peak(310, 84, 250, '#638997', '#3a6072', C.cream)}
+    ${path(P([0, 440], [600, 440], [600, 640], [0, 640]), '#33473f')}
+    ${path(P([40, 462], [560, 462], [560, 584], [40, 584]), C.red)}${path(P([300, 462], [560, 462], [560, 584], [300, 584]), C.dark)}
+    ${[62, 118, 174, 392, 448, 504].map(window).join('')}<rect x="254" y="482" width="92" height="102" fill="#ffe9a8"/>
+    ${path(P([12, 470], [44, 428], [556, 428], [588, 470]), C.black)}${path(P([300, 428], [556, 428], [588, 470], [300, 470]), '#2e2822')}
+    ${path(P([0, 584], [600, 584], [600, 640], [0, 640]), C.black)}${path(P([254, 584], [346, 584], [392, 640], [208, 640]), '#ffe9a8', 'opacity=".45"')}<rect y="584" width="600" height="6" fill="${C.gold}"/>
+    ${clock(177, 290, 98, 2, 10, 'TRAIN')}${clock(423, 290, 98, 3, 10, 'GARE')}
+    ${path(P([286, 262], [314, 262], [314, 318], [286, 318]), C.gold)}${line('M300 318V430', C.black, 12)}
+    ${(() => { // Bastiac, de dos, sous les horloges
+      const x = 300, y = 630
       return path(P([x - 11, y - 34], [x - 13, y], [x - 3, y], [x - 1, y - 34]), C.black) + path(P([x + 11, y - 34], [x + 13, y], [x + 3, y], [x + 1, y - 34]), C.black)
-        + path(P([x - 18, y - 128], [x - 29, y - 112], [x - 34, y - 62], [x - 27, y - 60], [x - 34, y - 26], [x, y - 22], [x, y - 128]), C.red) + path(P([x + 18, y - 128], [x + 29, y - 112], [x + 34, y - 62], [x + 27, y - 60], [x + 34, y - 26], [x, y - 22], [x, y - 128]), C.dark)
-        + path(P([x - 20, y - 130], [x - 24, y - 116], [x + 24, y - 116], [x + 20, y - 130]), C.black) + path(P([x - 16, y - 150], [x - 18, y - 128], [x + 18, y - 128], [x + 16, y - 150]), C.black)
-        + path(`M${x - 20} ${y - 144}C${x - 20} ${y - 176} ${x + 20} ${y - 176} ${x + 20} ${y - 144}Z`, C.red) + path(`M${x} ${y - 168}C${x + 14} ${y - 168} ${x + 20} ${y - 160} ${x + 20} ${y - 144}L${x} ${y - 144}Z`, C.dark) + `<rect x="${x - 21}" y="${y - 150}" width="42" height="6" fill="${C.black}"/>`
-        + `<rect x="${x + 32}" y="${y - 54}" width="26" height="20" fill="${C.gold}"/>` + line(`M${x + 39} ${y - 54}V${y - 61}H${x + 51}V${y - 54}`, C.black, 3) })()}
+        + path(P([x - 18, y - 118], [x - 29, y - 102], [x - 34, y - 56], [x - 27, y - 54], [x - 34, y - 26], [x, y - 22], [x, y - 118]), C.red) + path(P([x + 18, y - 118], [x + 29, y - 102], [x + 34, y - 56], [x + 27, y - 54], [x + 34, y - 26], [x, y - 22], [x, y - 118]), C.dark)
+        + path(P([x - 20, y - 120], [x - 24, y - 106], [x + 24, y - 106], [x + 20, y - 120]), C.black) + path(P([x - 16, y - 138], [x - 18, y - 118], [x + 18, y - 118], [x + 16, y - 138]), C.black)
+        + path(`M${x - 20} ${y - 132}C${x - 20} ${y - 162} ${x + 20} ${y - 162} ${x + 20} ${y - 132}Z`, C.red) + path(`M${x} ${y - 154}C${x + 14} ${y - 154} ${x + 20} ${y - 147} ${x + 20} ${y - 132}L${x} ${y - 132}Z`, C.dark) + `<rect x="${x - 21}" y="${y - 138}" width="42" height="6" fill="${C.black}"/>`
+        + `<rect x="${x + 32}" y="${y - 50}" width="26" height="20" fill="${C.gold}"/>` + line(`M${x + 39} ${y - 50}V${y - 57}H${x + 51}V${y - 50}`, C.black, 3) })()}
     <rect y="640" width="600" height="160" fill="${C.cream}"/><rect y="640" width="600" height="7" fill="${C.red}"/><rect y="651" width="600" height="2.5" fill="${C.black}"/>
     <text x="300" y="724" text-anchor="middle" font-family="Titre" font-size="62" textLength="540" lengthAdjust="spacingAndGlyphs" fill="${C.black}">L’HEURE DE TROP</text>
-    <text x="300" y="764" text-anchor="middle" font-family="Texte" font-weight="600" font-size="17" letter-spacing="4.4" fill="${C.dark}">LE LEVANT · PARIS – ISTANBUL · 1934</text>
-    <text x="576" y="98" text-anchor="end" font-family="Titre" font-size="30" letter-spacing="3" fill="${C.cream}">BASTIAC</text>
+    <text x="300" y="764" text-anchor="middle" font-family="Texte" font-weight="600" font-size="17" letter-spacing="4.4" fill="${C.dark}">VALLORBE · PARIS – VENISE · 1937</text>
+    <text x="300" y="58" text-anchor="middle" font-family="Titre" font-size="30" letter-spacing="3" fill="${C.cream}">BASTIAC</text>
     ${grain(600, 800)}<rect x="9" y="9" width="582" height="782" fill="none" stroke="${C.gold}" stroke-width="3"/></svg>`
 }
 

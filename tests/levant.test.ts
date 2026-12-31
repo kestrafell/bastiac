@@ -10,7 +10,7 @@ import { seeded } from './small-case'
 import { measure } from './measure'
 import { PLAYERS } from './players'
 
-test('le Levant passe le contrôle', () => expect(checkCase(c)).toEqual([]))
+test('« L’heure de trop » passe le contrôle', () => expect(checkCase(c)).toEqual([]))
 test('28 cartes à trier dans chaque partie, 15 puis 13', () => {
   for (const p of allParties(c)) expect([1, 2].map((n) => deal(c, p).filter((x) => x.pile === n).length)).toEqual([15, 13])
 })
@@ -26,7 +26,7 @@ test('la deuxième version ne tombe que pour le coupable', () => {
 })
 
 /** Relit une carte comme un joueur : les heures écrites, ramenées à l'heure du train. */
-const HOURS: [RegExp, number][] = [[/minuit/, 24], [/une heure/, 25], [/deux heures/, 26]]
+const HOURS: [RegExp, number][] = [[/deux heures/, 26], [/trois heures/, 27], [/quatre heures/, 28]]
 const GARE = ['irma', 'lucien', 'nora']
 function read({ text, speaker }: ShownCard): number {
   const first = HOURS.map(([word, hour]) => ({ at: text.search(word), hour })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at)[0].hour

@@ -13,9 +13,9 @@ const find = (query: string) => searchCases(ALL, query).map((c) => c.id)
 
 test('la recherche ignore les accents, les majuscules et l’ordre des mots', () => {
   expect(find('')).toEqual(['manoir', 'ecluse', 'levant', 'clarte'])
-  expect(find('  LUXE train')).toEqual(['levant'])
+  expect(find('  NUIT train')).toEqual(['levant'])
   expect(find('ecluse')).toEqual(['ecluse'])
-  expect(find('1934')).toEqual(['levant'])
+  expect(find('1937')).toEqual(['levant'])
   expect(find('zeppelin')).toEqual([])
 })
 test('la recherche ne lit ni les secrets ni les récits', () => {
