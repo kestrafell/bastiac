@@ -69,6 +69,10 @@ Une petite affaire est le meilleur premier essai : quatre personnes, une quinzai
 - Il faut une couverture et un portrait par personne. Même cadre et même lumière pour tous : aucun visage ne doit accuser.
 - La couverture ne donne pas la solution. Elle peut montrer un indice, s'il est aussi sur une carte.
 
+## Quand un joueur rapporte un problème
+
+Son message donne l'affaire, l'édition et la carte. Un texte pas clair se corrige sans rien changer d'autre. Un indice faux ou injuste demande une nouvelle édition, voir `README.md`. Si la leçon sert aux autres, note-la ici.
+
 ## Avant d'envoyer
 
 - Le contenu est original, voir `LICENSING.md`. Cherche ton titre, tes noms et ton idée centrale sur le web.

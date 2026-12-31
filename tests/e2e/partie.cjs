@@ -460,11 +460,36 @@ const scenarios = (base) => ({
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
+  async 'un problème se rapporte par courriel, et rien ne part tout seul'(browser) {
+    const g = await open(browser, base, { id: 'faute', shelf: true, empty: true })
+    const box = g.page.locator('dialog')
+    const mail = async () => decodeURIComponent(await box.locator('[data-key="courriel"]').getAttribute('href')).replace(/\r/g, '')
+    await g.press('Rapporter un problème')
+    assert.match(await mail(), /^mailto:contact@kestrafell\.com\?subject=Bastiac, problème/)
+    assert.doesNotMatch(await mail(), /Affaire :/)
+    await g.press('Fermer')
+    assert.equal(await g.page.evaluate(() => document.activeElement.dataset.key), 'probleme')
+    await openMini(g, 'faute')
+    await g.press('Commencer')
+    await g.press('Carnet')
+    await g.press('Rapporter un problème')
+    await box.getByLabel('Un indice faux ou injuste').check()
+    await box.locator('textarea').fill('Je ne comprends pas & c\'est dommage.')
+    const text = await mail()
+    assert.match(text, /Un indice faux ou injuste\nAffaire : La faute, édition 3\nÉcran : Pendant la partie\nCarte : Déclaration, Armand Delmas\n/)
+    assert.match(text, /Je ne comprends pas & c'est dommage\.$/)
+    // Le code de la partie contient la solution : il ne part jamais.
+    assert.ok(!text.includes((await g.state()).code))
+    await box.getByText('Voir le message').click()
+    assert.equal((await box.locator('.message').innerText()).trim(), text.split('&body=')[1].trim())
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
   async 'une seule petite affaire sur l\'accueil, et plus aucune quand on connaît le jeu'(browser) {
     const g = await open(browser, base, { id: 'galette', shelf: true, empty: true })
     const seen = () => g.page.locator('.taster').evaluateAll((all) => all.map((x) => x.dataset.key))
     assert.deepEqual(await seen(), ['mini-galette'])
-    const solve = async (value) => { await g.page.evaluate((x) => localStorage.setItem('bastiac.resolues', JSON.stringify(x)), value); await g.page.reload(); await g.page.getByRole('heading', { level: 1 }).waitFor() }
+    const solve = async (value) => { await g.page.evaluate((x) => { localStorage.setItem('bastiac.resolues', JSON.stringify(x)); dispatchEvent(new HashChangeEvent('hashchange')) }, value); await g.page.getByRole('heading', { level: 1 }).waitFor() }
     await solve({ galette: ['paul'] })
     assert.deepEqual(await seen(), ['mini-faute'])
     await solve({ manoir: ['ordonnances'] })

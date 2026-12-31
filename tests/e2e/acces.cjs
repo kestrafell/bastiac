@@ -73,7 +73,7 @@ main({
     await g.press('Commencer')
     const done = await g.page.evaluate(() => {
       document.querySelector('[data-key=carnet]').click()
-      document.querySelector('dialog button').click()
+      document.querySelector('dialog button:last-of-type').click()
       dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
       return JSON.parse(localStorage.getItem('bastiac.partie.manoir')).board.length
     })
@@ -141,6 +141,10 @@ main({
     await g.press('À propos')
     await check(page, 'à propos')
     await page.locator('dialog').getByRole('button', { name: 'Fermer' }).click()
+    await g.press('Rapporter un problème')
+    await page.locator('dialog summary').click()
+    await check(page, 'rapporter un problème')
+    await g.press('Fermer')
     await g.press('Changer d')
     await check(page, 'changer d\'appareil')
     await g.press('Fermer')

@@ -20,6 +20,7 @@ import { edited, markEdition, outdated, started, markSeen, newCases, unread, las
 import { backup, restore as useCode, shareShelf } from './backup'
 import { SERVICE } from './ballot'
 import { share, type Share } from './share'
+import { report } from './report'
 import { ideaCount, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
 import { keep, online } from './offline'
@@ -146,7 +147,8 @@ function shelf(): void {
     h('p', { class: 'small free' }, `Gratuit et sans pub. Tu joues dans ton navigateur, sans rien installer.${SERVICE === '' ? '' : ' Seules les étoiles et les idées que tu envoies sont partagées.'}`),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }),
-      button('Changer d\'appareil ou partager', transfer, { 'data-key': 'transfert' }))))
+      button('Changer d\'appareil ou partager', transfer, { 'data-key': 'transfert' }),
+      problem('L\'étagère'))))
   if (mine.length > 0) {
     // On retrouve la dernière enquête ouverte.
     go(Math.max(0, mine.findIndex((x) => x.id === c?.id)), 'instant')
@@ -192,6 +194,9 @@ function transfer(): void {
 }
 
 const keepShelf = (): Promise<boolean> => keep(onShelf(CASES))
+/** Hors d'une affaire, `from` manque. La carte est nommée, jamais recopiée. */
+const problem = (where: string, from?: Case, x?: string): HTMLButtonElement =>
+  button('Rapporter un problème', () => report({ dialog, button, close, copyButton }, { where, card: x }, from), { 'data-key': 'probleme' })
 const offer = (what: Share): void => share({ dialog, button, close, copyButton }, what)
 
 let opening = 0
@@ -319,7 +324,8 @@ function casePage(): void {
       h('p', {}, `Tu as ${CREDIBILITY} points de crédibilité. À zéro, tu ne peux plus confronter : il faut ${words.verb}.`),
       button('Essayer les gestes', () => practise(casePage), { 'data-key': 'essai' }),
       !c.mini && rating()],
-      colophon(c)))
+      colophon(c),
+      h('div', { class: 'stack' }, problem('La présentation', c))))
 }
 
 const rating = (): HTMLElement => h('section', {},
@@ -627,7 +633,8 @@ const foundList = (keys: string[]): HTMLElement => h('ul', {}, ...keys.map((key)
 }))
 
 function notebook(): void {
-  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found), ...c.oracle ? trust() : []], button('Fermer', close))
+  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found), ...c.oracle ? trust() : []],
+    problem('Pendant la partie', c, s.pile[0] === undefined ? undefined : label(card(s.pile[0]))), button('Fermer', close))
 }
 
 // ---------- Accusation et fin ----------
@@ -729,7 +736,8 @@ function feedback(result: string): HTMLElement {
     h('p', { class: 'small' }, 'Facultatif. Rien n\'est envoyé : copie tes réponses, puis colle-les où tu veux.'),
     ...fields.map(({ question, field }) => h('label', { class: 'ask' }, question, field)),
     h('div', { class: 'stack' }, copyButton('Copier mes réponses', () =>
-      [`Bastiac, prototype, ${c.title}. ${result}, crédibilité ${s.credibility}/${CREDIBILITY}`, `Étoiles : ${readStars(`enquete:${c.id}`) || 'pas de note'}`, ...fields.map(({ question, field }) => `${question} ${field.value.trim() || '(vide)'}`)].join('\n'))))
+      [`Bastiac, prototype, ${c.title}. ${result}, crédibilité ${s.credibility}/${CREDIBILITY}`, `Étoiles : ${readStars(`enquete:${c.id}`) || 'pas de note'}`, ...fields.map(({ question, field }) => `${question} ${field.value.trim() || '(vide)'}`)].join('\n')),
+      problem('La fin', c)))
 }
 
 function copyButton(text: string, content: () => string): HTMLElement {

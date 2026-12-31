@@ -29,7 +29,7 @@ h1 { font-size: 2.1rem; line-height: 1.1; } h2 { font-size: 1.25rem; line-height
 h1:focus, h2:focus { outline: none; }
 button, textarea, input { font: inherit; color: inherit; }
 button { min-height: 2.75rem; padding: .35rem .6rem; background: var(--white); border: 1px solid var(--edge); border-radius: .5rem; cursor: pointer; touch-action: manipulation; }
-button.main { background: var(--accent); color: var(--white); }
+:is(button, .button).main { background: var(--accent); color: var(--white); }
 button.wait { color: var(--soft); border-style: dashed; }
 button:disabled { color: var(--soft); background: var(--paper); cursor: default; }
 :focus-visible { outline: 3px solid var(--lead); outline-offset: 2px; }
@@ -305,6 +305,8 @@ dialog > .stack:has(> :only-child) { position: sticky; bottom: -1rem; margin-bot
 [data-style=plaquette] button.slot { rotate: none; border-color: #0000; }
 [data-style=plaquette] button.slot::before { content: none; }
 [data-style=plaquette] span.slot { border: 1px solid #ffffff80; color: #ffffffd0; }
+
+.address { overflow-wrap: anywhere; user-select: all; }
 
 /* « tirage » : des photos à bord blanc, et le bac du révélateur sous la lampe rouge. */
 [data-style=tirage] :is(h1, h2) { font-family: GrandHotel, cursive; font-weight: 400; line-height: 1.05; }

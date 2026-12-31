@@ -43,11 +43,15 @@ Voir `CONTRIBUTING.md`, le carnet des auteurs : la forme est libre, le fond a qu
 
 Les tests dans le navigateur demandent Playwright, installé à part : `npm install -g playwright`.
 
+## Un problème ?
+
+« Rapporter un problème » est sur l'étagère, sous la présentation d'une affaire, dans le carnet et à la fin. Le jeu prépare un courriel avec l'affaire, son édition et l'écran. C'est toi qui l'envoies, et tu vois tout avant. L'adresse est dans `engine/ui/kestrafell/contact.ts` : une version modifiée met la sienne.
+
 ## Où sont les choses
 
 - `engine/rules` : les règles, sans écran.
 - `engine/ui` : l'écran.
-- `engine/ui/kestrafell` : le logo du studio, à garder tel quel. Une version modifiée du jeu doit le retirer.
+- `engine/ui/kestrafell` : le logo du studio, à garder tel quel, et son adresse. Une version modifiée du jeu doit le retirer.
 - `cases` et `minis` : les enquêtes et les petites affaires, et donc les solutions. `images/` contient une couverture et un portrait par suspect.
 - `ideas` : les idées de prochaines enquêtes, un fichier texte chacune.
 - `votes` : les étoiles reçues, affichées dans le catalogue.
