@@ -29,6 +29,7 @@ main({
   async 'une partie complète au clavier'(browser, r) {
     const g = await open(browser, base, { hasTouch: false, isMobile: false, shelf: true })
     await g.page.locator('[data-key="enquete-manoir"]').press('Enter')
+    await g.page.locator('.head').waitFor()
     assert.equal(await g.page.evaluate(() => document.activeElement.textContent), 'Le manoir')
     await g.page.getByRole('button', { name: 'Commencer' }).focus()
     await g.page.keyboard.press('Enter')
