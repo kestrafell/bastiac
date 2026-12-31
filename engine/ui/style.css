@@ -112,7 +112,9 @@ button.plain { padding: 0 .3rem 0 0; border: 0; background: none; text-decoratio
 .stack { display: grid; gap: .5rem; margin-top: .3rem; }
 .stack > div { display: grid; gap: .4rem; }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 .5rem; }
-.cred { letter-spacing: .1em; }
+.cred { display: flex; flex-wrap: wrap; gap: .15rem; margin: .25rem 0; }
+.cred i { width: .62rem; height: .62rem; border: 1px solid; }
+.cred .full { background: currentColor; }
 .play { margin: 0 -.75rem; padding: 0 .75rem; flex: 1; display: flex; flex-direction: column; gap: .45rem; }
 .card { flex: 1; min-height: 13rem; padding: .75rem; display: flex; flex-direction: column; gap: .4rem; background: var(--white); border: 1px solid var(--edge); border-radius: .75rem; touch-action: none; user-select: none; -webkit-user-select: none; }
 .speaker { font-weight: 600; }

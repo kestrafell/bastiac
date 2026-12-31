@@ -93,9 +93,9 @@ const suspects: SuspectCards[] = [
     witness: { by: 'nora', saw: 'une chouette a hululé sans arrêt, perchée sur la cheminée de la cuisine.',
       explain: 'La montre de Nora avance d\'une heure sur celle de Gaspard. Elles parlent du même moment. Une chouette ne se pose pas sur une cheminée qui fume.' },
     claims: [
-      { place: 'pompe', says: '« Le pain a cuit plus tard, voilà. À minuit vingt, à ma montre, je remplissais mes bidons à la pompe de la gare. Un chef sans eau, ça ne s\'avoue pas. »',
+      { place: 'pompe', says: '« Le pain a cuit plus tard, voilà. À minuit vingt, à ma montre, je remplissais mes bidons à la pompe de la gare. Un chef sans eau ! »',
         explain: 'Minuit vingt à la montre de Gaspard, c\'est une heure vingt à la gare. La pompe n\'a pas donné une goutte.' },
-      { place: 'bains', says: '« Le pain a cuit plus tard, voilà. À minuit vingt, à ma montre, je remplissais mes bidons d\'eau chaude à la salle de bains du train. Un chef sans eau, ça ne s\'avoue pas. »',
+      { place: 'bains', says: '« Le pain a cuit plus tard, voilà. À minuit vingt, à ma montre, je remplissais mes bidons d\'eau chaude à la salle de bains du train. Un chef sans eau ! »',
         explain: 'La montre de Gaspard est à l\'heure du train. À minuit vingt, l\'eau du bain était glacée : il n\'a pas rempli un seul bidon.' },
     ],
     secret: 'L\'eau de Gaspard Thiry n\'était pas pour la cuisine. Une famille sans papiers se cache dans le wagon de queue. Il la nourrit depuis Paris, et il n\'a rien dit pour ne pas la faire descendre.',
@@ -168,14 +168,14 @@ const options: OptionCards[] = [
   {
     axis: 'methode', id: 'aiguille', others: ['oreiller', 'coup'], key: 'ampoules',
     paperTitle: 'Le cahier de l\'office', paper: 'Tenu par le service, à l\'arrivée en gare : « Office rangé. Glace cassée pour demain. Le pic à glace est essuyé, et pendu à son clou. »',
-    traceTitle: 'Le pic à glace', text: 'Dans l\'office, au bout du couloir. Une pointe d\'acier sur un manche de bois, si fine qu\'elle laisse à peine une marque.',
+    traceTitle: 'Le pic à glace', text: 'Dans l\'office, au bout du couloir. Une pointe d\'acier, si fine qu\'elle laisse à peine une marque.',
     fits: 'Il pend à son clou, propre et sec. Dessous, un seau de glace, et l\'eau est claire.', breaks: 'Le clou est vide. Dessous, un seau de glace. Le pic est au fond, et l\'eau a rosi.',
     type: 'spatiale', explain: 'À l\'arrivée en gare, le pic était propre et à son clou. Depuis, quelqu\'un s\'en est servi, puis l\'a jeté dans le seau.',
   },
   {
     axis: 'methode', id: 'coup', others: ['oreiller', 'aiguille'], key: 'bronze',
     paperTitle: 'L\'inventaire du couloir', paper: 'Fait au départ de Belgrade : « Un Mercure de bronze, deux kilos, dans sa niche. Astiqué ce soir au chiffon, il brille comme un sou neuf. »',
-    traceTitle: 'Le Mercure de bronze', text: 'Dans le couloir des cabines, le dieu des voyageurs, haut comme une bouteille. Tu approches la lampe, sans le toucher.',
+    traceTitle: 'Le Mercure de bronze', text: 'Dans le couloir des cabines, le dieu des voyageurs, haut comme une bouteille. Tu approches la lampe.',
     fits: 'Pas une trace. Il brille de la tête aux pieds, et tu te vois dans le bronze.', breaks: 'Des traces de doigts partout. Un cheveu gris de Morvane colle au pied.',
     type: 'spatiale', explain: 'Le Mercure venait d\'être astiqué. Quelqu\'un l\'a pris à pleines mains, puis l\'a remis avec un cheveu gris au pied.',
   },

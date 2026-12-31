@@ -6,7 +6,8 @@ import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { preview } from 'vite'
 
-const TIMEOUT_MS = 90_000
+// Les machines de GitHub sont deux à trois fois plus lentes que les nôtres.
+const TIMEOUT_MS = process.env.CI ? 300_000 : 90_000
 const root = fileURLToPath(new URL('..', import.meta.url))
 const folder = `${root}tests/e2e/`
 const files = readdirSync(folder).filter((name) => name.endsWith('.cjs') && name.includes(process.argv[2] ?? ''))

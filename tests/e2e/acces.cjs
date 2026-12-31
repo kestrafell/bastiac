@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { main, open, win } = require('./lib/game.cjs')
+const { main, open, rules, win } = require('./lib/game.cjs')
 
 const base = process.env.BASE_URL
 const KEYS = { droite: 'ArrowRight', gauche: 'ArrowLeft', haut: 'ArrowUp', bas: 'ArrowDown' }
@@ -191,4 +191,26 @@ main({
     await page.locator('.poster img').waitFor()
     await check(page, 'partager')
   }]))),
+
+  // Les parties sont tirées au sort : on regarde donc chaque version de chaque carte, tableau plein.
+  ...Object.fromEntries(['manoir', 'ecluse', 'levant', 'clarte'].map((id) => [`chaque carte tient dans l'écran, ${id}`, async (browser) => {
+    const r = await rules(id)
+    const seen = new Map()
+    for (const party of r.allParties(r.c)) for (const x of r.deal(r.c, party)) seen.set(`${x.id} ${x.text} ${x.detail}`, { party, x })
+    const g = await open(browser, base, { id })
+    await g.press('Commencer')
+    const start = await g.state()
+    const tall = []
+    for (const { party, x } of seen.values()) {
+      const others = r.deal(r.c, party).map((y) => y.id).filter((y) => y !== x.id)
+      const board = others.filter((y) => /^(temoin|constat)/.test(y)).slice(0, 6)
+      const state = { ...start, code: r.partyCode(r.c, party), pile: [x.id, ...others.filter((y) => !board.includes(y))], second: [], board, ...r.c.leads && { leads: r.c.leads.list.map((y) => y.id) } }
+      await g.page.evaluate(([key, value]) => { localStorage.setItem(key, value); dispatchEvent(new HashChangeEvent('hashchange')) }, [`bastiac.partie.${id}`, JSON.stringify(state)])
+      await g.page.locator(`[data-key="enquete-${id}"]`).click()
+      await g.press('Reprendre ma partie')
+      const over = await g.page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+      if (over > 0) tall.push(`${x.id} : ${over} pixels de trop`)
+    }
+    assert.deepEqual(tall, [])
+  }])),
 })

@@ -351,7 +351,8 @@ function play(): void {
       // La partie est enregistrée à chaque geste : on peut sortir sans rien demander.
       button('← Étagère', toShelf, { class: 'plain', title: c.title, 'data-key': 'etagere' }),
       h('span', { class: 'cred', role: 'img', 'aria-label': `Crédibilité : ${s.credibility} sur ${CREDIBILITY}` },
-        `${'■'.repeat(s.credibility)}${'□'.repeat(CREDIBILITY - s.credibility)}`)),
+        // Dessinés, pas écrits : la largeur d'un caractère « ■ » change d'un appareil à l'autre.
+        ...Array.from({ length: CREDIBILITY }, (_, i) => h('i', { class: i < s.credibility ? 'full' : '' })))),
     h('main', { class: `play${poem(c).length > 0 ? ' with-poem' : ''}${choosing ? ' picking' : ''}${c.oracle ? ' with-oracle' : ''}` },
       c.oracle && !choosing && h('p', { class: 'oracle' }, h('b', {}, c.oracle.name), ` accuse : ${machine()}`),
       !s.over && !choosing && x && c.mini?.coach[x.id] !== undefined && h('p', { class: 'rule' }, c.mini.coach[x.id]),
