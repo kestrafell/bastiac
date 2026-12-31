@@ -85,9 +85,10 @@ export const sept: Case = {
     { cards: ['aveu-leonce', 'carnet'], free: true, text: '« Jeanne a vu quelque chose au bord, et lui non. Tu brûles. Trouve-moi un papier de sa main. »' },
     { cards: ['aveu-leonce', 'v4'], free: true, text: '« Ce vers cloche, tu as raison. Il me faut la preuve qu\'on y a touché. »' },
     { cards: ['dit-leonce', 'epreuve'], free: true, text: '« On peut corriger ce qui est venu d\'un trait. Mais garde cette épreuve sous la main. »' },
+    { cards: ['aveu-leonce', 'registre'], free: true, text: '« Une correction, oui. Mais de qui ? Il me faut le papier où elle est écrite. »' },
     { cards: ['dit-anselme', 'v3'], text: '« Sept marches, oui. Mais chez qui ? »' },
     { cards: ['dit-mathilde', 'couteau'], text: '« Tout le monde passe devant la caisse. Même toi. »' },
   ],
   intrigues: [{ id: 'rosalie', culprit: 'mathilde', method: 'absent', motive: 'lire', liars: ['leonce', 'anselme'],
-    story: 'Mathilde Varenne tape les poèmes de son mari depuis dix ans. Celui-là, il ne le lui avait pas donné à taper. À l\'entracte, elle a ouvert le numéro sept, et elle a lu « Avril ». Puis elle a lu le bord. Elle n\'était pas jalouse. Elle a seulement voulu qu\'il le dise lui-même. Elle a coupé la page avec le canif et la règle de la caisse, et l\'a glissée dans ses feuilles. À neuf heures, Léonce Varenne est monté au pupitre. Il a vu la page. Il est resté longtemps sans parler. Il a lu les sept vers, puis la première lettre de chacun.' }],
+    story: 'Mathilde Varenne tape les poèmes de son mari depuis dix ans. Celui-là, il ne le lui avait pas donné à taper. À l\'entracte, elle a ouvert le numéro sept, et elle a lu « Avril ». Puis elle a lu le bord. Elle n\'était pas jalouse. Elle a seulement voulu qu\'il le dise lui-même. Elle a emporté le livre dans la cour, avec le canif et la règle de la caisse. Elle a coupé la page et l\'a glissée dans ses feuilles. À neuf heures, Léonce Varenne est monté au pupitre. Il a vu la page. Il est resté longtemps sans parler. Il a lu les sept vers, puis la première lettre de chacun.' }],
 }
