@@ -19,6 +19,8 @@ Ce qui ne change pas : la réponse à « Qui ? » est une des personnes présent
 - Fais jouer ton enquête, et note chaque paire refusée. Si le raisonnement se tient, accepte la paire ou écris une réponse gratuite dans `replies` (`free: true`).
 - Une réponse à un refus dit ce qui manque. Une moquerie seule n'apprend rien.
 - Une preuve ne doit pas dépendre d'une seule tournure qu'on peut lire de deux façons.
+- `explain` montre ce qui coince, et s'arrête là. Le dernier pas revient au joueur.
+- Annonce la difficulté dans `level`. Une affaire facile et émouvante vaut mieux qu'une affaire durcie de force.
 - Un indice qui répète le précédent fait trouver trop tôt. Une fausse piste arrive tant qu'elle peut encore tromper.
 
 ## Ce qu'on refuse

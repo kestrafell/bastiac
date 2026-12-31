@@ -64,7 +64,7 @@ test('rien ne se range seul, sauf une déclaration abandonnée', () => {
   expect([state.pile, state.board, state.archive]).toEqual([s.pile, s.board, []])
 })
 test('les paires que tous les joueurs ont tentées ne coûtent rien', () => {
-  for (const [a, b] of [['cahier', 'dit-colette'], ['liste', 'dit-yvette']]) expect([a, b, replyTo(c, a, b)?.free]).toEqual([a, b, true])
+  for (const [a, b] of [['cahier', 'dit-colette'], ['liste', 'dit-yvette'], ['banderole', 'dit-edmond'], ['banderole', 'aveu-yvette'], ['aveu-rosa', 'aveu-yvette']]) expect([a, b, replyTo(c, a, b)?.free]).toEqual([a, b, true])
 })
 test('ses mots ne parlent ni de crime ni de mobile', () => {
   const w = wordsOf(c)

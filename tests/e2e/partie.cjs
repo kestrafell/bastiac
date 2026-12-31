@@ -459,12 +459,17 @@ const scenarios = (base) => ({
     await g.press('Commencer')
     await playPairs(g, [['banderole', 'dit-yvette'], ['viseur', 'dit-edmond'], ['carte-dino', 'dit-rosa'], ['aveu-edmond', 'aveu-rosa'], ['banderole', 'aveu-edmond'], ['cahier', 'aveu-yvette'], ['talon', 'aveu-yvette'], ['talon', 'dit-colette'], ['aveu-colette', 'idee-edmond']])
     assert.equal((await g.state()).credibility, 9)
+    await g.press('Carnet')
+    assert.equal(await g.page.getByText('Une preuve pour').count(), 0)
+    await g.press('Fermer')
     await g.press('Conclure')
     for (const [axis, id] of [['qui', 'colette'], ['comment', 'envers'], ['pourquoi', 'autre']]) await g.page.locator(`dialog input[name="${axis}"][value="${id}"]`).check()
     assert.doesNotMatch(await g.page.locator('dialog').innerText(), /accus/i)
     await g.press('Je conclus')
     await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
     assert.doesNotMatch(await g.page.locator('body').innerText(), /accus|coupable|menti,/i)
+    // La fin dit quelle paire prouve quoi. Le carnet, lui, ne le dit pas.
+    assert.equal(await g.page.getByText('Une preuve pour').count(), 4)
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 

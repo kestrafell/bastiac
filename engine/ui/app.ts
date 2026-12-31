@@ -643,10 +643,12 @@ function takeBack(id: string): void {
   play()
 }
 
-const foundList = (keys: string[]): HTMLElement => h('ul', {}, ...keys.map((key) => {
+/** `over` : l'affaire est finie, on peut dire quelle paire prouve quelle réponse. Avant, ce serait désigner quelqu'un. */
+const foundList = (keys: string[], over = false): HTMLElement => h('ul', {}, ...keys.map((key) => {
   const [a, b] = key.split('|')
   const x = contradictionOf(c, a, b)!
-  return h('li', {}, h('b', {}, wordsOf(c).type(x.type)), h('br'), x.cards.map((id) => card(id).pile === 'poeme' ? `« ${card(id).text} »` : label(card(id))).join(' ≠ '), h('br'), x.explain)
+  return h('li', {}, h('b', {}, wordsOf(c).type(x.type)), h('br'), x.cards.map((id) => card(id).pile === 'poeme' ? `« ${card(id).text} »` : label(card(id))).join(' ≠ '), h('br'), x.explain,
+    over && x.proves !== undefined && h('span', { class: 'small proves' }, `Une preuve pour « ${question(x.proves)} »`))
 }))
 
 function notebook(): void {
@@ -724,11 +726,11 @@ function end(answer: Answer): void {
         title: c.title, covers: [image('couverture')!], lines: [title, `${s.credibility} points de crédibilité sur ${CREDIBILITY}`],
       }), { 'data-key': 'partager' })),
     heading('h2', `Contradictions trouvées (${s.found.length})`),
-    s.found.length > 0 ? foundList(s.found) : h('p', {}, 'Aucune.'),
+    s.found.length > 0 ? foundList(s.found, true) : h('p', {}, 'Aucune.'),
     heading('h2', `Contradictions manquées (${overlooked.length})`),
-    overlooked.length > 0 ? foundList(overlooked.map((x) => x.cards.join('|'))) : h('p', {}, unseen.length > 0 ? 'Aucune parmi les cartes que tu as vues.' : 'Aucune. Beau travail.'),
+    overlooked.length > 0 ? foundList(overlooked.map((x) => x.cards.join('|')), true) : h('p', {}, unseen.length > 0 ? 'Aucune parmi les cartes que tu as vues.' : 'Aucune. Beau travail.'),
     unseen.length > 0 && heading('h2', `Restées dans les pistes non suivies (${unseen.length})`),
-    unseen.length > 0 && foundList(unseen.map((x) => x.cards.join('|'))),
+    unseen.length > 0 && foundList(unseen.map((x) => x.cards.join('|')), true),
     h('p', {}, `Crédibilité restante : ${s.credibility} sur ${CREDIBILITY}.`),
     h('div', { class: 'stack' },
       ...MINIS.filter((x) => c.mini && x.id !== c.id && solved(x).length === 0).slice(0, 1).map((x) => button(`Jouer « ${x.title} »`, () => openCase(x))),
