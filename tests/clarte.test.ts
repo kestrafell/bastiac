@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { clarte as c } from '../cases/clarte/case'
 import { clash } from '../engine/rules/clash'
 import { accused, beliefs } from '../engine/rules/oracle'
-import { allParties, deal, intrigueOf } from '../engine/rules/party'
+import { allParties, deal, intrigueOf, roleOf } from '../engine/rules/party'
 import { archive, confront, start, type Session } from '../engine/rules/session'
 import { checkCase } from '../tools/case-linter/check'
 import { measure } from './measure'
@@ -17,13 +17,24 @@ test('28 cartes à trier, 15 puis 13, et le verdict de Clarté en tête', () => 
     expect(start(c, p, seeded(i)).pile[0]).toBe('clarte')
   }
 })
-test('la deuxième version ne tombe que pour le coupable, et Clarté la croit pour tous', () => {
+test('un innocent aussi se fait prendre deux fois, et seule la dernière version sépare les deux', () => {
+  const seconds = new Map<string, number>()
   for (const p of allParties(c)) {
     const cards = deal(c, p)
-    const second = cards.filter((x) => x.id.startsWith('aveu-'))
-    expect(second.filter((a) => cards.some((b) => clash(a, b) === 'oui' && b.kind === 'constat')).map((x) => x.speaker)).toEqual([intrigueOf(c, p).culprit])
-    for (const x of second) expect(x.detail).toMatch(/^Clarté a vérifié : « Vrai, 97 %\./)
+    const { culprit } = intrigueOf(c, p)
+    const falls = (kind: string) => cards.filter((x) => x.id.startsWith(kind) && cards.some((y) => y.kind === 'constat' && clash(x, y) === 'oui')).map((x) => x.speaker!)
+    const [twice, once] = ['double', 'menteur'].map((role) => p.liars.filter((id) => roleOf(c, p, id) === role))
+    expect([twice.length, once.length]).toEqual([1, 1])
+    expect(falls('aveu-').sort()).toEqual([culprit, ...twice].sort())
+    expect(falls('dernier-')).toEqual([culprit])
+    // Ils ne prétendent jamais avoir été seuls au même endroit.
+    const said = [culprit, ...twice].map((id) => cards.find((x) => x.id === `aveu-${id}`)!)
+    expect(said[0].facts).not.toEqual(said[1].facts)
+    for (const x of cards.filter((y) => /^(aveu|dernier)-/.test(y.id))) expect(x.detail).toMatch(/^Clarté a vérifié : « Vrai, 97 %\./)
+    for (const [i, x] of said.entries()) seconds.set(`${x.text} ${i}`, (seconds.get(`${x.text} ${i}`) ?? 0) + 1)
   }
+  // Chaque faux lieu sert au coupable comme à l'innocent.
+  expect(seconds.size).toBe(10)
 })
 test('le premier nom de Clarté tombe autant sur chacun, coupable ou non', () => {
   const seen = new Map<string, number>()
@@ -36,7 +47,7 @@ test('le premier nom de Clarté tombe autant sur chacun, coupable ou non', () =>
   expect([seen.size, new Set(seen.values()).size]).toEqual([30, 1])
 })
 test('Clarté change d’avis avec ce que tu trouves, jamais avant', () => {
-  const p = allParties(c).find((x) => x.draw === 4 && x.intrigue === 'stylo' && x.liars.includes('milan'))!
+  const p = allParties(c).find((x) => x.draw === 4 && x.intrigue === 'stylo' && x.liars.join() === 'ousmane,milan')!
   const at = (s: Session, pile: string[], board: string[]): Session => ({ ...s, pile, board, second: [] })
   let s = at(start(c, p, seeded(1)), ['temoin-milan', 'clarte'], ['dit-milan'])
   expect(accused(c, s)).toEqual({ suspect: 'remi', why: 'croit' })
@@ -45,8 +56,11 @@ test('Clarté change d’avis avec ce que tu trouves, jamais avant', () => {
   // La nouvelle version est lue : elle le croit de nouveau, et revient à son premier nom.
   s = archive(s).state
   expect([beliefs(c, s).milan, accused(c, s).suspect]).toEqual(['verifie', 'remi'])
-  s = confront(c, at(s, ['temoin-solene', 'clarte'], ['dit-solene', 'trace-solene']), 'temoin-solene', 'dit-solene').state
-  s = confront(c, s, 'aveu-solene', 'trace-solene').state
+  s = confront(c, at(s, ['temoin-solene', 'clarte'], ['dit-solene', 'trace-solene', 'trace-agathe', 'trace-remi']), 'temoin-solene', 'dit-solene').state
+  const place = deal(c, p).find((x) => x.id === 'aveu-solene')!.facts[0].key.replace('lieu', 'trace')
+  s = confront(c, s, 'aveu-solene', place).state
+  expect([s.pile[0], accused(c, s)]).toEqual(['dernier-solene', { suspect: 'solene', why: 'fausse' }])
+  s = confront(c, s, 'dernier-solene', 'trace-solene').state
   expect(accused(c, s)).toEqual({ suspect: 'solene', why: 'trompee' })
 })
 test('opposer un pourcentage à une carte, ou un lieu dont personne n’a parlé, ne coûte rien', () => {

@@ -5,7 +5,9 @@ import type { Card, Case, ClashType, Contradiction, Role } from '../../engine/ru
 
 /*
  * Clarté ne ment pas : elle croit ce qu'on lui donne. Une déclaration d'abord, puis un capteur.
- * Elle « vérifie » la deuxième version de tous les menteurs, toujours à 97 % : ce chiffre ne dit rien.
+ * Elle « vérifie » chaque nouvelle version, toujours à 97 % : ce chiffre ne dit rien.
+ * Un innocent dit vrai dès la deuxième version. Un autre se fait prendre deux fois, comme le coupable :
+ * tous deux ont nommé un endroit où il n'y avait personne. Seule la dernière version les sépare.
  * Pour l'innocent, quelqu'un était bien là. Pour le coupable, le capteur a pris un objet pour une personne.
  * Le capteur trompé se voit aussi quand le suspect est honnête : la carte seule ne désigne personne.
  * Le premier nom qu'elle donne vient du tirage. Il n'a aucun rapport avec la solution.
@@ -15,10 +17,15 @@ interface SuspectCards {
   says: string
   /** Un autre suspect dit ce qu'il a vu ou entendu. Il dit vrai, sans savoir ce que cela veut dire. */
   witness: { by: string; fits: string; breaks: string; type: ClashType; explain: string }
+  /** Où il était vraiment, ou ce que le coupable finit par dire. `last` : la même chose, après un premier mensonge de plus. */
   second: string
+  last: string
+  /** Ce que dit un autre, quand il prétend avoir été là. */
+  claim: string
   /** Ce qui a convaincu Clarté, puis la chose elle-même, vue de près. */
-  sensor: { source: string; title: string; somebody: string; nobody: string; explain: string }
+  sensor: { source: string; title: string; somebody: string; nobody: string; explain: string; other: string }
   secret: string
+  again: string
 }
 
 const suspects: SuspectCards[] = [
@@ -31,13 +38,17 @@ const suspects: SuspectCards[] = [
       type: 'spatiale', explain: 'Une vitre fait miroir quand la pièce derrière est noire. La lampe de Solène était éteinte.',
     },
     second: '« Bon. Je n\'étais pas à mon bureau. J\'étais sur la scène de l\'auditorium, toute seule, à répéter un discours. J\'y étais encore à minuit. »',
+    last: '« Je n\'ai pas mis les pieds là-bas. J\'étais à l\'auditorium, sur la scène, toute seule, à répéter un discours. J\'y étais encore à minuit. Voilà, vous savez tout. »',
+    claim: 'J\'étais à l\'auditorium. J\'ai marché de long en large sur la scène, pour me calmer.',
     sensor: {
       source: 'le micro de l\'auditorium', title: 'Le micro de l\'auditorium',
       somebody: 'Il est resté ouvert. Une annonce d\'accueil tourne en boucle, une voix de femme. La scène a été cirée hier à dix heures du soir. Des traces de pas vont et viennent.',
       nobody: 'Il est resté ouvert. Une annonce d\'accueil tourne en boucle, une voix de femme. La scène a été cirée hier à dix heures du soir. Pas une trace de pas.',
       explain: 'Le micro a entendu l\'annonce, et Clarté a cru entendre Solène. Personne n\'a marché sur la scène.',
+      other: 'Le micro a entendu l\'annonce, et Clarté a cru entendre quelqu\'un. Personne n\'a marché sur la scène.',
     },
     secret: 'Solène Marchetti bégaie depuis l\'enfance. Personne ne le sait ici. Avant chaque discours, elle passe des heures seule sur la scène, à dompter les mots un par un. Elle a préféré un mensonge à un aveu qui l\'aurait fait trébucher.',
+    again: 'Prise en défaut, elle a d\'abord nommé une autre pièce, au hasard.',
   },
   {
     id: 'ousmane',
@@ -48,13 +59,17 @@ const suspects: SuspectCards[] = [
       type: 'spatiale', explain: 'La broyeuse hurle comme une perceuse, et la note d\'Agathe est parfaite. Personne ne broyait de papiers.',
     },
     second: '« J\'ai menti, et j\'ai honte. J\'étais au garage, assis au volant de ma voiture. J\'y étais encore à minuit. Ne le répétez à personne ici. »',
+    last: '« Je ne voulais pas le dire. J\'étais au garage, assis au volant de ma voiture. J\'y étais encore à minuit. Vous n\'avez pas besoin de savoir pourquoi. »',
+    claim: 'J\'étais au garage. J\'ai pris le volant de la seule voiture, sans démarrer, pour être au calme.',
     sensor: {
       source: 'la caméra du garage', title: 'La voiture au garage',
       somebody: 'Une caméra la filme de dos. Au volant, elle voit une casquette et un blouson, sur l\'appui-tête. Devant, le siège est couché, avec un duvet ouvert et un réveil.',
       nobody: 'Une caméra la filme de dos. Au volant, elle voit une casquette et un blouson, sur l\'appui-tête. Devant, des cartons remplissent le siège, jusqu\'au toit.',
       explain: 'La caméra a vu une casquette, et Clarté a cru voir Ousmane. Avec ces cartons, personne ne pouvait s\'asseoir au volant.',
+      other: 'La caméra a vu une casquette, et Clarté a cru voir quelqu\'un. Avec ces cartons, personne ne pouvait s\'asseoir au volant.',
     },
     secret: 'Ousmane Keita dort dans sa voiture depuis trois mois. Il a laissé l\'appartement à ses filles et à leur mère. Il se rase au bureau, il arrive le premier, et tout le monde l\'admire pour cela. Il ne voulait pas qu\'on le plaigne.',
+    again: 'Il a préféré mentir deux fois plutôt que de dire « ma voiture ».',
   },
   {
     id: 'milan',
@@ -65,13 +80,17 @@ const suspects: SuspectCards[] = [
       type: 'linguistique', explain: 'La capitale de l\'Australie, c\'est Canberra. Milan corrige en direct, et cette faute est restée. Il n\'était pas à son poste.',
     },
     second: '« Je n\'étais pas à mon poste, c\'est vrai. J\'étais à la cantine, tout seul, à vider les plats du pot. J\'y étais encore à minuit. Ça ne regarde personne. »',
+    last: '« J\'ai inventé, pardon. J\'étais à la cantine, tout seul, à vider les plats du pot. J\'y étais encore à minuit. Retenez-le sur ma paie, si vous voulez. »',
+    claim: 'J\'étais à la cantine, devant le buffet du pot. J\'ai mangé pour quatre.',
     sensor: {
       source: 'le détecteur de la cantine', title: 'Le détecteur de la cantine',
       somebody: 'Il compte ce qui bouge. Un ballon « C\'EST DEMAIN ! » se balance juste devant. Sur le buffet du pot, le film plastique est arraché, et la moitié des plats est vide.',
       nobody: 'Il compte ce qui bouge. Un ballon « C\'EST DEMAIN ! » se balance juste devant. Sur le buffet du pot, le film plastique est tendu, et tous les plats sont pleins.',
       explain: 'Le détecteur a compté un ballon, et Clarté a cru compter Milan. Personne n\'a touché aux plats.',
+      other: 'Le détecteur a compté un ballon, et Clarté a cru compter quelqu\'un. Personne n\'a touché aux plats.',
     },
     secret: 'Milan Dorval remplissait des boîtes. Ils sont cinq correcteurs dans deux pièces, et à trois centimes la faute on ne mange pas tous les soirs. Il emportait les restes du pot. Il a eu peur de passer pour un voleur de petits fours.',
+    again: 'Alors il a menti une deuxième fois, et il en rougit encore.',
   },
   {
     id: 'agathe',
@@ -82,13 +101,17 @@ const suspects: SuspectCards[] = [
       type: 'spatiale', explain: 'Le robot ne lâche jamais la personne à qui il parle, et il est monté tout de suite. Agathe n\'était pas avec lui.',
     },
     second: '« D\'accord. J\'étais à la salle de presse, assise dans le fauteuil, à taper un texte. J\'y étais encore à minuit. Et non, vous ne le lirez pas. »',
+    last: '« Bien joué. J\'étais à la salle de presse, assise dans le fauteuil, à taper un texte. J\'y étais encore à minuit. Ce que j\'écrivais ne regarde que moi. »',
+    claim: 'J\'étais à la salle de presse, dans le fauteuil. J\'ai tapé des messages, pour passer le temps.',
     sensor: {
       source: 'le clavier de la salle de presse', title: 'Le clavier de la salle de presse',
       somebody: 'Une fuite au plafond goutte sur les touches : tic, tic, tic. Le seul fauteuil est tiré, le coussin creusé. Dessous, un mouchoir en boule.',
       nobody: 'Une fuite au plafond goutte sur les touches : tic, tic, tic. Le seul fauteuil est neuf, encore serré dans son plastique de livraison.',
       explain: 'Une goutte tombait sur les touches, et Clarté a cru qu\'Agathe écrivait. Personne ne s\'est assis dans ce fauteuil.',
+      other: 'Une goutte tombait sur les touches, et Clarté a cru que quelqu\'un écrivait. Personne ne s\'est assis dans ce fauteuil.',
     },
     secret: 'Le journal d\'Agathe Roussel a fermé il y a deux mois. Clarté écrit maintenant à sa place, pour presque rien. Agathe n\'a prévenu personne, et elle est venue avec sa vieille carte de presse. Elle tapait un dernier article, que personne n\'attendait.',
+    again: 'Elle a donné un faux endroit pour qu\'on n\'aille pas lire l\'écran.',
   },
   {
     id: 'remi',
@@ -99,13 +122,17 @@ const suspects: SuspectCards[] = [
       type: 'chronologique', explain: 'On ne klaxonne pas pour un zéro à zéro. Quelqu\'un avait marqué, et Rémi ne le sait même pas.',
     },
     second: '« Je n\'ai pas vu le match. J\'étais à la salle de sieste, au lit, sous la couette. J\'y étais encore à minuit. Ne me demandez pas pourquoi, s\'il vous plaît. »',
+    last: '« Pardon. J\'étais à la salle de sieste, au lit, sous la couette. J\'y étais encore à minuit. J\'avais honte de le dire, un soir de fête. »',
+    claim: 'J\'étais à la salle de sieste, sous la couette. J\'ai cherché le sommeil, pour rien.',
     sensor: {
       source: 'le capteur de chaleur de la salle de sieste', title: 'Le lit de la salle de sieste',
       somebody: 'Un capteur y cherche la chaleur d\'un corps. Sous la couette, une bouillotte électrique, à 37 degrés. L\'oreiller est creusé, et les draps sont tout froissés.',
       nobody: 'Un capteur y cherche la chaleur d\'un corps. Sous la couette, une bouillotte électrique, à 37 degrés. Les draps gardent les plis du repassage.',
       explain: 'Le capteur a trouvé 37 degrés, et Clarté a cru trouver Rémi. Ces draps n\'ont pas servi : personne n\'a dormi là.',
+      other: 'Le capteur a trouvé 37 degrés, et Clarté a cru trouver quelqu\'un. Ces draps n\'ont pas servi : personne n\'a dormi là.',
     },
     secret: 'Rémi Vauquelin est malade. Le traitement l\'assomme, et il s\'était couché dans le premier lit venu. Il était venu le dire à son frère. Il avait remis cela au lendemain, pour ne pas lui gâcher sa fête.',
+    again: 'Il a menti une deuxième fois, parce qu\'un lit, à cette heure-là, posait trop de questions.',
   },
 ]
 
@@ -172,18 +199,37 @@ const options: OptionCards[] = [
 const NAMES = [['solene', 'Solène Marchetti', 'associée de Tristan'], ['ousmane', 'Ousmane Keita', 'ingénieur, licencié hier'], ['milan', 'Milan Dorval', 'corrige Clarté, payé à la faute'], ['agathe', 'Agathe Roussel', 'journaliste invitée'], ['remi', 'Rémi Vauquelin', 'frère aîné de Tristan']] as const
 
 const roles = (id: string, list: Role[]) => ({ roles: { [id]: list } })
-const LIES: Role[] = ['menteur', 'coupable']
+const LIES: Role[] = ['menteur', 'double', 'coupable']
+const IDS = NAMES.map(([id]) => id)
+/** Le tirage dit aussi lequel des deux lieux vides est pris par le coupable. */
+const HALF = [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]
 
-const suspectCards = suspects.flatMap(({ id, says, witness, second, sensor }, i): Card[] => [
+const verified = (id: string): string => `Clarté a vérifié : « Vrai, 97 %. Source : ${suspects.find((x) => x.id === id)!.sensor.source}. »`
+
+/** Le mensonge de trop : un lieu que personne n'a occupé, celui d'un des deux honnêtes. Le coupable et l'innocent ne prennent jamais le même. */
+const evasions = (id: string): Card['versions'] => {
+  const others = IDS.filter((x) => x !== id)
+  return others.flatMap((a, i) => others.slice(i + 1).flatMap((b) => (['coupable', 'double'] as const).flatMap((role) => HALF.map((tirage, half) => {
+    const place = (role === 'coupable') === (half === 0) ? a : b
+    return {
+      id: `${role}-${a}-${b}-${half}`, when: { roles: { [id]: [role], [a]: ['honnete' as const], [b]: ['honnete' as const] }, tirage },
+      text: `« Bon, ce n'était pas vrai. ${suspects.find((x) => x.id === place)!.claim} J'y étais encore à minuit. »`, detail: verified(place), facts: [{ key: `lieu-${place}`, value: 'quelqu-un' }],
+    }
+  }))))
+}
+
+const suspectCards = suspects.flatMap(({ id, says, witness, second, last, sensor }, i): Card[] => [
   { id: `dit-${id}`, kind: 'dit', title: 'Déclaration', speaker: id, pile: 1, versions: [
     { id: 'seule', text: says, facts: [{ key: `alibi-${id}`, value: 'vrai' }] }] },
   { id: `temoin-${id}`, kind: 'dit', sure: true, title: 'Témoignage', speaker: witness.by, pile: i % 2 === 0 ? 1 : 2, versions: [
     { id: 'a', when: roles(id, ['honnete']), text: witness.fits, facts: [{ key: `alibi-${id}`, value: 'vrai' }] },
     { id: 'b', when: roles(id, LIES), text: witness.breaks, facts: [{ key: `alibi-${id}`, value: 'faux' }] }] },
   { id: `aveu-${id}`, kind: 'dit', title: 'Nouvelle version', speaker: id, pile: 'aveu', versions: [
-    { id: 'seule', when: roles(id, LIES), text: second, detail: `Clarté a vérifié : « Vrai, 97 %. Source : ${sensor.source}. »`, facts: [{ key: `lieu-${id}`, value: 'quelqu-un' }] }] },
+    { id: 'vraie', when: roles(id, ['menteur']), text: second, detail: verified(id), facts: [{ key: `lieu-${id}`, value: 'quelqu-un' }] }, ...evasions(id)] },
+  { id: `dernier-${id}`, kind: 'dit', title: 'Dernière version', speaker: id, pile: 'aveu', versions: [
+    { id: 'seule', when: roles(id, ['double', 'coupable']), text: last, detail: verified(id), facts: [{ key: `lieu-${id}`, value: 'quelqu-un' }] }] },
   { id: `trace-${id}`, kind: 'constat', title: sensor.title, pile: 2, versions: [
-    { id: 'a', when: roles(id, ['menteur']), text: sensor.somebody, facts: [{ key: `lieu-${id}`, value: 'quelqu-un' }] },
+    { id: 'a', when: roles(id, ['menteur', 'double']), text: sensor.somebody, facts: [{ key: `lieu-${id}`, value: 'quelqu-un' }] },
     { id: 'b', when: roles(id, ['honnete', 'coupable']), text: sensor.nobody, facts: [{ key: `lieu-${id}`, value: 'personne' }] }] },
 ])
 
@@ -196,7 +242,7 @@ const optionCards = options.flatMap(({ axis, id, others, key, paperTitle, paper,
 
 /** Le premier nom de Clarté. Le tirage le choisit, sans regarder la solution. */
 const verdict: Card = { id: 'clarte', kind: 'dit', title: 'Le verdict de Clarté', pile: 1, first: true, versions: NAMES.map(([id, name], n) => ({
-  id, when: { tirage: [n] }, facts: [],
+  id, when: { tirage: [n, n + NAMES.length] }, facts: [],
   text: `« J'ai trouvé. Coupable : ${name}. Certitude : 97 %. Source : son profil. »`,
   detail: 'Bastiac, au stylo, dans la marge : « Et si on allait voir ? »',
 })) }
@@ -204,7 +250,9 @@ const verdict: Card = { id: 'clarte', kind: 'dit', title: 'Le verdict de Clarté
 const contradictions: Contradiction[] = [
   ...suspects.flatMap(({ id, witness, sensor }): Contradiction[] => [
     { cards: [`dit-${id}`, `temoin-${id}`], type: witness.type, explain: witness.explain, opens: `aveu-${id}` },
-    { cards: [`aveu-${id}`, `trace-${id}`], type: 'spatiale', explain: sensor.explain, proves: 'qui' }]),
+    ...suspects.filter((x) => x.id !== id).map((x): Contradiction => (
+      { cards: [`aveu-${x.id}`, `trace-${id}`], type: 'spatiale', explain: sensor.other, opens: `dernier-${x.id}` })),
+    { cards: [`dernier-${id}`, `trace-${id}`], type: 'spatiale', explain: sensor.explain, proves: 'qui' }]),
   ...options.map(({ axis, id, type, explain }): Contradiction => (
     { cards: [`ecrit-${id}`, `constat-${id}`], type, explain, proves: axis === 'methode' ? 'comment' : 'pourquoi' })),
 ]
@@ -212,7 +260,7 @@ const contradictions: Contradiction[] = [
 const cards = [...suspectCards, ...optionCards, verdict]
 
 export const clarte: Case = {
-  id: 'clarte', version: 1, title: 'Indice de confiance', liars: 2, draws: NAMES.length,
+  id: 'clarte', version: 2, title: 'Indice de confiance', liars: 2, twice: true, draws: 2 * NAMES.length,
   oracle: { name: 'Clarté', sure: 97, epilogue: 'Une annonce, une casquette, un ballon, une fuite, une bouillotte : l\'immeuble était plein de choses que Clarté prenait pour des gens. Certaines traînaient là depuis des jours. Elle ne le savait pas. Elle n\'était jamais allée voir.' },
   colophon: {
     credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],
@@ -223,9 +271,9 @@ export const clarte: Case = {
   look: { paper: '#eef1f7', lead: '#0e0f16', soft: '#474c5e', edge: '#757c90', white: '#ffffff', accent: '#4b24c9', style: 'ecran' },
   summary: 'Une jeune entreprise et sa machine, mars 2031',
   intro: 'Mars 2031. Dans quelques heures, une jeune entreprise présentera au monde Clarté, une machine qui prétend tout déchiffrer. Tristan Vauquelin l\'a créée. Hier soir, vers onze heures et demie, le dernier pot s\'est terminé, et l\'immeuble s\'est fermé jusqu\'au matin. À sept heures, on trouve Tristan sur le sol de la salle des serveurs, sans une goutte de sang. Sa montre note chaque battement de son cœur : le dernier est à 23 h 41. Il n\'y a pas de caméra dans cette salle : il y rangeait ses secrets. Cinq personnes ont passé la nuit ici. Clarté a déjà donné un nom, et la presse attend dehors. La commissaire Bastiac a éteint le grand écran et sorti son stylo. Elle ne travaille qu\'avec toi.',
-  advice: 'Clarté ne ment jamais, mais on peut la tromper. Ne regarde pas le pourcentage : regarde d\'où il vient.',
+  advice: 'Clarté ne ment jamais, mais on peut la tromper. Ne regarde pas le pourcentage : regarde d\'où il vient. Et se faire prendre deux fois ne fait pas de quelqu\'un un assassin.',
   twist: { title: 'Ce que croit Clarté', text: 'En haut de l\'écran, tu vois le nom qu\'elle accuse. Elle croit chaque déclaration, jusqu\'à ce que tu la fasses tomber. Alors elle accuse cette personne, toujours sûre à 97 %, tant qu\'une nouvelle version ne la rassure pas. Ton carnet montre à qui elle fait confiance, et pourquoi.' },
-  suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret })),
+  suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret, again: suspects.find((x) => x.id === id)!.again })),
   methods: [{ id: 'air', name: 'Étouffé par le gaz anti-incendie' }, { id: 'courant', name: 'Électrocuté par une baie' }, { id: 'pompe', name: 'Tué par sa pompe à insuline' }],
   motives: [{ id: 'vente', name: 'Pour sauver la vente' }, { id: 'idee', name: 'Pour une idée volée' }, { id: 'sortie', name: 'Pour empêcher la sortie de Clarté' }],
   cards,
@@ -235,8 +283,9 @@ export const clarte: Case = {
     ...cards.filter((x) => x !== verdict).map(({ id }) => ({ cards: ['clarte', id] as [string, string], free: true as const,
       text: '« Un pourcentage, ça ne se contredit pas, ça s\'ignore. Cherche ce qui l\'a nourri. »' })),
     ...suspects.flatMap(({ id }) => [
-      { cards: [`dit-${id}`, `trace-${id}`] as [string, string], free: true as const, text: '« Personne ne t\'a encore parlé de cet endroit. Garde ça en tête. »' },
-      { cards: [`aveu-${id}`, `trace-${id}`] as [string, string], text: '« Pour une fois, la machine a raison. Ça arrive. »' }]),
+      ...IDS.map((x) => ({ cards: [`dit-${x}`, `trace-${id}`] as [string, string], free: true as const, text: '« Cette déclaration parle d\'un autre endroit. Garde ça en tête. »' })),
+      { cards: [`aveu-${id}`, `trace-${id}`] as [string, string], text: '« La machine n\'a pas toujours tort. Relis bien les deux. »' },
+      { cards: [`dernier-${id}`, `trace-${id}`] as [string, string], text: '« Pour une fois, la machine a raison. Ça arrive. »' }]),
   ],
   intrigues: [
     { id: 'stylo', culprit: 'solene', method: 'air', motive: 'vente',

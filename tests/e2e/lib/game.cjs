@@ -55,7 +55,9 @@ async function win(r, g, act) {
   const { culprit, method, motive } = intrigue
   const dealt = new Map(r.deal(r.c, party).map((x) => [x.id, x]))
   const proof = r.c.contradictions.find(({ proves, cards: [a, b] }) => proves === 'qui' && dealt.has(a) && dealt.has(b) && r.clash(dealt.get(a), dealt.get(b)) === 'oui').cards
-  const pairs = [[`dit-${culprit}`, r.c.cards.some((x) => x.id === `lieu-${culprit}`) ? `lieu-${culprit}` : `temoin-${culprit}`], proof, [`ecrit-${method}`, `constat-${method}`], [`ecrit-${motive}`, `constat-${motive}`]]
+  // Une version de plus à faire tomber, dans les enquêtes où l'on se fait prendre deux fois.
+  const between = r.c.twice ? [r.c.contradictions.find(({ opens, cards: [a, b] }) => opens === `dernier-${culprit}` && dealt.has(b) && r.clash(dealt.get(a), dealt.get(b)) === 'oui').cards] : []
+  const pairs = [[`dit-${culprit}`, r.c.cards.some((x) => x.id === `lieu-${culprit}`) ? `lieu-${culprit}` : `temoin-${culprit}`], ...between, proof, [`ecrit-${method}`, `constat-${method}`], [`ecrit-${motive}`, `constat-${motive}`]]
   for (let turn = 0; turn < 80; turn++) {
     const s = await g.state()
     const top = s.pile[0]
@@ -80,7 +82,7 @@ async function win(r, g, act) {
     assert.equal(await g.page.getByText(/preuve pour chacune|accuser dès maintenant/).count(), 0)
   }
   const s = await g.state()
-  assert.equal(s.found.length, 4)
+  assert.equal(s.found.length, pairs.length)
   assert.equal(s.credibility, 9)
   await g.press('Accuser')
   for (const id of [culprit, method, motive]) await g.page.locator(`dialog input[value="${id}"]`).check()

@@ -35,7 +35,8 @@ export function drawParty(c: Case, rng: () => number, last?: string): Party {
 
 export function roleOf(c: Case, p: Party, suspect: string): Role {
   if (intrigueOf(c, p).culprit === suspect) return 'coupable'
-  return p.liars.includes(suspect) ? 'menteur' : 'honnete'
+  if (!p.liars.includes(suspect)) return 'honnete'
+  return c.twice && p.liars[(p.draw ?? 0) % p.liars.length] === suspect ? 'double' : 'menteur'
 }
 
 /** Les versions de cette carte qui valent dans cette partie. Le contrôleur vérifie qu'il y en a une au plus. */
@@ -71,8 +72,10 @@ function scramble(bytes: number[], key: number): number[] {
   })
 }
 
+const written = (c: Case, p: Party): string => [c.id, c.version, p.intrigue, [...p.liars].sort().join('.'), ...(p.draw === undefined ? [] : [p.draw])].join('|')
+
 export function partyCode(c: Case, p: Party): string {
-  const text = [c.id, c.version, p.intrigue, [...p.liars].sort().join('.'), ...(p.draw === undefined ? [] : [p.draw])].join('|')
+  const text = written(c, p)
   const key = checksum(text)
   const bytes = [key >> 8, key & 0xff, ...scramble([...text].map((char) => char.charCodeAt(0)), key)]
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -89,5 +92,5 @@ export function parseCode(c: Case, code: string): Party | undefined {
   const key = (bytes[0] << 8) | bytes[1]
   const text = String.fromCharCode(...scramble(bytes.slice(2), key))
   // On compare à ce qui existe, plutôt que de croire le code.
-  return checksum(text) === key ? allParties(c).find((p) => partyCode(c, p) === code) : undefined
+  return checksum(text) === key ? allParties(c).find((p) => written(c, p) === text) : undefined
 }

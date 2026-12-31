@@ -164,7 +164,7 @@ Mesuré : les trois premières enquêtes avaient le même squelette (30 cartes, 
 
 - **Le manoir :** aucune. Il apprend à jouer.
 - **Le bief (essai) :** les pistes. Après le premier tri, la pile 2 ne vient plus toute seule. Huit pistes, cinq gratuites, puis 1 point chacune. Une piste ne prend jamais le dernier point. On peut accuser dès le premier tri.
-- **Indice de confiance :** une machine accuse quelqu'un en haut de l'écran (`oracle`). Son premier nom vient du tirage, sans rapport avec la solution. Elle change d'avis quand une déclaration tombe, et le carnet montre à qui elle fait confiance. Elle ne sait rien de plus que le joueur. Lui opposer une carte ne coûte rien : Bastiac répond.
+- **Indice de confiance :** une machine accuse quelqu'un en haut de l'écran (`oracle`). Son premier nom vient du tirage, sans rapport avec la solution. Elle change d'avis quand une déclaration tombe, et le carnet montre à qui elle fait confiance. Elle ne sait rien de plus que le joueur. Un innocent aussi se fait prendre deux fois (`twice`) : le coupable et lui nomment chacun un lieu vide, puis donnent une dernière version. Seul le lieu de cette dernière version les sépare. Lui opposer une carte ne coûte rien : Bastiac répond.
 - **L'heure de trop (proposé) :** une frise, entre l'heure de la gare et celle du train.
 
 Le linter vérifie les pistes (règles 10 et 11) : chaque carte de la pile 2 appartient à une seule piste, chaque piste donne une carte dans toutes les parties, et suivre toutes les pistes laisse de la crédibilité.

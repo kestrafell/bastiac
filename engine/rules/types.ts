@@ -7,7 +7,8 @@ export interface Look {
 }
 
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
-export type Role = 'honnete' | 'menteur' | 'coupable'
+/** « double » : un innocent qui ment deux fois avant de dire vrai, dans les enquêtes `twice`. */
+export type Role = 'honnete' | 'menteur' | 'double' | 'coupable'
 export type Axis = 'qui' | 'comment' | 'pourquoi'
 export type ClashType = 'chronologique' | 'spatiale' | 'linguistique' | 'motif'
 
@@ -105,10 +106,12 @@ export interface Case {
   look?: Look
   /** Combien d'innocents mentent dans chaque partie. */
   liars: number
+  /** Un des innocents qui mentent le fait deux fois. Le tirage choisit lequel. */
+  twice?: true
   /** Combien de tirages différents pour une même solution : des cartes qui changent sans que la vérité change. Sans valeur : un seul. */
   draws?: number
   /** `who` : qui il est, en quelques mots. Écrit sous son nom, sur chaque carte. `secret` : pourquoi il ment quand il est innocent, et où il était. Raconté à la fin. */
-  suspects: (Named & { who: string; /** Un rappel montré à côté du nom sur ses cartes, et en un mot sur le tableau. */ mark?: { text: string; short: string }; secret?: string })[]
+  suspects: (Named & { who: string; /** Un rappel montré à côté du nom sur ses cartes, et en un mot sur le tableau. */ mark?: { text: string; short: string }; secret?: string; /** Une phrase de plus, s'il a menti deux fois. */ again?: string })[]
   methods: Named[]
   motives: Named[]
   cards: Card[]

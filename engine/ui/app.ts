@@ -7,7 +7,7 @@ import { manoir } from '../../cases/manoir/case'
 import { faute } from '../../minis/faute/case'
 import { sept } from '../../minis/sept/case'
 import { galette } from '../../minis/galette/case'
-import { drawParty, parseCode } from '../rules/party'
+import { drawParty, parseCode, roleOf } from '../rules/party'
 import { follow, freeLeads, LEAD, leadsLeft,
   archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, restoreCost, start, unpin, poem, helped, dropped, replyTo,
   type Outcome, type Session,
@@ -655,8 +655,8 @@ function end(answer: Answer): void {
         h('td', {}, nameOf(axis, truth[axis])), h('td', {}, proven.includes(axis) ? 'oui' : 'non')))),
     heading('h2', 'Ce qui s\'est passé'),
     h('p', {}, c.intrigues.find((i) => i.id === party.intrigue)!.story),
-    c.oracle && h('p', {}, `${c.oracle.name} avait d'abord accusé ${c.suspects[party.draw!].name}, sûre à ${c.oracle.sure} %. ${c.suspects[party.draw!].id === truth.qui ? 'C\'était vrai. Par hasard.' : 'C\'était faux.'} ${c.oracle.epilogue}`),
-    ...liarsEnd(party.liars),
+    c.oracle && h('p', {}, `${c.oracle.name} avait d'abord accusé ${c.suspects[party.draw! % c.suspects.length].name}, sûre à ${c.oracle.sure} %. ${c.suspects[party.draw! % c.suspects.length].id === truth.qui ? 'C\'était vrai. Par hasard.' : 'C\'était faux.'} ${c.oracle.epilogue}`),
+    ...liarsEnd(party),
     c.mini?.epilogue !== undefined && h('p', {}, c.mini.epilogue),
     // Tout de suite après l'histoire : plus bas, peu de gens iraient.
     !c.mini && rating(),
@@ -684,10 +684,10 @@ function end(answer: Answer): void {
 }
 
 /** Ce que cachaient les menteurs innocents, si l'enquête le raconte. */
-function liarsEnd(ids: string[]): HTMLElement[] {
-  const liars = c.suspects.filter(({ id }) => ids.includes(id))
+function liarsEnd(party: Party): HTMLElement[] {
+  const liars = c.suspects.filter(({ id }) => party.liars.includes(id))
   if (liars.some(({ secret }) => secret === undefined)) return [h('p', {}, `${liars.map(({ name }) => name).join(' et ')} mentaient aussi, mais n'ont tué personne.`)]
-  return [heading('h2', c.mini?.liar ?? 'Ils ont menti, mais pas tué'), ...liars.map(({ secret }) => h('p', {}, secret))]
+  return [heading('h2', c.mini?.liar ?? 'Ils ont menti, mais pas tué'), ...liars.map(({ id, secret, again }) => h('p', {}, secret, again !== undefined && roleOf(c, party, id) === 'double' && ` ${again}`))]
 }
 
 function feedback(result: string): HTMLElement {

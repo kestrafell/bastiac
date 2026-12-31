@@ -318,7 +318,7 @@ const scenarios = (base) => ({
   async 'Clarté accuse, change d\'avis, et l\'affaire se gagne'(browser) {
     const r = await rules('clarte')
     const party = r.allParties(r.c)[7]
-    const named = r.c.suspects[party.draw].name
+    const named = r.c.suspects[party.draw % 5].name
     const g = await open(browser, base, { id: 'clarte', shelf: true, empty: true })
     await g.press('Choisir une enquête')
     await g.press('Ajouter : Indice de confiance')
