@@ -8,9 +8,9 @@ import { follow, freeLeads, LEAD, leadsLeft,
 } from '../rules/session'
 import { accused, beliefs, type Belief } from '../rules/oracle'
 import { otherTime } from '../rules/clash'
-import type { Axis, Lead, Case, ClashType, Look, Party, ShownCard } from '../rules/types'
+import type { Axis, Lead, Case, Look, Party, ShownCard } from '../rules/types'
 import { axesOf, judge, truthOf, type Answer } from '../rules/verdict'
-import { OVER_LINE, TIME_LINE, WRONG_LINES } from './bastiac'
+import { OVER_LINE, TIME_LINE } from './bastiac'
 import { wordsOf } from './words'
 import { h } from './dom'
 import { about, link, logo } from './about'
@@ -38,9 +38,6 @@ const image = (name: string): string | undefined => name === 'couverture' ? list
 const app = document.getElementById('app')!
 const live = document.getElementById('live')!
 
-const TYPES: Record<ClashType, string> = {
-  chronologique: '⏱ Chronologie', spatiale: '⌂ Lieu ou objet', linguistique: '✎ Mots', motif: '⚑ Mobile',
-}
 const KINDS = { dit: '❝ Dit ou écrit', sur: '❝ Vu ou entendu, toujours vrai', constat: '◉ Constaté', vers: '¶ Imprimé' }
 const sort = (x: ShownCard): keyof typeof KINDS => x.pile === 'poeme' ? 'vers' : x.sure ? 'sur' : x.kind
 
@@ -410,7 +407,7 @@ function play(): void {
       !s.over && !choosing && x && c.mini?.coach[x.id] !== undefined && h('p', { class: 'rule' }, c.mini.coach[x.id]),
       s.over
         ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis ' + wordsOf(c).order + '.'), top !== undefined && full(top))
-        : view ?? (leads.length > 0 ? leadList(leads) : h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Pour confronter deux cartes du tableau, touche l\'une des deux. Tu peux aussi en reprendre aux archives. Sinon, accuse.'))),
+        : view ?? (leads.length > 0 ? leadList(leads) : h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, `Pour confronter deux cartes du tableau, touche l'une des deux. Tu peux aussi en reprendre aux archives. Sinon, ${wordsOf(c).order}.`))),
       h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier${s.board.length === PLACES - 1 ? ', une place au tableau' : ''}` : '')),
       choosing
         ? h('div', { class: 'moves one' }, button('Annuler', cancel, { 'data-key': 'annuler' }))
@@ -598,7 +595,7 @@ function settle(a: string, b: string): void {
   if (o.result === 'juste') {
     const { explain, opens, clears, type } = contradictionOf(c, a, b)!
     dialog('Contradiction trouvée', [
-      h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. ${helped(c) ? 'Les cartes qui ne servent plus vont aux archives.' : opens !== undefined ? 'L\'ancienne déclaration va aux archives.' : 'À toi de ranger les cartes.'}`),
+      h('p', {}, explain), h('p', { class: 'small' }, `${wordsOf(c).type(type)}. Noté au carnet. ${helped(c) ? 'Les cartes qui ne servent plus vont aux archives.' : opens !== undefined ? 'L\'ancienne déclaration va aux archives.' : 'Range-les quand elles ne te servent plus.'}`),
       opens !== undefined && h('p', {}, `${speakerOf(card(opens))} change de version. Sa nouvelle déclaration est sur le dessus de la pile.`),
       c.oracle && accused(c, s).suspect !== before && h('p', { class: 'oracle' }, h('b', {}, c.oracle.name), ` change d'avis. Elle accuse : ${machine()}`),
       clears !== undefined && h('p', {}, `${lists().qui.find((x) => x.id === clears)!.name} n'a plus d'autre version à donner.`),
@@ -606,7 +603,7 @@ function settle(a: string, b: string): void {
   } else if (o.result === 'faux') {
     const wrong = s.tried.length - s.found.length
     dialog('Rien ne se contredit', [
-      bastiac(s.over ? OVER_LINE : otherTime(card(a), card(b)) ? TIME_LINE : replyTo(c, a, b)?.text ?? WRONG_LINES[(wrong - 1) % WRONG_LINES.length]),
+      bastiac(s.over ? OVER_LINE : otherTime(card(a), card(b)) ? TIME_LINE : replyTo(c, a, b)?.text ?? wordsOf(c).wrong[(wrong - 1) % wordsOf(c).wrong.length]),
       h('p', {}, `Tu perds ${cost} point${cost > 1 ? 's' : ''} de crédibilité. Il t'en reste ${s.credibility}.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'presque') {
@@ -649,7 +646,7 @@ function takeBack(id: string): void {
 const foundList = (keys: string[]): HTMLElement => h('ul', {}, ...keys.map((key) => {
   const [a, b] = key.split('|')
   const x = contradictionOf(c, a, b)!
-  return h('li', {}, h('b', {}, TYPES[x.type]), h('br'), x.cards.map((id) => card(id).pile === 'poeme' ? `« ${card(id).text} »` : label(card(id))).join(' ≠ '), h('br'), x.explain)
+  return h('li', {}, h('b', {}, wordsOf(c).type(x.type)), h('br'), x.cards.map((id) => card(id).pile === 'poeme' ? `« ${card(id).text} »` : label(card(id))).join(' ≠ '), h('br'), x.explain)
 }))
 
 function notebook(): void {
@@ -666,7 +663,7 @@ const lists = () => ({ qui: c.suspects, comment: c.methods, pourquoi: c.motives 
 function accuse(): void {
   if (!canAccuse(s)) {
     const n = s.pile.length
-    return void dialog('C\'est trop tôt', [h('p', {}, `Trie encore ${n} carte${n > 1 ? 's' : ''}, et tu pourras ${wordsOf(c).verb}. Une nouvelle déclaration peut s'y ajouter.`)], button('Continuer', close, { class: 'main' }))
+    return void dialog('C\'est trop tôt', [h('p', {}, `Trie encore ${n} carte${n > 1 ? 's' : ''}, et tu pourras ${wordsOf(c).verb}. Si quelqu'un change de version, une carte s'y ajoutera.`)], button('Continuer', close, { class: 'main' }))
   }
   const left = s.pile.length + s.second.length
   const proven = s.found.flatMap((key) => { const [a, b] = key.split('|'); return contradictionOf(c, a, b)?.proves ?? [] })
@@ -678,12 +675,12 @@ function accuse(): void {
     end(answer)
   } },
   ...axesOf(c).map((axis) => h('fieldset', {}, h('legend', {}, question(axis)),
-    // Dans une grande enquête, le dire désignerait la personne qu'on vient de confondre.
-    c.mini && helped(c) && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
+    // Dans une affaire à menteurs, le dire désignerait la personne qu'on vient de confondre.
+    c.mini && (helped(c) || wordsOf(c).calm) && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
     ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name, axis === 'qui' && h('span', { class: 'small job' }, c.suspects.find((x) => x.id === id)!.who)))))),
   h('button', { type: 'submit', class: 'main' }, wordsOf(c).submit))
   dialog(wordsOf(c).heading, [
-    h('p', { class: 'small' }, `Pour que l'affaire soit résolue, il faut une preuve à chaque réponse : une contradiction notée dans ton carnet.${left > 0 ? ` Il te reste ${left} carte${left > 1 ? 's' : ''} à trier.` : ''}`),
+    h('p', { class: 'small' }, `Pour que l'affaire soit résolue, il faut une preuve à chaque réponse. Ce sont des contradictions de ton carnet, mais toutes ne prouvent pas une réponse.${left > 0 ? ` Il te reste ${left} carte${left > 1 ? 's' : ''} à trier.` : ''}`),
     form], button('Pas encore', close))
 }
 

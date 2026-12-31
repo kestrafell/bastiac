@@ -9,6 +9,12 @@ export const WRONG_LINES = [
   '« On m\'a réveillée pour ça ? »',
   '« Relis. Lentement. »',
 ]
+/** Quand il n'y a ni crime ni menteur : elle dit pourquoi, sans se moquer. */
+export const WRONG_CALM = [
+  '« Les deux peuvent être vraies en même temps. Cherche deux phrases qui ne tiennent pas ensemble. »',
+  '« Je vois le lien. Mais un lien n\'est pas une contradiction. »',
+  '« Relis. Lentement. »',
+]
 /** Après une erreur déjà payée, quand seule l'heure sépare les deux cartes. */
 export const TIME_LINE = '« Relis les heures. Ces deux cartes ne parlent pas du même moment. »'
 export const OVER_LINE = '« Ça suffit. Tu as fatigué tout le monde. Donne-moi un nom. »'
