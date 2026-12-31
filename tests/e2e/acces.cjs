@@ -194,7 +194,7 @@ main({
     await check(page, 'partager')
   }]))),
 
-  // Les parties sont tirées au sort : on regarde donc chaque version de chaque carte, une seule place au tableau : c'est la ligne la plus longue.
+  // Les parties sont tirées au sort : on regarde donc chaque version de chaque carte, avec une seule place au tableau et les noms les plus longs dessus.
   ...Object.fromEntries(['manoir', 'ecluse', 'levant', 'clarte'].map((id) => [`chaque carte tient dans l'écran, ${id}`, async (browser) => {
     const r = await rules(id)
     const seen = new Map()
@@ -205,7 +205,7 @@ main({
     const tall = []
     for (const { party, x } of seen.values()) {
       const others = r.deal(r.c, party).map((y) => y.id).filter((y) => y !== x.id)
-      const board = others.filter((y) => /^(temoin|constat)/.test(y)).slice(0, 5)
+      const board = others.filter((y) => /^dit-/.test(y)).slice(0, 5)
       const state = { ...start, code: r.partyCode(r.c, party), pile: [x.id, ...others.filter((y) => !board.includes(y))], second: [], board, ...r.c.leads && { leads: r.c.leads.list.map((y) => y.id) } }
       await g.page.evaluate(([key, value]) => { localStorage.setItem(key, value); dispatchEvent(new HashChangeEvent('hashchange')) }, [`bastiac.partie.${id}`, JSON.stringify(state)])
       await g.page.locator(`[data-key="enquete-${id}"]`).click()

@@ -324,7 +324,7 @@ const scenarios = (base) => ({
     await g.press('Ajouter : Indice de confiance')
     await g.prepare(`${base}#partie=${r.partyCode(r.c, party)}`)
     await g.press('Jouer la partie reçue')
-    assert.equal((await g.page.locator('.play .oracle').innerText()).replace(/\u00a0/g, ' '), `Clarté accuse : ${named}, 97 %`)
+    assert.equal((await g.page.locator('.play .oracle').innerText()).replace(/\u00a0/g, ' '), `Clarté accuse : ${named}, 94 %`)
     await g.page.locator('[data-key=carnet]').click()
     assert.equal(await g.page.locator('dialog .cast', { hasText: 'Elle croit sa déclaration.' }).locator('.who').count(), 5)
     await g.press('Fermer')
@@ -540,7 +540,7 @@ const scenarios = (base) => ({
     const mine = () => g.page.evaluate(() => JSON.parse(localStorage.getItem('bastiac.idees') ?? '[]'))
     await g.press('Voter pour la prochaine')
     // Une idée se lit en entier et se note sans quitter la liste.
-    const one = g.page.locator('[data-key="vote-mortes-eaux"]')
+    const one = g.page.locator('[data-key="vote-annuaire-de-l-an-passe"]')
     assert.match(await one.innerText(), /annuaire des marées[^]*à inventer|à inventer[^]*annuaire des marées/)
     await one.getByRole('button', { name: '5 étoiles sur 5' }).click()
     await g.press('Affaires (7)')

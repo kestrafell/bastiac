@@ -7,5 +7,7 @@ Dessins au crayon et essai d'étagère. Le jeu reprend la couverture du manoir e
 - `affiche.mjs` : les images de « L'heure de trop », comme une affiche de voyage des années 30.
 - `ecran.mjs` : les images de « Indice de confiance », en lignes, comme les verrait un scanner.
 - `papier.mjs` : les images de la mini-affaire « La part du pauvre », en papier découpé.
+- `craie.mjs` : les images de la mini-affaire « La faute », à la craie sur un tableau noir.
+- `plume.mjs` : les images de la mini-affaire « L'exemplaire sept », à la plume bleue.
 - `build.mjs` range tout dans `bibliotheque.html`.
 - Les polices sont dans `engine/ui/fonts/`.

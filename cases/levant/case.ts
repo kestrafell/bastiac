@@ -62,7 +62,7 @@ const suspects: SuspectCards[] = [
   {
     id: 'nora', watch: 'gare',
     says: '« Nora Kessel, c\'est mon nom de voyage. D\'une heure à une heure et demie, à ma montre, j\'ai fait les cent pas dans la salle d\'attente. Je prépare une partie difficile. »',
-    witness: { by: 'irma', saw: 'le chien du chef de gare n\'a pas aboyé. Il dort dans la salle d\'attente, et il réveille tout le train dès qu\'on y fait un pas.',
+    witness: { by: 'irma', saw: 'le chien du chef de gare n\'a pas aboyé. Il dort dans la salle d\'attente, et il réveille tout le train dès qu\'on entre.',
       explain: 'Les montres d\'Irma et de Nora ont la même heure. Le chien n\'a pas aboyé : personne ne marchait dans la salle d\'attente.' },
     claims: [
       { place: 'telegraphe', says: '« J\'ai menti. À une heure vingt, à ma montre, j\'étais au télégraphe de la gare. J\'envoyais un coup à un adversaire, très loin d\'ici. Gardez cela pour vous. »',

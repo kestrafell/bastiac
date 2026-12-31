@@ -94,7 +94,7 @@ function cover() {
   const floor = path('M0 750L252 540H348L600 750Z', .1)
   return scan(600, 800, `<g>${floor}${racks}<rect x="248" y="440" width="104" height="122" fill="${gray(.04)}"/></g>${plant}<rect width="600" height="176" fill="#fff"/><rect y="722" width="600" height="78" fill="#fff"/>`,
     `<g font-family="Titre" font-weight="700" fill="${C.ink}"><text x="40" y="84" font-size="58" letter-spacing="-2">Indice</text><text x="40" y="146" font-size="58" letter-spacing="-2">de confiance</text></g>
-    ${corners(186, 372, 228, 318, 46, 10)}<rect x="181" y="322" width="238" height="46" fill="${C.violet}"/><text x="300" y="353" text-anchor="middle" font-family="Titre" font-weight="700" font-size="24" fill="#fff">COUPABLE 97 %</text>
+    ${corners(186, 372, 228, 318, 46, 10)}<rect x="181" y="322" width="238" height="46" fill="${C.violet}"/><text x="300" y="353" text-anchor="middle" font-family="Titre" font-weight="700" font-size="24" fill="#fff">COUPABLE 94 %</text>
     <text x="40" y="766" font-family="Titre" font-weight="700" font-size="19" fill="${C.ink}">UNE ENQUÊTE DE BASTIAC</text><rect x="0" y="0" width="600" height="8" fill="${C.violet}"/>`)
 }
 

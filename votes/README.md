@@ -3,7 +3,7 @@
 `votes.json` compte les étoiles de chaque enquête et de chaque idée : combien de fois 1, 2, 3, 4 et 5 étoiles.
 
 ```json
-{ "enquete:manoir": [0, 1, 2, 5, 4], "idee:mortes-eaux": [0, 0, 1, 3, 2] }
+{ "enquete:manoir": [0, 1, 2, 5, 4], "idee:annuaire-de-l-an-passe": [0, 0, 1, 3, 2] }
 ```
 
 À côté, `avis` compte les raisons cochées :

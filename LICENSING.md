@@ -4,7 +4,9 @@ Tout ce que contient ce dépôt est publié sous la licence publique générale 
 
 Seule exception : les polices Gloock, Atkinson Hyperlegible, Playfair Display, Libre Baskerville, Limelight, Jost, Caprasimo, Playwrite France, EB Garamond, JetBrains Mono et Patrick Hand, dans `engine/ui/fonts/` et `maquettes/fonts/`, restent sous licence SIL Open Font License 1.1. Leurs licences sont dans le même dossier.
 
-La couverture du manoir et les portraits sont tracés par le code de `maquettes/`, écrit avec l'aide de Claude.
+Toutes les couvertures et tous les portraits sont tracés par le code de `maquettes/`, écrit avec l'aide de Claude. Aucune photo ni image extérieure n'a servi de modèle. Les textes et le poème sont écrits avec l'aide de Claude.
+
+Une contribution doit être originale. Une œuvre peut inspirer un décor ou un genre, mais pas prêter ses phrases, ses personnages ni la combinaison d'indices qui la rend reconnaissable.
 
 Une image faite avec une IA est acceptée. Elle entre dans le dépôt sous la même licence, et son auteur dit quel outil l'a faite. Là où la loi ne reconnaît aucun droit d'auteur sur une telle image, chacun peut de toute façon s'en servir.
 

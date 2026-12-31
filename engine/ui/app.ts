@@ -199,8 +199,9 @@ let news: string | undefined
 async function openCase(x: Listed): Promise<void> {
   const turn = ++opening
   // Sur un réseau lent, on dit ce qui se passe, et on peut renoncer.
+  let box: HTMLDialogElement | undefined
   const slow = setTimeout(() => {
-    const box = dialog('Un instant', [h('p', { role: 'status' }, `« ${x.title} » se télécharge.`)], button('Annuler', close))
+    box = dialog('Un instant', [h('p', { role: 'status' }, `« ${x.title} » se télécharge.`)], button('Annuler', close))
     box.addEventListener('close', () => { if (turn === opening) { opening++; if (!app.querySelector('main')) toShelf() } })
   }, 600)
   let got
@@ -210,14 +211,14 @@ async function openCase(x: Listed): Promise<void> {
     if (got.enquete.version !== x.version) throw new Error('autre édition')
   } catch {
     clearTimeout(slow)
-    if (turn !== opening) return
+    if (turn !== opening || box?.open === false) return
     if (!app.querySelector('main')) shelf()
     return void dialog('Pas de connexion', [h('p', {}, `« ${x.title} » n'est pas sur cet appareil. Connecte-toi à Internet, puis recharge la page. Les enquêtes de ton étagère se jouent ensuite sans connexion.`)],
       button('Recharger', () => location.reload(), { class: 'main' }), button('Fermer', close))
   }
   clearTimeout(slow)
-  // Une autre enquête a été touchée entre-temps.
-  if (turn !== opening) return
+  // Une autre enquête a été touchée entre-temps, ou « Annuler » vient de fermer la fenêtre.
+  if (turn !== opening || box?.open === false) return
   // Ouverte depuis un lien reçu ou le catalogue, elle n'est plus nouvelle.
   newCases(ALL)
   markSeen([x])
@@ -418,13 +419,13 @@ function play(): void {
 const machine = (): string => `${c.suspects.find((x) => x.id === accused(c, s).suspect)!.name}, ${c.oracle!.sure} %`
 const TRUST: Record<Belief, string> = {
   croit: 'Elle croit sa déclaration.', fausse: 'Sa déclaration est fausse. Nouvelle version à lire.',
-  verifie: 'Elle croit sa nouvelle version, sûre à 97 %.', trompee: 'Sa nouvelle version est fausse aussi.',
+  verifie: 'Elle croit sa nouvelle version, sûre à 94 %.', trompee: 'Sa nouvelle version est fausse aussi.',
 }
 /** À qui la machine fait confiance, et pourquoi. Le joueur l'a déjà lu ou trouvé. */
 function trust(): Node[] {
   const all = beliefs(c, s)
   return [heading('h2', `Ce que croit ${c.oracle!.name}`), h('div', { class: 'cast' }, ...c.suspects.map(({ id, name }) =>
-    h('div', { class: 'who' }, face(image(id)!), h('div', {}, h('p', { class: 'speaker' }, name), h('p', { class: 'small' }, TRUST[all[id]].replace('97', String(c.oracle!.sure)))))))]
+    h('div', { class: 'who' }, face(image(id)!), h('div', {}, h('p', { class: 'speaker' }, name), h('p', { class: 'small' }, TRUST[all[id]].replace('94', String(c.oracle!.sure)))))))]
 }
 
 /** Le poème, sous les yeux toute la partie. Ses vers deviennent des boutons quand on cherche quoi confronter. */

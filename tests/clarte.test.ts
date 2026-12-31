@@ -30,7 +30,7 @@ test('un innocent aussi se fait prendre deux fois, et seule la dernière version
     // Ils ne prétendent jamais avoir été seuls au même endroit.
     const said = [culprit, ...twice].map((id) => cards.find((x) => x.id === `aveu-${id}`)!)
     expect(said[0].facts).not.toEqual(said[1].facts)
-    for (const x of cards.filter((y) => /^(aveu|dernier)-/.test(y.id))) expect(x.detail).toMatch(/^Clarté a vérifié : « Vrai, 97 %\./)
+    for (const x of cards.filter((y) => /^(aveu|dernier)-/.test(y.id))) expect(x.detail).toMatch(/^Clarté a vérifié : « Vrai, 94 %\./)
     for (const [i, x] of said.entries()) seconds.set(`${x.text} ${i}`, (seconds.get(`${x.text} ${i}`) ?? 0) + 1)
   }
   // Chaque faux lieu sert au coupable comme à l'innocent.

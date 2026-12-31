@@ -5,7 +5,7 @@ import type { Card, Case, ClashType, Contradiction, Role } from '../../engine/ru
 
 /*
  * Clarté ne ment pas : elle croit ce qu'on lui donne. Une déclaration d'abord, puis un capteur.
- * Elle « vérifie » chaque nouvelle version, toujours à 97 % : ce chiffre ne dit rien.
+ * Elle « vérifie » chaque nouvelle version, toujours à 94 % : ce chiffre ne dit rien.
  * Un innocent dit vrai dès la deuxième version. Un autre se fait prendre deux fois, comme le coupable :
  * tous deux ont nommé un endroit où il n'y avait personne. Seule la dernière version les sépare.
  * Pour l'innocent, quelqu'un était bien là. Pour le coupable, le capteur a pris un objet pour une personne.
@@ -110,7 +110,7 @@ const suspects: SuspectCards[] = [
       explain: 'Une goutte tombait sur les touches, et Clarté a cru qu\'Agathe écrivait. Personne ne s\'est assis dans ce fauteuil.',
       other: 'Une goutte tombait sur les touches, et Clarté a cru que quelqu\'un écrivait. Personne ne s\'est assis dans ce fauteuil.',
     },
-    secret: 'Le journal d\'Agathe Roussel a fermé il y a deux mois. Clarté écrit maintenant à sa place, pour presque rien. Agathe n\'a prévenu personne, et elle est venue avec sa vieille carte de presse. Elle tapait un dernier article, que personne n\'attendait.',
+    secret: 'Le journal d\'Agathe Lormel a fermé il y a deux mois. Clarté écrit maintenant à sa place, pour presque rien. Agathe n\'a prévenu personne, et elle est venue avec sa vieille carte de presse. Elle tapait un dernier article, que personne n\'attendait.',
     again: 'Elle a donné un faux endroit pour qu\'on n\'aille pas lire l\'écran.',
   },
   {
@@ -154,7 +154,7 @@ interface OptionCards {
 const options: OptionCards[] = [
   {
     axis: 'methode', id: 'air', others: ['courant', 'pompe'], key: 'bouteilles',
-    paperTitle: 'Le bilan du matin', paper: 'Écrit par Clarté à six heures : « Salle des serveurs. Pas d\'alarme dans la nuit, donc rien n\'a servi. Six bouteilles de gaz pleines. Certitude : 97 %. »',
+    paperTitle: 'Le bilan du matin', paper: 'Écrit par Clarté à six heures : « Salle des serveurs. Pas d\'alarme dans la nuit, donc rien n\'a servi. Six bouteilles de gaz pleines. Certitude : 94 %. »',
     traceTitle: 'Les bouteilles de gaz', text: 'Six bouteilles rouges, au mur de la salle. En cas d\'incendie, leur gaz chasse l\'air, et le feu s\'étouffe. Tu tapes dessus du doigt, une par une.',
     fits: 'Six fois le même bruit sourd, celui d\'une bouteille bien pleine.', breaks: 'Cinq bruits sourds. La sixième sonne comme une cloche.',
     type: 'spatiale', explain: 'Une bouteille qui sonne comme une cloche est vide. Clarté n\'a pas entendu d\'alarme, alors elle a compté six bouteilles pleines.',
@@ -168,7 +168,7 @@ const options: OptionCards[] = [
   },
   {
     axis: 'methode', id: 'pompe', others: ['air', 'courant'], key: 'stimulateur',
-    paperTitle: 'Le suivi de santé', paper: 'Tenu par Clarté : « Un stimulateur soutient le cœur de Tristan. Réglage d\'hier, 22 h 30 : soixante battements par minute. Rien n\'a changé depuis. Certitude : 97 %. »',
+    paperTitle: 'Le suivi de santé', paper: 'Tenu par Clarté : « Un stimulateur soutient le cœur de Tristan. Réglage d\'hier, 22 h 30 : soixante battements par minute. Rien n\'a changé depuis. Certitude : 94 %. »',
     traceTitle: 'Le boîtier du stimulateur', text: 'Un petit boîtier gris, à la ceinture de Tristan. Il règle son stimulateur, avec un code. Il faut l\'avoir en main. Tu essuies l\'écran.',
     fits: '« Dernier réglage : 22 h 30. Soixante battements par minute. »', breaks: '« Dernier réglage : 23 h 41. Zéro battement par minute. »',
     type: 'spatiale', explain: 'Rien n\'avait changé, disait Clarté. À 23 h 41, quelqu\'un a mis le cœur de Tristan à zéro.',
@@ -196,7 +196,7 @@ const options: OptionCards[] = [
   },
 ]
 
-const NAMES = [['solene', 'Solène Marchetti', 'associée de Tristan'], ['ousmane', 'Ousmane Keita', 'ingénieur, licencié hier'], ['milan', 'Milan Dorval', 'corrige Clarté, payé à la faute'], ['agathe', 'Agathe Roussel', 'journaliste invitée'], ['remi', 'Rémi Vauquelin', 'frère aîné de Tristan']] as const
+const NAMES = [['solene', 'Solène Marchetti', 'associée de Tristan'], ['ousmane', 'Ousmane Keita', 'ingénieur, licencié hier'], ['milan', 'Milan Dorval', 'corrige Clarté, payé à la faute'], ['agathe', 'Agathe Lormel', 'journaliste invitée'], ['remi', 'Rémi Vauquelin', 'frère aîné de Tristan']] as const
 
 const roles = (id: string, list: Role[]) => ({ roles: { [id]: list } })
 const LIES: Role[] = ['menteur', 'double', 'coupable']
@@ -204,7 +204,7 @@ const IDS = NAMES.map(([id]) => id)
 /** Le tirage dit aussi lequel des deux lieux vides est pris par le coupable. */
 const HALF = [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]
 
-const verified = (id: string): string => `Clarté a vérifié : « Vrai, 97 %. Source : ${suspects.find((x) => x.id === id)!.sensor.source}. »`
+const verified = (id: string): string => `Clarté a vérifié : « Vrai, 94 %. Source : ${suspects.find((x) => x.id === id)!.sensor.source}. »`
 
 /** Le mensonge de trop : un lieu que personne n'a occupé, celui d'un des deux honnêtes. Le coupable et l'innocent ne prennent jamais le même. */
 const evasions = (id: string): Card['versions'] => {
@@ -243,7 +243,7 @@ const optionCards = options.flatMap(({ axis, id, others, key, paperTitle, paper,
 /** Le premier nom de Clarté. Le tirage le choisit, sans regarder la solution. */
 const verdict: Card = { id: 'clarte', kind: 'dit', title: 'Le verdict de Clarté', pile: 1, first: true, versions: NAMES.map(([id, name], n) => ({
   id, when: { tirage: [n, n + NAMES.length] }, facts: [],
-  text: `« J'ai trouvé. Coupable : ${name}. Certitude : 97 %. Source : son profil. »`,
+  text: `« J'ai trouvé. Coupable : ${name}. Certitude : 94 %. Source : son profil. »`,
   detail: 'Bastiac, au stylo, dans la marge : « Et si on allait voir ? »',
 })) }
 
@@ -261,7 +261,7 @@ const cards = [...suspectCards, ...optionCards, verdict]
 
 export const clarte: Case = {
   id: 'clarte', version: 3, news: 'le doute dure plus longtemps, et des indices plus clairs.', title: 'Indice de confiance', liars: 2, twice: true, draws: 2 * NAMES.length,
-  oracle: { name: 'Clarté', sure: 97, epilogue: 'Une annonce, une casquette, un ballon, une fuite, une bouillotte : l\'immeuble était plein de choses que Clarté prenait pour des gens. Certaines traînaient là depuis des jours. Elle ne le savait pas. Elle n\'était jamais allée voir.' },
+  oracle: { name: 'Clarté', sure: 94, epilogue: 'Une annonce, une casquette, un ballon, une fuite, une bouillotte : l\'immeuble était plein de choses que Clarté prenait pour des gens. Certaines traînaient là depuis des jours. Elle ne le savait pas. Elle n\'était jamais allée voir.' },
   colophon: {
     credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],
     making: 'Titres en JetBrains Mono, texte en Atkinson Hyperlegible, notes de Bastiac en Patrick Hand. Les portraits sont des lignes plus ou moins épaisses, comme les verrait un scanner. Bastiac, elle, est au feutre sur un papier collant. Tout est tracé par du code.',
@@ -272,7 +272,7 @@ export const clarte: Case = {
   summary: 'Une jeune entreprise et sa machine, mars 2031',
   intro: 'Mars 2031. Dans quelques heures, une jeune entreprise présentera au monde Clarté, une machine qui prétend tout déchiffrer. Tristan Vauquelin l\'a créée. Hier soir, vers onze heures et demie, le dernier pot s\'est terminé, et l\'immeuble s\'est fermé jusqu\'au matin. À sept heures, on trouve Tristan sur le sol de la salle des serveurs, sans une goutte de sang. Sa montre note chaque battement de son cœur : le dernier est à 23 h 41. Il n\'y a pas de caméra dans cette salle : il y rangeait ses secrets. Cinq personnes ont passé la nuit ici. Clarté a déjà donné un nom, et la presse attend dehors. La commissaire Bastiac a éteint le grand écran et sorti son stylo. Elle ne travaille qu\'avec toi.',
   advice: 'Clarté ne ment jamais, mais on peut la tromper. Ne regarde pas le pourcentage : regarde d\'où il vient. Et se faire prendre deux fois ne fait pas de quelqu\'un un assassin.',
-  twist: { title: 'Ce que croit Clarté', text: 'En haut de l\'écran, tu vois le nom qu\'elle accuse. Elle est toujours sûre à 97 %, et elle croit tout ce qu\'on lui dit. Fais tomber une déclaration : elle accuse la personne qui mentait. Lis sa nouvelle version : Clarté la croit de nouveau. Ton carnet montre à qui elle fait confiance, et pourquoi.' },
+  twist: { title: 'Ce que croit Clarté', text: 'En haut de l\'écran, tu vois le nom qu\'elle accuse. Elle est toujours sûre à 94 %, et elle croit tout ce qu\'on lui dit. Fais tomber une déclaration : elle accuse la personne qui mentait. Lis sa nouvelle version : Clarté la croit de nouveau. Ton carnet montre à qui elle fait confiance, et pourquoi.' },
   suspects: NAMES.map(([id, name, who]) => ({ id, name, who, secret: suspects.find((x) => x.id === id)!.secret, again: suspects.find((x) => x.id === id)!.again })),
   methods: [{ id: 'air', name: 'Étouffé par le gaz anti-incendie' }, { id: 'courant', name: 'Électrocuté par une baie' }, { id: 'pompe', name: 'Cœur arrêté par son stimulateur' }],
   motives: [{ id: 'vente', name: 'Pour sauver la vente' }, { id: 'idee', name: 'Pour une idée volée' }, { id: 'sortie', name: 'Pour empêcher la sortie de Clarté' }],
@@ -297,7 +297,7 @@ export const clarte: Case = {
     { id: 'centimes', culprit: 'milan', method: 'pompe', motive: 'idee',
       story: 'Milan Dorval avait inventé Clarté à vingt ans, dans une chambre qu\'il partageait avec Tristan. Il lui avait laissé la feuille. Sept ans plus tard, il corrigeait sa propre idée, à trois centimes la faute. Hier, au pot, Tristan lui a serré la main sans le reconnaître. Milan l\'a suivi jusqu\'aux serveurs, et il a demandé le code du boîtier à Clarté. Il savait quelles questions elle ne sait pas refuser. Elle a répondu : « Bien sûr. » Au matin, elle n\'en a rien dit. Personne ne le lui avait demandé.' },
     { id: 'lettre', culprit: 'agathe', method: 'air', motive: 'sortie',
-      story: 'Une des trente lettres venait du père d\'Agathe Roussel. Un tribunal l\'avait cru coupable, sur la foi d\'un chiffre : 97 %. Il a perdu son travail, puis sa maison. Agathe a demandé une invitation, et elle a posé une seule question à Tristan. Il n\'a pas su dire de qui elle parlait. Elle a coupé l\'alarme de la salle des serveurs, bloqué la porte et ouvert une bouteille de gaz. En passant devant la salle de presse, elle a entendu une goutte taper à sa place.' },
+      story: 'Une des trente lettres venait du père d\'Agathe Lormel. Un tribunal l\'avait cru coupable, sur la foi d\'un chiffre : 94 %. Il a perdu son travail, puis sa maison. Agathe a demandé une invitation, et elle a posé une seule question à Tristan. Il n\'a pas su dire de qui elle parlait. Elle a coupé l\'alarme de la salle des serveurs, bloqué la porte et ouvert une bouteille de gaz. En passant devant la salle de presse, elle a entendu une goutte taper à sa place.' },
     { id: 'frere', culprit: 'remi', method: 'pompe', motive: 'vente',
       story: 'Rémi Vauquelin avait prêté à son frère tout ce qu\'il possédait. La vente devait le rembourser, et payer ses soins. Hier soir, Tristan lui a annoncé la bonne nouvelle : Clarté serait gratuite. Il était si fier. Rémi réglait déjà le boîtier de son petit frère quand ils étaient enfants. Il connaissait le code par cœur, c\'était leur ancienne adresse. Ensuite, il a glissé une bouillotte dans un lit, et il n\'a pas dormi.' },
   ],
