@@ -13,7 +13,7 @@ const html = readFileSync(new URL('index.html', alone), 'utf8')
   .replace(/\s*<script[^>]*><\/script>/, '')
   .replace('</head>', () => `<style>${read('.css')}</style>\n</head>`)
   .replace('</body>', () => `<script type="module">${js}</script>\n</body>`)
-writeFileSync(new URL('bastiac-prototype.html', dist), html)
+writeFileSync(new URL('bastiac.html', dist), html)
 
 // Les fichiers que la page appelle elle-même, et ceux que les enquêtes partagent. Les enquêtes n'en font pas partie.
 const page = readFileSync(new URL('index.html', dist), 'utf8')

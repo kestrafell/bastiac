@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ATTENTION : ce fichier contient les solutions. Ne le lis pas si tu veux jouer.
-// Textes provisoires du prototype, écrits avec l'aide de Claude.
+// Textes écrits avec l'aide de Claude.
 import type { Card, Case, ClashType, Contradiction, Role } from '../../engine/rules/types'
 
 interface SuspectCards {

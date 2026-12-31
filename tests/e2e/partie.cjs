@@ -3,7 +3,7 @@ const { pathToFileURL } = require('node:url')
 const { main, open, root, rules, SWIPES, win } = require('./lib/game.cjs')
 
 const web = process.env.BASE_URL
-const file = pathToFileURL(`${root}/dist/bastiac-prototype.html`).href
+const file = pathToFileURL(`${root}/dist/bastiac.html`).href
 
 /** Les petites affaires sont au catalogue. */
 async function openMini(g, id) {

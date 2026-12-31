@@ -2,7 +2,7 @@
 
 Un jeu d'enquête pour téléphone, libre, gratuit et sans publicité. Il se joue dans le navigateur, sans rien installer, même sans connexion. Tu tries des cartes, tu confrontes celles qui se contredisent, puis tu dis ce qui s'est passé.
 
-Ceci est un **prototype**. Il sert à savoir si les gestes et les déductions donnent envie de refaire une partie. Quatre grandes enquêtes : « Le manoir », « Le bief », « L'heure de trop » et « Indice de confiance ». Quatre petites affaires, d'une dizaine de minutes : « La part du pauvre », « La faute », « L'exemplaire sept » et « Celle qui danse ». Les textes sont provisoires.
+Quatre grandes enquêtes : « Le manoir », « Le bief », « L'heure de trop » et « Indice de confiance ». Quatre petites affaires, d'une dizaine de minutes : « La part du pauvre », « La faute », « L'exemplaire sept » et « Celle qui danse ».
 
 **Attention : `cases/` et `minis/` contiennent les solutions.** Joue avant de l'ouvrir.
 
@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-`npm run build` crée le site dans `dist/`, et `dist/bastiac-prototype.html` : tout le jeu dans un seul fichier, à envoyer ou à ouvrir directement.
+`npm run build` crée le site dans `dist/`, et `dist/bastiac.html` : tout le jeu dans un seul fichier, à envoyer ou à ouvrir directement.
 
 Sur le site, chaque enquête est un fichier à part. Celles de l'étagère sont gardées sur l'appareil et se jouent sans connexion. Les autres restent en ligne. En retirer une n'efface ni la partie, ni les solutions, ni la note.
 

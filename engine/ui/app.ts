@@ -754,11 +754,11 @@ function feedback(result: string): HTMLElement {
   const asked = ['As-tu envie de refaire une partie ?', 'Combien de minutes a duré ta partie ?', 'Qu\'est-ce qui t\'a paru injuste ?', 'Quel geste t\'a gêné ?']
   const fields = asked.map((question) => ({ question, field: h('textarea', { rows: '2' }) }))
   return h('section', {},
-    heading('h2', 'Ton avis de testeur'),
+    heading('h2', 'Ton avis'),
     h('p', { class: 'small' }, 'Facultatif. Rien n\'est envoyé : copie tes réponses, puis colle-les où tu veux.'),
     ...fields.map(({ question, field }) => h('label', { class: 'ask' }, question, field)),
     h('div', { class: 'stack' }, copyButton('Copier mes réponses', () =>
-      [`Bastiac, prototype, ${c.title}. ${result}, crédibilité ${s.credibility}/${CREDIBILITY}`, `Étoiles : ${readStars(`enquete:${c.id}`) || 'pas de note'}`, ...fields.map(({ question, field }) => `${question} ${field.value.trim() || '(vide)'}`)].join('\n')),
+      [`Bastiac, ${c.title}. ${result}, crédibilité ${s.credibility}/${CREDIBILITY}`, `Étoiles : ${readStars(`enquete:${c.id}`) || 'pas de note'}`, ...fields.map(({ question, field }) => `${question} ${field.value.trim() || '(vide)'}`)].join('\n')),
       problem('La fin', c)))
 }
 
