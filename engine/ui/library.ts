@@ -6,11 +6,14 @@ import { byScore, MOST_REASONS, reasonsFor, scoreOf, scoreText } from '../rules/
 import { newToken, onlineIdeas, opinion, propose, send, sentNote, sentWhy, SERVICE, sync, votes, type Shared } from './ballot'
 import { h } from './dom'
 import type { Share } from './share'
-import { load, markSeen, newCases, onShelf, putOnShelf, readIdeas, readStars, readWhy, writeIdeas, writeStars, writeWhy, type MyIdea } from './save'
+import { load, markSeen, unread, onShelf, putOnShelf, readIdeas, readStars, readWhy, writeIdeas, writeStars, writeWhy, type MyIdea } from './save'
 
 /** Ce que l'écran principal prête au catalogue. */
 export interface Tools {
   cases: Case[]
+  /** Les petites affaires, et le bouton qui en ouvre une. */
+  minis: Case[]
+  miniButton: (c: Case, listed: true) => HTMLElement
   show: (...children: Node[]) => void
   enter: () => void
   toShelf: () => void
@@ -118,7 +121,7 @@ export const ideaCount = (): number => shared().length
 export function library(t: Tools): { catalogue: () => void; ideas: () => void } {
   /** Les deux moitiés du catalogue. */
   const tabs = (here: 'enquetes' | 'idees'): HTMLElement => h('nav', { class: 'tabs', 'aria-label': 'Catalogue' },
-    ...([['enquetes', `Enquêtes (${t.cases.length})`, catalogue], ['idees', `Idées (${ideaCount()})`, ideas]] as const).map(([id, text, open]) =>
+    ...([['enquetes', `Affaires (${t.cases.length + t.minis.length})`, catalogue], ['idees', `Idées (${ideaCount()})`, ideas]] as const).map(([id, text, open]) =>
       t.button(text, () => { open(); t.enter() }, { 'data-key': `onglet-${id}`, ...(id === here && { 'aria-current': 'page' }) })))
 
   const back = (text: string, act: () => void): HTMLElement => h('div', { class: 'top' }, t.button(text, act, { class: 'plain' }))
@@ -145,11 +148,12 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
 
   function catalogue(): void {
     // Les nouvelles viennent en tête, pour cette visite seulement.
-    const fresh = newCases(t.cases)
-    markSeen(t.cases)
+    const fresh = unread([...t.cases, ...t.minis])
+    markSeen([...t.cases, ...t.minis])
     const count = h('p', { class: 'small', role: 'status' })
     const said = h('p', { class: 'small', role: 'status' })
     const list = h('div', { class: 'books' })
+    const small = h('section', { class: 'books' })
     const field = h('input', { type: 'search', 'data-key': 'recherche', autocomplete: 'off', input: () => { query = field.value; draw() } })
     field.value = query
     const order = h('input', { type: 'checkbox', change: () => { best = order.checked; draw() } })
@@ -158,8 +162,11 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
     function draw(): void {
       const some = searchCases(t.cases, query)
       const found = best ? byScore(some, votes(), (c) => `enquete:${c.id}`) : [...some].sort((a, b) => Number(fresh.includes(b)) - Number(fresh.includes(a)))
-      count.textContent = found.length === 0 ? 'Aucune enquête ne correspond. Essaie un lieu, une année ou un métier.' : plural(found.length, 'enquête', 'enquêtes')
+      count.textContent = found.length === 0 ? 'Aucune grande enquête ne correspond. Essaie un lieu, une année ou un métier.' : plural(found.length, 'enquête', 'enquêtes')
       list.replaceChildren(...found.map(row))
+      const minis = searchCases(t.minis, query)
+      small.replaceChildren(...minis.length === 0 ? [] : [t.heading('h2', 'Petites affaires'), h('p', { class: 'small' }, 'Quelques minutes, une seule solution.'),
+        ...minis.map((c) => { const x = t.miniButton(c, true); if (fresh.includes(c)) x.lastElementChild!.prepend(h('span', { class: 'tag new' }, 'Nouveau')); return x })])
     }
     function row(c: Case): HTMLElement {
       const here = onShelf(t.cases).includes(c)
@@ -217,14 +224,15 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
     }
 
     draw()
-    t.show(h('main', { class: 'page' },
+    t.show(h('main', { class: 'page' }, ...[
       back('← Étagère', t.toShelf),
       t.heading('h1', 'Catalogue'),
       tabs('enquetes'),
       h('p', {}, 'Mets sur ton étagère les enquêtes qui te tentent. En retirer une n\'efface ni ta partie ni tes solutions.'),
       h('label', { class: 'ask' }, 'Chercher', field),
-      h('label', { class: 'pick' }, order, h('span', {}, 'Les mieux notées d\'abord')),
-      said, count, list))
+      // Sans votes, il n'y a rien à classer.
+      SERVICE !== '' && h('label', { class: 'pick' }, order, h('span', {}, 'Les mieux notées d\'abord')),
+      said, count, list, small].filter((x) => x !== false)))
     void arrive(said, list, () => {}, draw)
   }
 

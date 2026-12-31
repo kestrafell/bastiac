@@ -48,11 +48,13 @@ main({
     assert.deepEqual(g.errors, [])
   },
 
-  ...Object.fromEntries(['100%', '200%'].flatMap((size) => [['Une petite affaire, en', 11, ['qui', 'pourquoi']], ['Une petite affaire plus', 14, ['qui', 'comment', 'pourquoi']], ['Une petite affaire difficile', 13, ['qui', 'comment', 'pourquoi']]].map(([name, count, axes]) => [`rien ne déborde, « ${name} », texte à ${size}`, async (browser) => {
+  ...Object.fromEntries(['100%', '200%'].flatMap((size) => [['galette', 11, ['qui', 'pourquoi']], ['faute', 14, ['qui', 'comment', 'pourquoi']], ['sept', 13, ['qui', 'comment', 'pourquoi']]].map(([name, count, axes]) => [`rien ne déborde, « ${name} », texte à ${size}`, async (browser) => {
     const g = await open(browser, base, { shelf: true, empty: true })
     const at = async (where) => { await g.page.evaluate((x) => { document.documentElement.style.fontSize = x }, size); await check(g.page, where) }
     await at('étagère')
-    await g.press(name)
+    await g.page.locator('[data-key="catalogue"]').click()
+    await at('catalogue')
+    await g.page.locator(`[data-key="mini-${name}"]`).click()
     await at('présentation')
     await g.press('Commencer')
     for (let k = 0; k < count; k++) { await at(`carte ${k + 1}`); await g.page.keyboard.press(k < 6 ? 'ArrowRight' : 'ArrowLeft') }

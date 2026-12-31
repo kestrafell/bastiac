@@ -5,6 +5,37 @@ const { main, open, root, rules, SWIPES, win } = require('./lib/game.cjs')
 const web = process.env.BASE_URL
 const file = pathToFileURL(`${root}/dist/bastiac-prototype.html`).href
 
+/** Les petites affaires sont au catalogue. */
+async function openMini(g, id) {
+  await g.page.locator('[data-key="catalogue"]').click()
+  await g.page.locator(`[data-key="mini-${id}"]`).click()
+}
+
+/** Joue une affaire difficile : confronte ces paires, garde ce qui sert encore, range le reste soi-même. */
+async function playPairs(g, pairs, keep = [], each = async () => {}) {
+  const key = (x) => [...x].sort().join('|')
+  for (let turn = 0; turn < 80; turn++) {
+    const s = await g.state()
+    const [top] = s.pile
+    if (top === undefined) return
+    await each()
+    const useful = (id) => keep.includes(id) || pairs.some((x) => x.includes(id) && !s.found.includes(key(x)))
+    const done = s.board.find((id) => !useful(id))
+    if (done) {
+      await g.page.locator(`[data-key="carte-${done}"]`).click()
+      await g.page.locator('dialog').getByRole('button', { name: 'Archiver', exact: true }).click()
+      continue
+    }
+    const pair = pairs.find((x) => x.includes(top) && !s.found.includes(key(x)) && x.some((id) => /^v\d$/.test(id) || s.board.includes(id)))
+    if (!pair) { await g.drag(...(useful(top) ? SWIPES.droite : SWIPES.gauche)); continue }
+    await g.drag(...SWIPES.haut)
+    await g.page.locator(`[data-key="carte-${pair.find((id) => id !== top)}"]`).click()
+    await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
+    await g.page.getByRole('heading', { name: 'Contradiction trouvée' }).waitFor()
+    await g.press('Continuer')
+  }
+}
+
 const scenarios = (base) => ({
   async 'une partie gagnée au doigt'(browser, r) {
     const g = await open(browser, base)
@@ -336,7 +367,8 @@ const scenarios = (base) => ({
     await g.press('Ajouter : Le bief')
     await g.press('Étagère')
     assert.deepEqual(await g.page.locator('.cover').evaluateAll((x) => x.map((y) => y.dataset.key)), ['enquete-ecluse'])
-    await g.page.getByText('La part du pauvre. Affaire résolue.').waitFor()
+    // Résolue, elle laisse sa place à la suivante.
+    assert.deepEqual(await g.page.locator('.taster').evaluateAll((x) => x.map((y) => y.dataset.key)), ['mini-faute'])
     await g.page.locator('[data-key="enquete-ecluse"]').click()
     await g.press('Commencer')
     await g.page.locator('article.card[data-card]').waitFor()
@@ -345,27 +377,15 @@ const scenarios = (base) => ({
 
   async 'la deuxième mini-affaire pose trois questions, et ne donne pas de conseil'(browser) {
     const g = await open(browser, base, { id: 'faute', shelf: true, empty: true })
-    await g.press('Une petite affaire plus difficile')
+    await openMini(g, 'faute')
     await g.page.getByText('Bord en pointillé').first().waitFor()
     await g.press('Commencer')
-    const pairs = [['cle', 'dit-armand'], ['cafe', 'dit-octave'], ['cantine', 'dit-suzanne'], ['buvard', 'dit-raoul'], ['buvard', 'aveu-armand'], ['fiches', 'bordereau'], ['cahier', 'aveu-suzanne']]
-    for (let turn = 0; turn < 40; turn++) {
-      const s = await g.state()
-      const [top] = s.pile
-      if (top === undefined) break
-      assert.equal(await g.page.locator('.play > .rule').count(), 0)
-      const pair = pairs.find(([a, b]) => a === top && s.board.includes(b))
-      if (!pair) { await g.drag(...(pairs.some((x) => x[1] === top) ? SWIPES.droite : SWIPES.gauche)); continue }
-      await g.drag(...SWIPES.haut)
-      await g.page.locator(`[data-key="carte-${pair[1]}"]`).click()
-      await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
-      await g.page.getByRole('heading', { name: 'Contradiction trouvée' }).waitFor()
-      await g.press('Continuer')
-    }
+    await playPairs(g, [['cle', 'dit-armand'], ['cafe', 'dit-octave'], ['cantine', 'dit-suzanne'], ['buvard', 'dit-raoul'], ['buvard', 'aveu-armand'], ['fiches', 'bordereau'], ['fiches', 'aveu-suzanne'], ['cahier', 'aveu-suzanne']])
     assert.equal((await g.state()).credibility, 9)
     await g.press('Accuser')
     assert.deepEqual(await g.page.locator('dialog legend').allInnerTexts().then((x) => x.map((y) => y.replace(/\u00a0/g, ' '))), ['Qui a ouvert l\'enveloppe ?', 'Qui a écrit le billet ?', 'Pourquoi ouvrir l\'enveloppe ?'])
-    assert.equal(await g.page.getByText('Tu as une preuve dans ton carnet.').count(), 3)
+    // Dans une affaire difficile, rien ne dit si les preuves y sont.
+    assert.equal(await g.page.getByText(/^Tu as une preuve|^Pas encore de preuve/).count(), 0)
     for (const [axis, id] of [['qui', 'suzanne'], ['comment', 'armand'], ['pourquoi', 'papier']]) await g.page.locator(`dialog input[name="${axis}"][value="${id}"]`).check()
     await g.press('J\'accuse')
     await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
@@ -376,25 +396,13 @@ const scenarios = (base) => ({
 
   async 'le poème reste sous les yeux, et un vers se touche'(browser) {
     const g = await open(browser, base, { id: 'sept', shelf: true, empty: true })
-    await g.press('Une petite affaire difficile')
+    await openMini(g, 'sept')
     await g.press('Commencer')
-    const pairs = [['dit-leonce', 'v4'], ['critique', 'v5'], ['temoin-jeanne', 'dit-mathilde'], ['cave', 'dit-anselme'], ['epreuve', 'aveu-leonce'], ['registre', 'aveu-anselme'], ['page', 'dit-jeanne']]
-    for (let turn = 0; turn < 40; turn++) {
-      const s = await g.state()
-      const [top] = s.pile
-      if (top === undefined) break
-      assert.equal(await g.page.locator('.poem p').count(), 7)
-      const pair = pairs.find(([a, b]) => a === top && !s.found.includes([a, b].sort().join('|')) && (b.startsWith('v') || s.board.includes(b)))
-      if (!pair) { await g.drag(...(top === 'aveu-mathilde' || pairs.some((x) => x[1] === top) ? SWIPES.droite : SWIPES.gauche)); continue }
-      await g.drag(...SWIPES.haut)
-      await g.page.locator(`[data-key="carte-${pair[1]}"]`).click()
-      await g.page.locator('dialog').getByRole('button', { name: 'Confronter', exact: true }).click()
-      await g.page.getByRole('heading', { name: 'Contradiction trouvée' }).waitFor()
-      await g.press('Continuer')
-    }
+    await playPairs(g, [['dit-leonce', 'v4'], ['critique', 'v5'], ['temoin-jeanne', 'dit-mathilde'], ['cave', 'dit-anselme'], ['epreuve', 'aveu-leonce'], ['registre', 'aveu-anselme'], ['page', 'dit-jeanne']], ['aveu-mathilde'], async () => assert.equal(await g.page.locator('.poem p').count(), 7))
     // La partie survit à un rechargement.
     await g.page.reload()
-    await g.press('Une petite affaire difficile')
+    // Une partie en cours revient sur l'accueil.
+    await g.press('Une petite affaire avec un poème')
     await g.press('Reprendre ma partie')
     // Une carte du tableau, puis un vers.
     await g.page.locator('[data-key="carte-aveu-mathilde"]').click()
@@ -408,6 +416,19 @@ const scenarios = (base) => ({
     await g.press('J\'accuse')
     await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
     assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
+  async 'une seule petite affaire sur l\'accueil, et plus aucune quand on connaît le jeu'(browser) {
+    const g = await open(browser, base, { id: 'galette', shelf: true, empty: true })
+    const seen = () => g.page.locator('.taster').evaluateAll((all) => all.map((x) => x.dataset.key))
+    assert.deepEqual(await seen(), ['mini-galette'])
+    const solve = async (value) => { await g.page.evaluate((x) => localStorage.setItem('bastiac.resolues', JSON.stringify(x)), value); await g.page.reload(); await g.page.getByRole('heading', { level: 1 }).waitFor() }
+    await solve({ galette: ['paul'] })
+    assert.deepEqual(await seen(), ['mini-faute'])
+    await solve({ manoir: ['ordonnances'] })
+    assert.deepEqual(await seen(), [])
+    await g.page.locator('[data-key="catalogue"]').click()
+    assert.deepEqual(await seen(), ['mini-galette', 'mini-faute', 'mini-sept'])
   },
 
   async 'au premier lancement, l\'étagère est vide et mène au catalogue'(browser) {
@@ -428,14 +449,14 @@ const scenarios = (base) => ({
     const g = await open(browser, base, { shelf: true })
     const button = g.page.locator('[data-key="catalogue"]')
     // Premier lancement : rien n'est nouveau.
-    assert.equal(await button.innerText(), 'Catalogue (3 enquêtes)')
-    await g.page.evaluate(() => { localStorage['bastiac.vues'] = '["manoir","ecluse"]'; dispatchEvent(new HashChangeEvent('hashchange')) })
-    assert.equal(await button.innerText(), 'Catalogue (3 enquêtes, 1 nouvelle)')
+    assert.equal(await button.innerText(), 'Catalogue (6 affaires)')
+    await g.page.evaluate(() => { localStorage['bastiac.vues'] = '["manoir","ecluse","galette","faute","sept"]'; dispatchEvent(new HashChangeEvent('hashchange')) })
+    assert.equal(await button.innerText(), 'Catalogue (6 affaires, 1 nouvelle)')
     await button.click()
     assert.equal(await g.page.locator('.book .new').count(), 1)
     assert.match(await g.page.locator('.book').first().innerText(), /^Nouveau\s+L.heure de trop/)
     await g.press('Étagère')
-    assert.equal(await button.innerText(), 'Catalogue (3 enquêtes)')
+    assert.equal(await button.innerText(), 'Catalogue (6 affaires)')
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
@@ -445,7 +466,8 @@ const scenarios = (base) => ({
     await g.press('Étagère')
     await g.press('Catalogue')
     assert.equal(await g.page.getByText('Essaie cette enquête et note-la').count(), 3)
-    await g.page.getByLabel('Les mieux notées').check()
+    // Les votes sont fermés dans cette version : rien à classer.
+    assert.equal(await g.page.getByLabel('Les mieux notées').count(), 0)
     await g.press('Retirer : Le manoir')
     // Sans note, on en demande une. Ici on renonce, puis on note.
     await g.press('Garder sur l\'étagère')
@@ -494,7 +516,7 @@ const scenarios = (base) => ({
     const one = g.page.locator('[data-key="vote-mortes-eaux"]')
     assert.match(await one.innerText(), /annuaire des marées[^]*à inventer|à inventer[^]*annuaire des marées/)
     await one.getByRole('button', { name: '5 étoiles sur 5' }).click()
-    await g.press('Enquêtes (3)')
+    await g.press('Affaires (6)')
     await g.press('Idées (2)')
     assert.equal(await one.locator('[aria-pressed="true"]').getAttribute('aria-label'), '5 étoiles sur 5')
     await g.press('Écrire mon idée')
@@ -572,7 +594,7 @@ const scenarios = (base) => ({
     await g.press('Idées (3)')
     await g.page.getByRole('heading', { name: 'Le phare <b>' }).waitFor()
     await g.page.getByText('Proposée par Zoé').waitFor()
-    await g.press('Enquêtes (')
+    await g.press('Affaires (')
     assert.deepEqual([calls.length, asked], [4, 1])
     // Le même vote ne repart pas quand on retire l'enquête. Un vote changé, oui.
     await g.press('Retirer : Le manoir')

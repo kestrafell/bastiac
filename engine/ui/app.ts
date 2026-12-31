@@ -8,7 +8,7 @@ import { sept } from '../../minis/sept/case'
 import { galette } from '../../minis/galette/case'
 import { drawParty, parseCode } from '../rules/party'
 import { follow, freeLeads, LEAD, leadsLeft,
-  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, restoreCost, start, unpin, poem,
+  archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, restoreCost, start, unpin, poem, helped, dropped, replyTo,
   type Outcome, type Session,
 } from '../rules/session'
 import { otherTime } from '../rules/clash'
@@ -19,7 +19,7 @@ import { h } from './dom'
 import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
-import { markSeen, newCases, lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
+import { markSeen, newCases, unread, lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
 import { backup, restore as useCode, shareShelf } from './backup'
 import { SERVICE } from './ballot'
 import { share, type Share } from './share'
@@ -101,7 +101,8 @@ function shelf(): void {
   trying = undefined
   picking = undefined
   const mine = onShelf(CASES)
-  const fresh = newCases(CASES).length
+  const fresh = unread([...CASES, ...MINIS]).length
+  const mini = nextMini()
   const news = fresh > 0 ? `${fresh} nouvelle${fresh > 1 ? 's' : ''}` : ''
   const rail = h('div', { class: 'shelf' }, ...mine.map(cover))
   const glow = h('div', { class: 'glow', 'aria-hidden': 'true' }, ...mine.map((x) => h('img', { src: image('couverture', x), alt: '' })))
@@ -136,12 +137,12 @@ function shelf(): void {
       // Une place vide sur la planche mène au catalogue.
       : h('div', { class: 'stage' }, h('button', { type: 'button', class: 'vacant', 'data-key': 'catalogue', click: () => catalogue() },
         h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), h('b', {}, 'Choisir une enquête'), h('span', { class: 'small' }, `${CASES.length} t'attendent dans le catalogue${news && `, dont ${news}`}`))),
-    ...mine.length === 0 ? MINIS.map(miniButton) : [],
+    mine.length === 0 && mini && miniButton(mini),
     mine.length > 1 && h('div', { class: 'turn' },
       button('←', turn(-1), { 'aria-label': 'Enquête précédente', 'data-key': 'avant' }), place,
       button('→', turn(1), { 'aria-label': 'Enquête suivante', 'data-key': 'apres' })),
-    mine.length > 0 && button(`Catalogue (${CASES.length} enquêtes${news && `, ${news}`})`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
-    ...mine.length > 0 ? MINIS.map(miniButton) : [],
+    mine.length > 0 && button(`Catalogue (${CASES.length + MINIS.length} affaires${news && `, ${news}`})`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
+    mine.length > 0 && mini && miniButton(mini),
     button(`Voter pour la prochaine enquête (${ideaCount()} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
     h('p', { class: 'small free' }, `Gratuit et sans pub. Tu joues dans ton navigateur, sans rien installer.${SERVICE === '' ? '' : ' Seules les étoiles et les idées que tu envoies sont partagées.'}`),
     h('div', { class: 'maker' }, logo(),
@@ -154,10 +155,18 @@ function shelf(): void {
   }
 }
 
-const miniButton = (x: Case): HTMLElement => {
+/** Une seule petite affaire sur l'accueil, et seulement pour qui découvre le jeu. Une partie en cours y reste. Toutes sont au catalogue. */
+const nextMini = (): Case | undefined => MINIS.find((x) => load(x))
+  ?? (CASES.some((x) => solved(x).length > 0) ? undefined : MINIS.find((x) => solved(x).length === 0))
+
+/** `listed` : au catalogue, le titre d'abord, pour les distinguer d'un coup d'œil. */
+const miniButton = (x: Case, listed = false): HTMLElement => {
+  const kind = `Une petite affaire${x.mini!.level ? ` ${x.mini!.level}` : ''}, en ${x.mini!.minutes} minutes`
+  const state = load(x) ? 'Partie en cours.' : solved(x).length > 0 ? 'Affaire résolue.' : ''
   return h('button', { type: 'button', class: 'taster', 'data-key': `mini-${x.id}`, click: () => openCase(x) },
     h('img', { src: image('couverture', x), alt: '', width: '900', height: '1200' }),
-    h('span', {}, h('b', {}, `Une petite affaire${x.mini!.level ? ` ${x.mini!.level}` : ''}, en ${x.mini!.minutes} minutes`), h('span', { class: 'small' }, `${x.title}. ${solved(x).length > 0 ? 'Affaire résolue.' : x.mini!.level ? `${x.summary}.` : 'Les gestes s\'apprennent en jouant.'}`)))
+    listed ? h('span', {}, h('b', {}, x.title), h('span', {}, x.summary), h('span', { class: 'small' }, `${x.mini!.minutes} minutes${x.mini!.level ? `, ${x.mini!.level}` : ', pour apprendre les gestes'}. ${state}`.trim()))
+      : h('span', {}, h('b', {}, kind), h('span', { class: 'small' }, `${x.title}. ${state || (x.mini!.level ? `${x.summary}.` : 'Les gestes s\'apprennent en jouant.')}`)))
 }
 
 /** Des codes à copier d'un appareil et à coller sur un autre. Ni compte, ni envoi. */
@@ -186,7 +195,8 @@ const offer = (what: Share): void => share({ dialog, button, close, copyButton }
 
 function openCase(x: Case): void {
   // Ouverte depuis un lien reçu ou le catalogue, elle n'est plus nouvelle.
-  if (!x.mini) { newCases(CASES); markSeen([x]) }
+  newCases([...CASES, ...MINIS])
+  markSeen([x])
   c = x
   casePage()
   enter()
@@ -260,7 +270,7 @@ function casePage(): void {
       c.advice !== undefined && h('p', { class: 'rule' }, c.advice),
       c.twist !== undefined && heading('h2', c.twist.title),
       c.twist !== undefined && h('p', {}, c.twist.text),
-      h('div', { class: 'stack' },
+      h('div', { class: `stack${trialDone() ? ' start' : ''}` },
         sent && button('Jouer la partie reçue', () => ready(sent), { class: 'main' }),
         saved && button('Reprendre ma partie', () => { s = saved; note = ''; play(); enter() }, { class: 'main' }),
         button(saved || sent ? 'Commencer une nouvelle partie' : 'Commencer', () => ready(drawParty(c, Math.random, lastOf(c))), { class: saved || sent ? '' : 'main' })),
@@ -510,16 +520,18 @@ function settle(a: string, b: string): void {
   if (o.result === 'juste') {
     const { explain, opens, clears, type } = contradictionOf(c, a, b)!
     dialog('Contradiction trouvée', [
-      h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. Les cartes qui ne servent plus vont aux archives.`),
+      h('p', {}, explain), h('p', { class: 'small' }, `${TYPES[type]}. Noté au carnet. ${helped(c) ? 'Les cartes qui ne servent plus vont aux archives.' : opens !== undefined ? 'L\'ancienne déclaration va aux archives.' : 'À toi de ranger les cartes.'}`),
       opens !== undefined && h('p', {}, `${speakerOf(card(opens))} change de version. Sa nouvelle déclaration est sur le dessus de la pile.`),
       clears !== undefined && h('p', {}, `${lists().qui.find((x) => x.id === clears)!.name} n'a plus d'autre version à donner.`),
     ], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'faux') {
     const wrong = s.tried.length - s.found.length
     dialog('Rien ne se contredit', [
-      bastiac(s.over ? OVER_LINE : otherTime(card(a), card(b)) ? TIME_LINE : WRONG_LINES[(wrong - 1) % WRONG_LINES.length]),
+      bastiac(s.over ? OVER_LINE : otherTime(card(a), card(b)) ? TIME_LINE : replyTo(c, a, b)?.text ?? WRONG_LINES[(wrong - 1) % WRONG_LINES.length]),
       h('p', {}, `Tu perds ${cost} point${cost > 1 ? 's' : ''} de crédibilité. Il t'en reste ${s.credibility}.`),
     ], button('Continuer', close, { class: 'main' }))
+  } else if (o.result === 'presque') {
+    dialog('Pas tout à fait', [bastiac(replyTo(c, a, b)!.text), h('p', {}, 'Cela ne coûte rien.')], button('Continuer', close, { class: 'main' }))
   } else if (o.result === 'personne') {
     const changed = [a, b].some((id) => card(id).pile === 'aveu')
     dialog(changed ? 'Tu le sais déjà' : 'La même personne', [h('p', {}, changed
@@ -536,7 +548,7 @@ function archives(): void {
     ...[...s.archive].reverse().map((id) => {
       const box = full(id)
       const row = h('div', { class: 'row' },
-        finished(c, s, id) ? h('p', { class: 'small' }, 'Cette carte ne sert plus : ce qu\'elle contredit est trouvé.')
+        (helped(c) ? finished : dropped)(c, s, id) ? h('p', { class: 'small' }, helped(c) ? 'Tout ce qu\'elle contredit est trouvé.' : 'Déclaration abandonnée.')
           : !s.over && button(s.restored ? 'Reprendre (−1)' : 'Reprendre (gratuit)', () => { close(); takeBack(id) }, { 'aria-label': `Reprendre ${s.restored ? 'pour 1 point' : 'gratuitement'} : ${label(card(id))}` }))
       box.append(row)
       return box
@@ -558,7 +570,7 @@ function takeBack(id: string): void {
 const foundList = (keys: string[]): HTMLElement => h('ul', {}, ...keys.map((key) => {
   const [a, b] = key.split('|')
   const x = contradictionOf(c, a, b)!
-  return h('li', {}, h('b', {}, TYPES[x.type]), h('br'), `${label(card(x.cards[0]))} ≠ ${label(card(x.cards[1]))}`, h('br'), x.explain)
+  return h('li', {}, h('b', {}, TYPES[x.type]), h('br'), x.cards.map((id) => card(id).pile === 'poeme' ? `« ${card(id).text} »` : label(card(id))).join(' ≠ '), h('br'), x.explain)
 }))
 
 function notebook(): void {
@@ -587,7 +599,7 @@ function accuse(): void {
   } },
   ...axesOf(c).map((axis) => h('fieldset', {}, h('legend', {}, question(axis)),
     // Dans une grande enquête, le dire désignerait la personne qu'on vient de confondre.
-    c.mini && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
+    c.mini && helped(c) && h('p', { class: 'small' }, proven.includes(axis) ? 'Tu as une preuve dans ton carnet.' : 'Pas encore de preuve dans ton carnet. Sans elle, ce ne sera qu\'une intuition.'),
     ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name, axis === 'qui' && h('span', { class: 'small job' }, c.suspects.find((x) => x.id === id)!.who)))))),
   h('button', { type: 'submit', class: 'main' }, 'J\'accuse'))
   dialog('Ton accusation', [
@@ -639,7 +651,7 @@ function end(answer: Answer): void {
     unseen.length > 0 && foundList(unseen.map((x) => x.cards.join('|'))),
     h('p', {}, `Crédibilité restante : ${s.credibility} sur ${CREDIBILITY}.`),
     h('div', { class: 'stack' },
-      ...MINIS.filter((x) => c.mini && x !== c && solved(x).length === 0).map((x) => button(`Jouer « ${x.title} »`, () => openCase(x))),
+      ...MINIS.filter((x) => c.mini && x !== c && solved(x).length === 0).slice(0, 1).map((x) => button(`Jouer « ${x.title} »`, () => openCase(x))),
       ...c.mini ? [button('Jouer une grande enquête', () => { wear(); catalogue(); enter() }, { class: 'main' }), button('Rejouer', () => begin(drawParty(c, Math.random, lastOf(c))))]
         : [button('Nouvelle partie', () => begin(drawParty(c, Math.random, lastOf(c))), { class: 'main' })],
       button('Étagère', toShelf)),
@@ -700,7 +712,7 @@ addEventListener('keydown', (e) => {
   if (trying) trying(d)
   else act(d)
 })
-const { catalogue, ideas } = library({ cases: CASES, show, enter, toShelf, openCase, cover: (x) => image('couverture', x)!, button, heading, dialog, close, copyButton, say, offer })
+const { catalogue, ideas } = library({ cases: CASES, minis: MINIS, miniButton, show, enter, toShelf, openCase, cover: (x) => image('couverture', x)!, button, heading, dialog, close, copyButton, say, offer })
 addEventListener('hashchange', home)
 
 home()

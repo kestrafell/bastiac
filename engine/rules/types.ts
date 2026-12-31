@@ -64,7 +64,7 @@ export interface Mini {
   minutes: number
   /** Comment on appelle ces gens : « voisins », « suspects ». */
   people: string
-  /** Ce qu'on annonce : « plus difficile », « difficile ». Sans valeur : elle apprend à jouer. */
+  /** Ce qu'on annonce : « plus difficile », par exemple. Le joueur range alors ses cartes seul, et rien ne dit s'il a ses preuves. Sans valeur : elle apprend à jouer. */
   level?: string
   /** Les questions de la fin, si elles ne sont pas « Qui ? », « Comment ? », « Pourquoi ? ». */
   questions?: Partial<Record<Axis, string>>
@@ -111,6 +111,8 @@ export interface Case {
   motives: Named[]
   cards: Card[]
   contradictions: Contradiction[]
+  /** Ce que répond Bastiac à deux cartes qui ne se contredisent pas, mais qu'on a de bonnes raisons de rapprocher. `free` : l'idée est juste, il manque la preuve, et cela ne coûte rien. */
+  replies?: { cards: [string, string]; text: string; free?: true }[]
   intrigues: Intrigue[]
 }
 

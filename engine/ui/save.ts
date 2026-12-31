@@ -124,6 +124,8 @@ export function newCases(cases: Case[]): Case[] {
   markSeen(cases)
   return []
 }
+/** Celles qu'on annonce : une affaire déjà jouée n'est pas nouvelle. */
+export const unread = (cases: Case[]): Case[] => newCases(cases).filter((c) => solved(c).length === 0 && !load(c))
 export function markSeen(cases: Case[]): void {
   const seen = readJson(SEEN)
   writeJson(SEEN, [...new Set([...(Array.isArray(seen) ? seen : []), ...cases.map((c) => c.id)])])

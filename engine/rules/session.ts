@@ -33,7 +33,7 @@ export interface Session {
   over: boolean
 }
 
-export type Result = 'fait' | 'plein' | 'juste' | 'faux' | 'deja' | 'personne' | 'interdit'
+export type Result = 'fait' | 'plein' | 'juste' | 'faux' | 'deja' | 'personne' | 'interdit' | 'presque'
 export interface Outcome { state: Session; result: Result }
 
 export const pairKey = (a: string, b: string): string => [a, b].sort().join('|')
@@ -168,6 +168,10 @@ export function finished(c: Case, s: Session, card: string): boolean {
 export const poem = (c: Case): string[] => c.cards.filter(({ pile }) => pile === 'poeme').map(({ id }) => id)
 const inHand = (c: Case, s: Session, card: string): boolean => s.pile[0] === card || s.board.includes(card) || poem(c).includes(card)
 
+/** Ranger les cartes et compter les preuves à la place du joueur : pas dans une affaire annoncée difficile. */
+export const helped = (c: Case): boolean => c.mini?.level === undefined
+export const replyTo = (c: Case, a: string, b: string) => c.replies?.find(({ cards }) => cards.includes(a) && cards.includes(b))
+
 export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   const allowed = a !== b && inHand(c, s, a) && inHand(c, s, b)
   if (s.over || !allowed) return refuse(s)
@@ -179,11 +183,13 @@ export function confront(c: Case, s: Session, a: string, b: string): Outcome {
   if (speaker !== undefined && speaker === cards.get(b)!.speaker) return refuse(s, 'personne')
   const answer = clash(cards.get(a)!, cards.get(b)!)
   const tried = [...s.tried, key]
+  if (answer === 'non' && replyTo(c, a, b)?.free) return refuse(s, 'presque')
   if (answer === 'non') return { state: pay({ ...s, tried }, WRONG), result: 'faux' }
   const opens = contradictionOf(c, a, b)?.opens
   let state: Session = { ...s, tried, found: [...s.found, key] }
-  // Une carte qui a tout dit se range seule, sans rien coûter.
-  for (const card of new Set([a, b, ...s.board].filter((x) => !poem(c).includes(x) && finished(c, state, x)))) {
+  // Une carte qui a tout dit se range seule, sans rien coûter. Dans une affaire difficile, ce serait un indice : seule part une déclaration abandonnée.
+  const over = helped(c) ? finished : dropped
+  for (const card of new Set([a, b, ...s.board].filter((x) => !poem(c).includes(x) && over(c, state, x)))) {
     state = { ...state, board: without(state.board, card), archive: [...state.archive, card] }
     if (state.pile[0] === card) state = next(state)
   }

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { faute as c } from '../minis/faute/case'
 import { clash } from '../engine/rules/clash'
 import { allParties, deal, intrigueOf } from '../engine/rules/party'
-import { canAccuse, confront, contradictionOf, pairKey, pin, archive, start, type Session } from '../engine/rules/session'
+import { canAccuse, confront, contradictionOf, finished, pairKey, replyTo, unpin, pin, archive, start, type Session } from '../engine/rules/session'
 import { judge, truthOf } from '../engine/rules/verdict'
 
 const [party] = allParties(c)
@@ -29,11 +29,12 @@ test('une preuve pour chaque question, et des textes courts', () => {
 })
 test('le tableau de six places suffit pour tout trouver sans payer', () => {
   let s: Session = start(c, party, Math.random)
-  for (let turn = 0; turn < 40 && s.pile.length > 0; turn++) {
+  for (let turn = 0; turn < 80 && s.pile.length > 0; turn++) {
     const [top] = s.pile
     const other = s.board.find((id) => clash(cards.find((x) => x.id === id)!, cards.find((x) => x.id === top)!) === 'oui' && !s.found.includes(pairKey(id, top)))
-    // On range seulement ce qui ne contredit jamais rien.
-    s = (other ? confront(c, s, top, other) : c.contradictions.some((x) => x.cards.includes(top)) ? pin(s) : archive(s)).state
+    // On range ce qui n'a plus rien à dire : personne ne le fait à notre place.
+    for (const id of s.board) if (finished(c, s, id)) s = unpin(s, id).state
+    s = (other ? confront(c, s, top, other) : c.contradictions.some((x) => x.cards.includes(top)) && !finished(c, s, top) ? pin(s) : archive(s)).state
     if (other) expect(contradictionOf(c, top, other)).toBeDefined()
   }
   expect([s.credibility, canAccuse(s), s.found.length]).toEqual([9, true, 8])
@@ -46,4 +47,19 @@ test('des cartes vraies ont l’air de s’opposer, et chaque erreur coûte', ()
     const s: Session = { ...start(c, party, Math.random), pile: [a, 'cahier'], second: [], board: [b] }
     expect([a, confront(c, s, a, b).result]).toEqual([a, 'faux'])
   }
+})
+test('Bastiac répond à une bonne idée sans la faire payer, et explique les autres refus', () => {
+  for (const { cards: [a, b], free } of c.replies!) {
+    expect([a, b, clash(cards.find((x) => x.id === a)!, cards.find((x) => x.id === b)!)]).toEqual([a, b, 'non'])
+    const s: Session = { ...start(c, party, Math.random), pile: [a, 'fin'], second: [], board: [b] }
+    const { result, state } = confront(c, s, a, b)
+    expect([a, b, result, state.credibility]).toEqual([a, b, free ? 'presque' : 'faux', free ? 9 : 6])
+    expect(replyTo(c, b, a)).toBeDefined()
+  }
+})
+test('rien ne se range seul, sauf une déclaration abandonnée', () => {
+  const [x] = c.contradictions.filter(({ opens }) => !opens)
+  const s: Session = { ...start(c, party, Math.random), pile: [x.cards[0], 'fin'], second: [], board: [x.cards[1]] }
+  const { state } = confront(c, s, ...x.cards)
+  expect([state.pile, state.board, state.archive]).toEqual([s.pile, s.board, []])
 })

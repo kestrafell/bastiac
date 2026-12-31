@@ -134,7 +134,7 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .moves button { padding: .3rem .1rem; font-size: .8rem; overflow-wrap: anywhere; }
 .moves b { display: block; font-size: 1.1rem; line-height: 1; }
 /* Le poème reste entre la carte et le tableau. */
-.poem { padding: .25rem .5rem; background: var(--white); border-block: 1px solid var(--edge); font-size: .95rem; line-height: 1.22; }
+.poem { padding: .25rem .5rem; background: var(--white); border-block: 1px solid var(--edge); font-size: .95rem; line-height: 1.18; }
 /* Un vers trop long se replie en retrait : le bord du poème reste net. */
 .poem p, .poem button { padding-left: 1.4em; text-indent: -1.4em; text-align: left; }
 .poem.choosing { display: grid; gap: .25rem; padding: 0; border: 0; background: none; }
@@ -143,13 +143,16 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .with-poem.picking .card { display: none; }
 .with-poem.picking { justify-content: space-between; }
 .with-poem.picking + footer { display: none; }
-.with-poem { gap: .3rem; }
+.with-poem { gap: .2rem; }
 .with-poem .card { min-height: 0; padding: .55rem .7rem; }
 .with-poem .slot { min-height: 2.75rem; }
+/* Avec le poème, la place manque : le nom suffit, sans la photo. Un écran trop haut perdrait les gestes vers le haut et le bas. */
+.with-poem .slot .photo { display: none; }
+.with-poem .board { padding-block: .35rem; row-gap: .3rem; }
 .mini.vers { border-left: 6px solid var(--accent); }
 /* Le tableau. Sans autre style : une page de carnet, où les cartes tiennent par un bout d'adhésif. */
 .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem .35rem; margin: 0 -.75rem; padding: .5rem .75rem .45rem; background: linear-gradient(90deg, #0000 .42rem, #b5524a66 .42rem .5rem, #0000 .5rem), repeating-linear-gradient(#0000 0 .82rem, #5b7a9a40 .82rem .88rem) var(--white); box-shadow: 0 0 0 1px var(--edge); }
-.slot { position: relative; min-height: 3.2rem; padding: .35rem .25rem .2rem .3rem; display: block; font-size: .75rem; line-height: 1.15; text-align: left; overflow-wrap: anywhere; border-radius: .1rem; }
+.slot { position: relative; min-height: 3.2rem; padding: .35rem .25rem .2rem .3rem; display: block; font-size: .8rem; line-height: 1.12; text-align: left; overflow-wrap: anywhere; border-radius: .1rem; }
 /* `rotate` laisse `transform` au glissement du doigt. */
 button.slot { touch-action: pan-y; user-select: none; -webkit-user-select: none; opacity: 1; border-color: #0003; box-shadow: 1px 2px 3px #0005; rotate: -.9deg; }
 button.slot:nth-child(3n + 2) { rotate: .7deg; }
@@ -202,6 +205,13 @@ th, td { border: 1px solid var(--edge); padding: .3rem; text-align: left; vertic
 [data-style=roman] :is(h1, h2) { font-family: Playfair, Georgia, serif; font-weight: 900; color: var(--accent); }
 [data-style=roman] h1 { font-size: 3rem; line-height: .95; text-transform: uppercase; letter-spacing: -.02em; }
 [data-style=roman] h2 { font-size: 1.4rem; }
+/* Pour qui connaît les gestes, le départ reste sous le pouce pendant la lecture. */
+.stack.start { position: sticky; bottom: 0; z-index: 1; padding: .5rem 0; background: var(--paper); }
+/* Une longue liste se ferme sans aller jusqu'au bout. */
+dialog > .stack:has(> :only-child) { position: sticky; bottom: -1rem; margin-bottom: -1rem; padding: .5rem 0 1rem; background: var(--paper); }
+/* Sur le tableau aussi, le bord dit ce qui peut être faux. */
+.board button.slot.dit { border-left: 4px dashed #6b6b6b; }
+.board button.slot:is(.constat, .sur) { border-left: 4px solid var(--lead); }
 [data-style=roman] :is(button, .card, .mini, .slot, .face, dialog, fieldset, textarea, .head img) { border-radius: 0; }
 [data-style=roman] .head { padding-bottom: .9rem; border-bottom: 6px double var(--accent); }
 [data-style=roman] .head img { width: 9.5rem; border: 0; box-shadow: 4px 4px 0 #1e131655; }
