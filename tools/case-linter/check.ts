@@ -5,7 +5,7 @@ import { contradictionOf, CREDIBILITY, LEAD, pairKey } from '../../engine/rules/
 import type { Case, Contradiction } from '../../engine/rules/types'
 import { axesOf, truthOf } from '../../engine/rules/verdict'
 
-/** `rule` suit la numérotation de la conception, section 5. */
+/** `rule` : le numéro de la règle qui échoue. */
 export interface Problem { rule: number; party?: string; card?: string; message: string }
 
 export const MAX_TEXT = 200

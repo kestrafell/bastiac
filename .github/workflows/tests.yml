@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Deux envois rapprochés se suivent : le plus récent finit en ligne.
+concurrency: tests-${{ github.ref }}
 env:
   PLAYWRIGHT: 1.63.0
 jobs:
@@ -22,17 +24,17 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      # Seulement quand GitHub Pages est ouvert dans les réglages du dépôt, et jamais depuis une proposition. Avant d'installer le navigateur : rien d'extérieur ne touche au jeu publié.
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event.repository.has_pages && github.ref == 'refs/heads/main'
+        with:
+          path: dist
       - name: Installer le navigateur
         run: |
           npm install --prefix "$RUNNER_TEMP/playwright" "playwright@$PLAYWRIGHT"
           "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/playwright/node_modules" >> "$GITHUB_ENV"
       - run: npm run e2e
-      # Seulement quand GitHub Pages est ouvert dans les réglages du dépôt, et jamais depuis une proposition.
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event.repository.has_pages && github.ref == 'refs/heads/main'
-        with:
-          path: dist
   en-ligne:
     needs: tests
     if: github.event.repository.has_pages && github.ref == 'refs/heads/main'
@@ -41,7 +43,6 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    concurrency: pages
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}

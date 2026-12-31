@@ -124,6 +124,11 @@ export const WHY = 'bastiac.avis'
 export function readJson(key: string): unknown {
   try { return JSON.parse(localStorage.getItem(key) ?? 'null') } catch { return null }
 }
+/** Faux si ce navigateur refuse de garder quoi que ce soit. */
+export const remembers = ((): boolean => {
+  try { localStorage.setItem('bastiac.memoire', '1'); localStorage.removeItem('bastiac.memoire'); return true } catch { return false }
+})
+
 export function writeJson(key: string, value: unknown): void {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* Navigation privée. */ }
 }

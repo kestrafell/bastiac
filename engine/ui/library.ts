@@ -50,7 +50,8 @@ function score(key: string): HTMLElement {
   const all = scoreOf(votes(), key)
   const mine = readStars(key)
   // Une invitation, sauf pour qui a déjà noté.
-  const none = mine > 0 ? 'Pas encore de vote reçu'
+  const none = SERVICE === '' ? (mine > 0 ? '' : key.startsWith('idee:') ? 'Elle te plaît ? Note-la !' : 'Essaie cette enquête et note-la !')
+    : mine > 0 ? 'Pas encore de vote reçu'
     : key.startsWith('idee:') ? 'Pas encore de vote. Elle te plaît ? Note-la !' : 'Pas encore de vote. Essaie cette enquête et note-la !'
   const why = all && opinion(key)
   return h('span', { class: 'score', 'data-score': key }, h('span', { class: all ? 'got' : 'small' }, all ? scoreText(all) : none),
@@ -287,7 +288,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       back('← Étagère', t.toShelf),
       t.heading('h1', 'Idées'),
       tabs('idees'),
-      h('p', {}, 'Quelle enquête voudrais-tu jouer ensuite ? Donne tes étoiles.'),
+      h('p', {}, `Quelle enquête voudrais-tu jouer ensuite ? Donne tes étoiles.${SERVICE === '' ? ' Pour l\'instant, elles restent sur cet appareil.' : ''}`),
       said, list,
       t.heading('h2', 'Et la tienne ?'),
       h('p', {}, SERVICE === '' ? 'Une idée tient en cinq lignes. Remplis ce que tu sais, puis envoie-la à quelqu\'un pour la suite.' : 'Une idée tient en cinq lignes. Remplis-les, puis propose-la. Elle paraîtra ici après relecture.'),
@@ -323,7 +324,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       back('← Idées', () => { ideas(); t.enter() }),
       t.heading('h1', 'Ton idée'),
       h('p', { class: 'small', role: 'status' }, idea.sent ? `Proposée le ${idea.sent}. Elle paraîtra après relecture, si elle est retenue. Ce que tu changes maintenant reste ici.` : 'Elle s\'enregistre toute seule. Laisse vide ce que tu ne sais pas encore.'),
-      h('p', { class: 'small' }, 'Un vol, une lettre, un malentendu : il ne faut ni mort ni menteur. Une seule chose est exclue d\'avance : faire du mal à un enfant, ou le faire disparaître.'),
+      h('p', { class: 'small' }, 'Un vol, une lettre, un malentendu : il ne faut ni mort ni menteur. Pas d\'enfant victime, pas de violence sexuelle, pas de torture, pas de haine contre un groupe de gens.'),
       ...lines,
       h('div', {}, h('p', {}, 'Ta note'), starRow(nameOf(idea), () => readStars(`idee:${idea.id}`), (n) => writeStars(`idee:${idea.id}`, n))),
       h('div', { class: 'stack' },
@@ -332,7 +333,7 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
           text: ideaToText(idea), title: nameOf(idea), covers: [],
           lines: ['Une idée d\'enquête', ...NAMES.filter((n) => n !== 'title' && idea[n]).map((n) => `${FIELDS[n]} : ${idea[n]}`)],
         }), { 'data-key': 'partager' }),
-        t.button('Supprimer cette idée', () => t.dialog('Supprimer cette idée ?', [h('p', {}, 'Elle disparaît de ce téléphone.')],
+        t.button('Supprimer cette idée', () => t.dialog('Supprimer cette idée ?', [h('p', {}, 'Elle disparaît de cet appareil.')],
           t.button('Supprimer', () => {
             t.close()
             writeIdeas(readIdeas().filter((x) => x.id !== idea.id))

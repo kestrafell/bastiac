@@ -31,7 +31,7 @@ interface SuspectCards {
 const suspects: SuspectCards[] = [
   {
     id: 'solene',
-    says: '« J\'ai donné sept ans de ma vie à cette maison. Hier soir, après le pot, j\'ai relu les contrats dans mon bureau vitré, lampe allumée, jusqu\'à minuit. Il restait des virgules à deux millions. »',
+    says: '« J\'ai donné sept ans de ma vie à cette maison. Hier soir, après le pot, j\'ai relu les contrats dans mon bureau vitré, lampe allumée, jusqu\'à minuit. Une virgule y vaut une fortune. »',
     witness: {
       by: 'remi', fits: '« Vers onze heures et demie, en quittant le pot, je suis passé devant le bureau de Solène. J\'ai pu lire mon plan de métro, on y voyait comme en plein jour. »',
       breaks: '« Vers onze heures et demie, en quittant le pot, je suis passé devant le bureau de Solène. Je me suis recoiffé dans la vitre. Un vrai miroir. »',
@@ -115,7 +115,7 @@ const suspects: SuspectCards[] = [
   },
   {
     id: 'remi',
-    says: '« Tristan était mon petit frère. Il ne m\'appelait plus. Après le pot, j\'ai regardé la finale au salon, jusqu\'à minuit. Zéro à zéro, que des tirs ratés. »',
+    says: '« Tristan était mon petit frère. Il ne m\'appelait plus. Après le pot, j\'ai regardé le match au salon, jusqu\'à minuit. Zéro à zéro, que des tirs ratés. »',
     witness: {
       by: 'milan', fits: '« Vers onze heures et demie, j\'ai ouvert une fenêtre. Toute la rue a crié, puis un long soupir. Et plus rien. Je déteste le foot, mais j\'ai eu de la peine. »',
       breaks: '« Vers onze heures et demie, j\'ai ouvert une fenêtre. Toute la rue hurlait. Des klaxons, des casseroles, des chansons. Je déteste le foot, j\'ai refermé. »',
@@ -161,7 +161,7 @@ const options: OptionCards[] = [
   },
   {
     axis: 'methode', id: 'courant', others: ['air', 'pompe'], key: 'baie',
-    paperTitle: 'La fiche de l\'électricien', paper: 'Datée d\'hier, quatre heures : « Baie numéro 4 en panne, la poignée prend le jus. J\'ai coupé le courant. Ne rallumez pas avant ma visite de lundi. »',
+    paperTitle: 'La fiche de l\'électricien', paper: 'Datée d\'hier, 16 h : « Baie numéro 4 en panne, la poignée prend le jus. J\'ai coupé le courant. Ne rallumez pas avant ma visite de lundi. »',
     traceTitle: 'La baie numéro 4', text: 'Une armoire de serveurs, plus haute que toi, au fond de la salle. Tu t\'accroupis devant, sans rien toucher.',
     fits: 'Pas un voyant, pas un souffle. Une araignée s\'est installée sur la grille.', breaks: 'Elle ronronne, et tous ses voyants clignotent. La poignée a noirci.',
     type: 'spatiale', explain: 'La baie devait rester éteinte jusqu\'à lundi. Quelqu\'un a remis le courant, et la poignée a noirci.',
@@ -184,7 +184,7 @@ const options: OptionCards[] = [
     axis: 'mobile', id: 'idee', others: ['vente', 'sortie'], key: 'inventeur',
     paperTitle: 'Le brevet', paper: 'Signé il y a sept ans : « L\'inventeur déclare avoir eu seul l\'idée de Clarté. Il n\'a eu ni aide, ni associé, ni modèle. »',
     traceTitle: 'La feuille sous verre', text: 'Au mur du bureau de Tristan, dans un beau cadre : la première page de Clarté, écrite à la main. Tu retournes le cadre et tu sors la feuille.',
-    fits: 'Au dos, la même main : « Trouvé sous la douche ! Ne rien dire à personne. »', breaks: 'Au dos, une autre main : « Garde-la-moi, Tristan. On la fera à deux. »',
+    fits: 'Au dos, la même main : « Trouvé sous la douche ! Ne rien dire à personne. »', breaks: 'Au dos, la même main : « Garde-la-moi, Tristan. On la fera à deux. »',
     type: 'motif', explain: 'Tristan n\'a pas eu l\'idée seul. Quelqu\'un la lui avait confiée, et il l\'a signée.',
   },
   {

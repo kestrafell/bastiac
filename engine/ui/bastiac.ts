@@ -6,7 +6,7 @@ export const HELLO = '« Personne ne sort d\'ici. À toi de trouver qui a tué. 
 
 export const WRONG_LINES = [
   '« Et alors ? Les deux peuvent être vraies. »',
-  '« On m\'a réveillée pour ça ? »',
+  '« Je ne vois pas ce qui te gêne. Montre-moi une phrase qui dément l\'autre. »',
   '« Relis. Lentement. »',
 ]
 /** Quand il n'y a ni crime ni menteur : elle dit pourquoi, sans se moquer. */

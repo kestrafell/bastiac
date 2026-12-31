@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { allParties } from '../engine/rules/party'
 import type { Case } from '../engine/rules/types'
 import type { Verdict } from '../engine/rules/verdict'

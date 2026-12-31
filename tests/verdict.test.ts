@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { expect, test } from 'vitest'
 import { pairKey, start } from '../engine/rules/session'
 import { judge } from '../engine/rules/verdict'

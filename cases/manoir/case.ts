@@ -28,7 +28,7 @@ const suspects: SuspectCards[] = [
     confession: '« Je n\'ai pas lu. J\'étais à la bibliothèque, à photographier des manuscrits qui ne sont pas à moi. Jusqu\'à onze heures passées. »',
     second: {
       key: 'bibliotheque', from: '22:40', to: '23:10', title: 'La clé de la bibliothèque',
-      used: 'La bibliothèque est toujours fermée à clé. L\'unique clé pend à un clou, dans la cuisine. Une goutte de cire de bougie, encore molle, colle à l\'anneau.',
+      used: 'La bibliothèque est toujours fermée à clé. L\'unique clé pend à un clou, dans la cuisine. Une goutte de cire de bougie, toute fraîche, colle à l\'anneau.',
       unused: 'La bibliothèque est toujours fermée à clé. L\'unique clé pend à un clou, dans la cuisine. Une toile d\'araignée intacte la relie au clou.',
       type: 'spatiale', explain: 'La toile d\'araignée est intacte : personne n\'a pris la clé, donc personne n\'est entré dans la bibliothèque.',
     },
@@ -89,7 +89,7 @@ const suspects: SuspectCards[] = [
   },
   {
     id: 'nadia', pile: 2,
-    says: '« Je suis pianiste, invitée à jouer demain. Mon père était ouvrier d\'Edmond. Je ne l\'ai pas revu depuis mes huit ans. J\'ai répété au piano de dix heures à onze heures. »',
+    says: '« Je suis pianiste, invitée à jouer demain. Je n\'ai pas revu mon père, un ouvrier d\'Edmond, depuis mes huit ans. J\'ai répété au piano de dix heures à onze heures. »',
     first: {
       key: 'piano', from: '22:00', to: '23:00', claim: 'joue', real: 'muet',
       title: 'Le piano', text: 'Le seul piano du manoir. Le couvercle est levé, une partition est ouverte. Tu regardes les touches de près.',

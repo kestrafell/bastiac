@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { expect, test } from 'vitest'
 import { ecluse as c } from '../cases/ecluse/case'
 import { clash } from '../engine/rules/clash'

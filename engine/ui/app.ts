@@ -18,7 +18,7 @@ import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
 import { playOf } from '../rules/plays'
 import { count } from './kestrafell/count'
-import { edited, markEdition, outdated, started, markSeen, newCases, unread, lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
+import { remembers, edited, markEdition, outdated, started, markSeen, newCases, unread, lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
 import { backup, restore as useCode, shareShelf } from './backup'
 import { SERVICE } from './ballot'
 import { share, type Share } from './share'
@@ -144,8 +144,9 @@ function shelf(): void {
       button('→', turn(1), { 'aria-label': 'Enquête suivante', 'data-key': 'apres' })),
     mine.length > 0 && button(`Catalogue (${CASES.length + MINIS.length} affaires${news && `, ${news}`})`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
     mine.length > 0 && mini && miniButton(mini),
-    button(`Voter pour la prochaine enquête (${ideaCount()} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
-    h('p', { class: 'small free' }, `Gratuit et sans pub. Tu joues dans ton navigateur, sans rien installer.${SERVICE === '' ? '' : ' Rien n\'est envoyé sans que tu touches « Envoyer ».'}`),
+    button(`${SERVICE === '' ? 'Idées de prochaines enquêtes' : 'Voter pour la prochaine enquête'} (${ideaCount()})`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
+    !remembers() && h('p', { class: 'alert' }, 'Ce navigateur ne garde rien : ton étagère et ta partie disparaîtront en fermant la page. Ouvre le jeu dans Safari, Chrome ou Firefox, hors navigation privée.'),
+    h('p', { class: 'small free' }, `Gratuit et sans pub. Tu joues dans ton navigateur, sans rien installer.${SERVICE === '' ? '' : ' Aucune note, aucune idée ne part sans que tu touches « Envoyer ».'}`),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }),
       button('Changer d\'appareil ou partager', transfer, { 'data-key': 'transfert' }),
@@ -177,7 +178,7 @@ function transfer(): void {
   const said = h('p', { role: 'status' })
   dialog('Tes codes', [
     h('p', {}, h('b', {}, 'Pour toi. '), 'Ce code emporte tout sur ton ordinateur, ton téléphone ou ta tablette : étagère, solutions, parties en cours, notes et idées. Ne le donne pas : il permet de changer tes votes.'),
-    copyButton('Copier mon code', () => backup(CASES)),
+    copyButton('Copier mon code', () => backup(CASES, MINIS)),
     h('p', {}, h('b', {}, 'Pour quelqu\'un d\'autre. '), 'Celui-ci ne contient que les titres de ton étagère, avec tes étoiles.'),
     onShelf(CASES).length === 0 ? h('p', { class: 'small' }, 'Ton étagère est vide : ajoute une enquête pour pouvoir la partager.') : button('Partager mon étagère', () => offer({
       text: shareShelf(CASES), title: 'Mes enquêtes', covers: onShelf(CASES).map((x) => x.cover),
@@ -186,7 +187,7 @@ function transfer(): void {
     h('label', { class: 'ask' }, 'Colle ici un code reçu', field), said,
   ],
   button('Utiliser ce code', () => {
-    const got = useCode(CASES, field.value)
+    const got = useCode(CASES, field.value, MINIS)
     if (!got) { said.textContent = 'Ce code est abîmé ou incomplet. Copie-le en entier, puis réessaie.'; return }
     void keepShelf()
     shelf()
@@ -726,8 +727,8 @@ function end(answer: Answer): void {
     h('div', { class: 'stack' },
       button('Partager mon résultat', () => offer({
         // Le résultat, jamais la solution. Le chemin d'un fichier ouvert sur un téléphone ne dirait rien à quelqu'un d'autre.
-        text: `Bastiac, « ${c.title} » : ${title.toLowerCase()}, ${s.credibility} points sur ${CREDIBILITY}.${location.protocol.startsWith('http') ? ` À toi de juger la même affaire : ${link}` : ''}`,
-        title: c.title, covers: [image('couverture')!], lines: [title, `${s.credibility} points de crédibilité sur ${CREDIBILITY}`],
+        text: `Bastiac, « ${c.title} » : ${title.toLowerCase()}, crédibilité ${s.credibility} sur ${CREDIBILITY}.${location.protocol.startsWith('http') ? ` À toi de juger la même affaire : ${link}` : ''}`,
+        title: c.title, covers: [image('couverture')!], lines: [title, `Crédibilité : ${s.credibility} sur ${CREDIBILITY}`],
       }), { 'data-key': 'partager' })),
     heading('h2', `Contradictions trouvées (${s.found.length})`),
     s.found.length > 0 ? foundList(s.found, true) : h('p', {}, 'Aucune.'),

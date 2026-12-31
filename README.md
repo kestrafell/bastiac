@@ -2,9 +2,9 @@
 
 Un jeu d'enquête pour téléphone, libre, gratuit et sans publicité. Il se joue dans le navigateur, sans rien installer, même sans connexion. Tu tries des cartes, tu confrontes celles qui se contredisent, puis tu dis ce qui s'est passé.
 
-Quatre grandes enquêtes : « Le manoir », « Le bief », « L'heure de trop » et « Indice de confiance ». Quatre petites affaires, d'une dizaine de minutes : « La part du pauvre », « La faute », « L'exemplaire sept » et « Celle qui danse ».
+Quatre grandes enquêtes : « Le manoir », « Le bief », « L'heure de trop » et « Indice de confiance ». Quatre petites affaires, de cinq à dix minutes : « La part du pauvre », « La faute », « L'exemplaire sept » et « Celle qui danse ».
 
-**Attention : `cases/` et `minis/` contiennent les solutions.** Joue avant de l'ouvrir.
+**Attention : `cases/`, `minis/` et `tests/` dévoilent des solutions.** Joue avant de les ouvrir.
 
 ## Jouer
 
@@ -24,7 +24,7 @@ npm run dev
 
 `npm run build` crée le site dans `dist/`, et `dist/bastiac.html` : tout le jeu dans un seul fichier, à envoyer ou à ouvrir directement.
 
-Sur le site, chaque enquête est un fichier à part. Celles de l'étagère sont gardées sur l'appareil et se jouent sans connexion. Les autres restent en ligne. En retirer une n'efface ni la partie, ni les solutions, ni la note.
+Sur le site, chaque enquête est un fichier à part. Celles de l'étagère sont gardées sur l'appareil et se jouent sans connexion. Les autres, et les petites affaires, restent en ligne. Le fichier unique contient tout. En retirer une n'efface ni la partie, ni les solutions, ni la note.
 
 Chaque envoi sur `main` met le site à jour, si tous les tests passent. `public/` contient l'icône et l'image d'aperçu des liens.
 
@@ -47,7 +47,15 @@ Voir `CONTRIBUTING.md`, le carnet des auteurs : la forme est libre, le fond a qu
 | `npm run e2e` | de vraies parties au doigt et au clavier (après `npm run build`) |
 | `npm run arene` | la difficulté, avec sept profils de joueurs simulés |
 
-Les tests dans le navigateur demandent Playwright, installé à part : `npm install -g playwright`.
+Les tests dans le navigateur demandent Playwright, installé à part :
+
+```bash
+npm install -g playwright && playwright install chromium
+```
+
+```bash
+NODE_PATH=$(npm root -g) npm run e2e
+```
 
 ## Un problème ?
 
@@ -55,7 +63,7 @@ Les tests dans le navigateur demandent Playwright, installé à part : `npm inst
 
 ## Les parties comptées
 
-Sur le site de Kestrafell, et seulement là, le jeu envoie l'affaire et l'issue de la partie : commencée, réussie, à moitié, ratée. Rien sur le joueur. Le fichier unique et les copies hébergées ailleurs n'envoient rien, ni un navigateur qui demande à ne pas être suivi. Une nouvelle affaire s'ajoute à la fin de `COUNTED` (`engine/rules/plays.ts`) et au même rang sur le site.
+Sur le site de Kestrafell, et seulement là, le jeu envoie l'affaire et l'issue de la partie : commencée, réussie, à moitié, ratée. Rien sur le joueur. Rien ne part du fichier unique, des copies hébergées ailleurs, ni d'un navigateur qui demande à ne pas être suivi. Une nouvelle affaire s'ajoute à la fin de `COUNTED` (`engine/rules/plays.ts`) et au même rang sur le site.
 
 ## Où sont les choses
 
@@ -68,6 +76,5 @@ Sur le site de Kestrafell, et seulement là, le jeu envoie l'affaire et l'issue 
 - `votes` : les étoiles reçues, affichées dans le catalogue.
 - `maquettes` : les dessins, tracés par du code. `node maquettes/render.cjs` refait les images du jeu.
 - `tools/case-linter` : le contrôle de la logique d'une enquête.
-- `docs/superpowers` : la conception et le plan.
 
 Licence : GPL v3 ou ultérieure, voir `LICENSING.md`.

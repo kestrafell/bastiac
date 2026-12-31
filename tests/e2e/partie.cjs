@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 const assert = require('node:assert/strict')
 const { pathToFileURL } = require('node:url')
 const { main, open, root, rules, SWIPES, win } = require('./lib/game.cjs')
@@ -717,7 +718,7 @@ const scenarios = (base) => ({
   async 'une idée se lit, se complète, se note et se transmet'(browser) {
     const g = await open(browser, base, { shelf: true })
     const mine = () => g.page.evaluate(() => JSON.parse(localStorage.getItem('bastiac.idees') ?? '[]'))
-    await g.press('Voter pour la prochaine')
+    await g.press('prochaine')
     // Une idée se lit en entier et se note sans quitter la liste.
     const one = g.page.locator('[data-key="vote-annuaire-de-l-an-passe"]')
     assert.match(await one.innerText(), /annuaire des marées[^]*à inventer|à inventer[^]*annuaire des marées/)
@@ -769,7 +770,7 @@ const scenarios = (base) => ({
       if (meta) { meta.content = 'https://votes.test/'; me.disconnect() }
     }).observe(document, { childList: true, subtree: true }))
     await g.prepare(base)
-    await g.page.getByText('Rien n\'est envoyé sans que tu touches').waitFor()
+    await g.page.getByText('ne part sans que tu touches').waitFor()
     await g.page.locator('[data-key="enquete-manoir"]').click()
     await g.press('5 étoiles sur 5')
     assert.equal(calls.length, 0)
@@ -831,7 +832,7 @@ const scenarios = (base) => ({
       navigator.share = async (x) => { window.parti.push([x.text, x.files?.[0]?.name, x.files?.[0]?.size > 9000]); if (window.parti.length === 1) throw new DOMException('', 'AbortError') }
     })
     await g.page.goto(base)
-    await g.press('Voter pour la prochaine')
+    await g.press('prochaine')
     await g.press('Écrire mon idée')
     await g.page.getByRole('textbox', { name: 'Titre' }).fill('Le phare <b>')
     await g.press('Partager cette idée')

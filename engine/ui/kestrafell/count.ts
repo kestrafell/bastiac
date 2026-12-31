@@ -2,7 +2,7 @@
 import { COUNTED, type Play } from '../../rules/plays'
 
 /** Le site du studio compte les parties, comme pour ses autres jeux. Ailleurs, dans le fichier unique, ou si le navigateur demande à ne pas être suivi, rien ne part. */
-export const counting = location.protocol === 'https:' && /^((www\.)?kestrafell\.com|kestrafell\.github\.io)$/.test(location.hostname)
+export const counting = import.meta.env.MODE !== 'fichier' && location.protocol === 'https:' && /^((www\.)?kestrafell\.com|kestrafell\.github\.io)$/.test(location.hostname)
   && !(navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl && navigator.doNotTrack !== '1'
 
 /** L'affaire et l'issue, rien d'autre. Sans réseau, tant pis. */

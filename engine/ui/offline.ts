@@ -4,7 +4,10 @@ import type { Listed } from 'virtual:catalogue'
 /** Les enquêtes de l'étagère, jouables sans connexion. Les autres restent en ligne. Les parties, les points et les notes sont ailleurs : rien ici ne les efface. */
 const STORE = 'bastiac-enquetes'
 /** Le jeu en un seul fichier a déjà tout. */
-export const online = location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window
+export const online = ((): boolean => {
+  // Une page isolée dans une autre peut refuser jusqu'à la question.
+  try { return location.protocol.startsWith('http') && !!navigator.serviceWorker && !!window.caches } catch { return false }
+})()
 
 if (online && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(() => { /* Sans lui, on joue en ligne. */ })
 

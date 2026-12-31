@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { beforeEach, expect, test, vi } from 'vitest'
 import { archive, start } from '../engine/rules/session'
 import { forget, load, save } from '../engine/ui/save'

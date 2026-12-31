@@ -1,9 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import type { Case } from '../engine/rules/types'
 
 const range = [0, 1, 2]
 const others = (letter: string, n: number) => range.filter((i) => i !== n).map((i) => letter + i)
 
-/** Une enquête abstraite, avec la structure de la conception, section 4. */
+/** Une enquête abstraite, pour essayer les règles. */
 export const smallCase: Case = {
   id: 'petite', version: 1, title: 'Petite', summary: 'Nulle part', intro: 'Pour les tests.', liars: 2,
   colophon: { credits: [{ role: 'Textes', names: [{ name: 'Personne', link: 'https://example.org/' }] }], making: 'Rien.', date: 'décembre 2026' },

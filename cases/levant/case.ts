@@ -130,7 +130,7 @@ const places: Place[] = [
     text: (clock, hour) => `Carrelage blanc, baignoire de cuivre. Un cadran note la chaleur de l'eau, ${clock} : eau glacée ${hour}.` },
   { id: 'telegraphe', title: 'Le télégraphe de la gare', at: ['26:00', '27:00'],
     shut: { gare: ['de trois heures à quatre heures', 'de quatre heures à cinq heures'] },
-    text: (clock, hour) => `Une bande de papier sort de la machine, ${clock}. Au milieu, un long blanc : ligne coupée ${hour}.` },
+    text: (clock, hour) => `Une bande de papier sort de la machine, ${clock}. Au milieu, un long blanc : plus de télégraphe ${hour}.` },
   { id: 'buffet', title: 'Le buffet de la gare', at: ['26:05', '26:45'],
     shut: { gare: ['de trois heures cinq à quatre heures moins le quart', 'de quatre heures cinq à cinq heures moins le quart'] },
     text: (clock, hour) => `Le patron vide la salle, puis baisse le rideau de fer. Un cadran le note, ${clock}. Cette nuit, rideau baissé ${hour}.` },
@@ -288,6 +288,6 @@ export const levant: Case = {
     { id: 'deserteur', culprit: 'gaspard', method: 'coup', motive: 'chantage',
       story: 'En 1917, Gaspard Thiry a quitté sa tranchée et changé de nom. Edgar Morvane l\'avait reconnu, un soir, en goûtant sa sauce. Depuis, il se faisait payer. Cette nuit, il voulait le double. Gaspard a pris le Mercure du couloir et l\'a porté sous une serviette, comme un plat. Morvane est tombé contre la vitre. Pour une fois, il n\'a rien renvoyé.' },
     { id: 'gambit', culprit: 'nora', method: 'aiguille', motive: 'vente',
-      story: 'Les quarante canons étaient pour l\'armée qui tient la ville du frère de Nora Kessel. Elle a cherché une autre solution depuis trois jours, comme devant un échiquier. Il n\'y en avait pas. Edgar Morvane lui avait promis une revanche. Il a ouvert sa porte et installé les pièces. Elle lui a laissé les blancs. Elle avait le pic à glace dans sa manche. En se levant, il est tombé contre la vitre.' },
+      story: 'Les quarante canons étaient pour l\'armée qui tient la ville du frère de Nora Kessel. Elle cherchait une autre solution depuis trois jours, comme devant un échiquier. Il n\'y en avait pas. Edgar Morvane lui avait promis une revanche. Il a ouvert sa porte et installé les pièces. Elle lui a laissé les blancs. Elle avait le pic à glace dans sa manche. En se levant, il est tombé contre la vitre.' },
   ],
 }

@@ -40,15 +40,15 @@ Une petite affaire est le meilleur premier essai : quatre personnes, une quinzai
 1. Écris la solution en trois phrases, puis ce que chacun croit, et pourquoi il le croit.
 2. Donne à chaque erreur une carte qui la contredit. Ce sont tes paires.
 3. Écris les cartes. Ensuite seulement, l'introduction et la fin.
-4. Ajoute l'identifiant dans `cases/catalogue.json`, puis lance `npm run editions` et `npm test`.
+4. Ajoute l'identifiant dans `cases/catalogue.json` et à la fin de `COUNTED` (`engine/rules/plays.ts`), puis lance `npm run editions` et `npm test`.
 5. Fais jouer quelqu'un qui ne connaît pas l'histoire. Note où il hésite, sans l'aider.
 
 ## Les indices
 
-- **Chaque question se prouve.** Une paire porte `proves`. Deux chemins vers la même preuve, c'est permis, et souvent plus juste.
+- **Chaque question se prouve.** Une paire porte `proves`. Deux chemins vers la même preuve, c'est permis dans une petite affaire, et souvent plus juste. Dans une grande enquête, le contrôle en veut une seule.
 - **Pense à toutes les paires raisonnables.** Si un joueur attentif voit une contradiction, elle doit compter. Si son idée est bonne mais ne prouve rien, écris une réponse dans `replies`, avec `free: true` pour ne pas la faire payer.
 - **Deux cartes toujours vraies ne se contredisent jamais.** Il faut quelqu'un qui dise faux.
-- **Une carte vraie peut tromper.** Une photo, une heure, un mot coupé : c'est ce qu'on en déduit qui est faux.
+- **Une carte vraie peut tromper.** Un reçu, une heure, une phrase entendue à moitié : c'est ce qu'on en déduit qui est faux.
 - **Les fausses réponses doivent tenter.** Chacune mérite au moins une carte qui la rend possible, et une autre qui l'écarte.
 - **La liste des réponses ne souffle rien.** Même longueur, même ton, et aucune qui ressemble plus que les autres aux cartes.
 - **Pas deux fois le même tour.** Regarde ce que font les autres affaires avant de choisir ton mécanisme.

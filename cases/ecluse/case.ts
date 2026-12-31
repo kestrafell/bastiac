@@ -72,7 +72,7 @@ const suspects: SuspectCards[] = [
     },
     second: '« J\'avais peur pour Denis, alors j\'ai menti. J\'étais dans ma voiture, garée sous le tilleul, à relire mes plans. J\'y étais encore à minuit. »',
     nobody: { title: 'La voiture d\'Hélène', text: 'Elle est garée sous un tilleul. L\'orage a collé de larges feuilles en travers des portières, comme des timbres. Elles sont entières.', type: 'spatiale', explain: 'Ouvrir une portière aurait déchiré ou décollé les feuilles. Personne n\'est monté dans la voiture depuis l\'orage.' },
-    elsewhere: { title: 'Le sac d\'Hélène', text: 'Un ticket de péage : « 13 juillet, entrée, 23 h 21 ». L\'autoroute est à vingt kilomètres. Au dos, une adresse : celle de l\'avocat de Denis.', type: 'chronologique', explain: 'À 23 h 21, Hélène passait un péage, à vingt kilomètres. Elle n\'était pas là où elle dit.' },
+    elsewhere: { title: 'Le sac d\'Hélène', text: 'Un reçu de péage : « 13 juillet, 23 h 21 ». L\'autoroute est à vingt kilomètres. Au dos, une adresse : celle de l\'avocat de Denis.', type: 'chronologique', explain: 'À 23 h 21, Hélène passait un péage, à vingt kilomètres. Elle n\'était pas là où elle dit.' },
     secret: 'Hélène Sorbier roulait vers l\'avocat de Denis, pour être à sa porte au matin. Elle a fait demi-tour. Depuis des semaines, Denis répétait que quelqu\'un paierait pour Julien. Au matin, elle a cru qu\'il l\'avait fait. Elle a menti pour lui laisser du temps.',
   },
   {

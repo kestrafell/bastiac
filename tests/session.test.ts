@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { expect, test } from 'vitest'
 import { partyCode } from '../engine/rules/party'
 import { archive, canAccuse, confront, finished, LATER, later, pin, restore, start, unpin, type Session } from '../engine/rules/session'

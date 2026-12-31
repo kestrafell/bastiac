@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { expect, test } from 'vitest'
 import type { Card, Case } from '../engine/rules/types'
 import { checkCase } from '../tools/case-linter/check'

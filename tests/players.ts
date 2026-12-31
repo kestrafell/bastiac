@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { clash } from '../engine/rules/clash'
 import { archive, cardsOf, confront, contradictionOf, finished, follow, freeLeads, later, leadsLeft, pairKey, pin, PLACES, restore, start, type Outcome, type Session } from '../engine/rules/session'
 import type { Case, Party, ShownCard } from '../engine/rules/types'

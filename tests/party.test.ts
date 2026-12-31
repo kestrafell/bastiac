@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { expect, test } from 'vitest'
 import { allParties, deal, drawParty, parseCode, partyCode } from '../engine/rules/party'
 import { seeded, smallCase } from './small-case'

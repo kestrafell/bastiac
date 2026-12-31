@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 const assert = require('node:assert/strict')
 const { main, open, rules, win } = require('./lib/game.cjs')
 

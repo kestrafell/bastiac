@@ -83,7 +83,7 @@ export const sept: Case = {
     { cards: ['dit-jeanne', 'page'], type: 'motif', explain: 'Dans la poche d\'un client, dit Jeanne. La page attend sur le pupitre, là où le poète doit reprendre.', proves: 'pourquoi' },
   ],
   replies: [
-    { cards: ['aveu-leonce', 'carnet'], free: true, text: '« Jeanne a vu quelque chose au bord, et lui non. Tu brûles. Trouve-moi un papier de sa main. »' },
+    { cards: ['aveu-leonce', 'carnet'], free: true, text: '« Jeanne a vu quelque chose au bord, et lui non. Tu brûles. Trouve-moi un papier où il a écrit. »' },
     { cards: ['aveu-leonce', 'v4'], free: true, text: '« Ce vers cloche, tu as raison. Il me faut la preuve qu\'on y a touché. »' },
     { cards: ['dit-leonce', 'epreuve'], free: true, text: '« On peut corriger ce qui est venu d\'un trait. Mais garde cette épreuve sous la main. »' },
     { cards: ['aveu-leonce', 'registre'], free: true, text: '« Une correction, oui. Mais de qui ? Il me faut le papier où elle est écrite. »' },

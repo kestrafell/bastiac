@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { defineConfig } from 'vitest/config'
 import { catalogue } from './tools/catalogue.ts'
 

@@ -11,8 +11,8 @@ const bag = (x: unknown): Bag => x && typeof x === 'object' && !Array.isArray(x)
 const words = (x: unknown): string[] => Array.isArray(x) ? x.filter((y): y is string => typeof y === 'string') : []
 
 /** Tout ce que le jeu garde ici, en un texte sans espace. Le point final dit qu'il est entier. */
-export function backup(cases: Entry[]): string {
-  const games = Object.fromEntries(cases.flatMap((c) => { const x = savedGame(c); return x ? [[c.id, x.game]] : [] }))
+export function backup(cases: Entry[], minis: Entry[] = []): string {
+  const games = Object.fromEntries([...cases, ...minis].flatMap((c) => { const x = savedGame(c); return x ? [[c.id, x.game]] : [] }))
   const all = { shelf: readJson(SHELF) ?? onShelf(cases).map((c) => c.id), solved: readJson(SOLVED), stars: readJson(STARS), sent: readJson(SENT), why: readJson(WHY), ideas: readJson(IDEAS), trial: trialDone(), games }
   const bytes = new TextEncoder().encode(JSON.stringify(all))
   return `${HEAD}.${btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}.`
@@ -27,7 +27,7 @@ export function shareShelf(cases: Entry[]): string {
 }
 
 /** Ajoute le contenu d'un code à ce qui est déjà là, sans rien effacer. Rien si le code est abîmé. */
-export function restore(cases: Entry[], text: string): 'tout' | 'etagere' | undefined {
+export function restore(cases: Entry[], text: string, minis: Entry[] = []): 'tout' | 'etagere' | undefined {
   const titles = /BASTIAC-ETAGERE((?:\.[a-z0-9-]+)+)/.exec(text)?.[1].slice(1).split('.')
   const known = cases.filter((c) => titles?.includes(c.id))
   if (known.length > 0) {
@@ -51,7 +51,7 @@ export function restore(cases: Entry[], text: string): 'tout' | 'etagere' | unde
   const ideas = [readJson(IDEAS), all.ideas].flatMap((x) => Array.isArray(x) ? x.filter(isIdea) : [])
   writeJson(IDEAS, ideas.filter((x, i) => ideas.findIndex((y) => y.id === x.id) === i))
   if (all.trial === true) markTrial()
-  for (const c of cases) {
+  for (const c of [...cases, ...minis]) {
     // Une partie commencée ici reste la bonne.
     const game = bag(all.games)[c.id]
     // L'enquête vérifiera la partie en l'ouvrant : elle n'est peut-être pas encore sur cet appareil.

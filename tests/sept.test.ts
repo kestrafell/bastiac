@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { isWhole } from '../engine/ui/save'
 import { expect, test } from 'vitest'
 import { sept as c } from '../minis/sept/case'

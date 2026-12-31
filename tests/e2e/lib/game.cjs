@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Les gestes d'un joueur dans un vrai navigateur, et les règles pour savoir quoi jouer.
 const assert = require('node:assert/strict')
 const { availableParallelism } = require('node:os')

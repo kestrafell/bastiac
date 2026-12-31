@@ -3,7 +3,10 @@
 const SHELL = 'bastiac-jeu-__VERSION__'
 const FILES = __FILES__
 addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then((x) => x.addAll(FILES.map((url) => new Request(url, { cache: 'reload' })))).then(() => skipWaiting()))
+  e.waitUntil(caches.open(SHELL).then((x) => x.addAll(FILES.map((url) => new Request(url, { cache: 'reload' })))
+    // Pendant une publication, l'ancienne page peut arriver avec les nouveaux fichiers. On garde alors ce qu'on avait, et on réessaiera.
+    .then(() => x.match('./')).then((page) => page.text()).then(async (page) => { if (!page.includes(FILES[1])) { await caches.delete(SHELL); throw new Error('publication en cours') } }))
+    .then(() => skipWaiting()))
 })
 addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((x) => x.startsWith('bastiac-jeu-') && x !== SHELL).map((x) => caches.delete(x)))).then(() => clients.claim()))

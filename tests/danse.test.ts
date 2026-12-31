@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { expect, test } from 'vitest'
 import { danse as c } from '../minis/danse/case'
 import { clash } from '../engine/rules/clash'
