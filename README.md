@@ -59,7 +59,7 @@ NODE_PATH=$(npm root -g) npm run e2e
 
 ## Un problème ?
 
-« Rapporter un problème » est sur l'étagère, sous la présentation d'une affaire, dans le carnet et à la fin. Le message donne l'affaire, son édition et l'écran, et tu vois tout avant. Quand le site est ouvert (`votes` dans `index.html`), il part directement, sans nom ni adresse. Sinon, le jeu prépare un courriel. L'adresse est dans `engine/ui/kestrafell/contact.ts` : une version modifiée met la sienne.
+« Rapporter un problème » est sur l'étagère, sous la présentation d'une affaire, dans le carnet et à la fin. Le message donne l'affaire, son édition et l'écran, et tu vois tout avant. Quand le site est ouvert (`votes` dans `index.html`), il part directement, sans nom ni adresse. Sinon, le jeu prépare un courriel. L'adresse est dans `engine/ui/kestrafell/contact.ts` : une version modifiée met la sienne, et change ou vide aussi `votes`.
 
 ## Les parties comptées
 

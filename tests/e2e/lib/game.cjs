@@ -17,6 +17,11 @@ async function rules(id = 'manoir') {
 /** Ouvre une page de téléphone, jusqu'à l'enquête si `shelf` est faux. `outside` recueille les requêtes hors du jeu, `errors` les erreurs. */
 async function open(browser, base, { shelf = false, fresh = false, empty = false, id = 'manoir', ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, ...options })
+  // Les tests n'écrivent jamais au vrai site. Ceux qui parlent des envois donnent leur propre adresse ensuite.
+  await context.addInitScript(() => new MutationObserver((_, me) => {
+    const meta = document.querySelector('meta[name="votes"]')
+    if (meta) { meta.content = ''; me.disconnect() }
+  }).observe(document, { childList: true, subtree: true }))
   const page = await context.newPage()
   const errors = []
   const outside = []
