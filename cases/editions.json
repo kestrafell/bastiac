@@ -4,31 +4,31 @@
     "print": "a1d086af96a64b39"
   },
   "ecluse": {
-    "version": 3,
+    "version": 1,
     "print": "aadc57a795feca53"
   },
   "levant": {
-    "version": 3,
+    "version": 1,
     "print": "dee9c6fe9b58454d"
   },
   "clarte": {
-    "version": 3,
+    "version": 1,
     "print": "066b8ec32be4e711"
   },
   "galette": {
-    "version": 2,
+    "version": 1,
     "print": "5d849a367e418743"
   },
   "faute": {
-    "version": 3,
+    "version": 1,
     "print": "3af51fe7ad83bfc7"
   },
   "sept": {
-    "version": 2,
+    "version": 1,
     "print": "1b612ef1d8187f5d"
   },
   "danse": {
-    "version": 3,
+    "version": 1,
     "print": "9f52efb55359ab5b"
   }
 }

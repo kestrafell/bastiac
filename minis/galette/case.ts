@@ -9,7 +9,7 @@ const one = (id: string, pile: Card['pile'], kind: Card['kind'], title: string, 
 const by = (speaker: string): Partial<Card> => ({ speaker })
 
 export const galette: Case = {
-  id: 'galette', version: 2, news: 'des conseils plus clairs.', title: 'La part du pauvre', liars: 1,
+  id: 'galette', version: 1, title: 'La part du pauvre', liars: 1,
   summary: 'Un immeuble, un soir de galette, janvier 1979',
   mini: {
     minutes: 5, people: 'voisins',

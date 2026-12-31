@@ -18,7 +18,7 @@ const VERSES: [string, Record<string, string>?][] = [
 ]
 
 export const sept: Case = {
-  id: 'sept', version: 2, news: 'une introduction plus claire, et des réponses plus justes.', title: 'L\'exemplaire sept', liars: 2,
+  id: 'sept', version: 1, title: 'L\'exemplaire sept', liars: 2,
   summary: 'Une librairie, un soir de lecture, novembre 1954',
   mini: {
     minutes: 10, people: 'suspects', level: 'avec un poème',

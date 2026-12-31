@@ -260,7 +260,7 @@ const contradictions: Contradiction[] = [
 const cards = [...suspectCards, ...optionCards, verdict]
 
 export const clarte: Case = {
-  id: 'clarte', version: 3, news: 'le doute dure plus longtemps, et des indices plus clairs.', title: 'Indice de confiance', liars: 2, twice: true, draws: 2 * NAMES.length,
+  id: 'clarte', version: 1, title: 'Indice de confiance', liars: 2, twice: true, draws: 2 * NAMES.length,
   oracle: { name: 'Clarté', sure: 94, epilogue: 'Une annonce, une casquette, un ballon, une fuite, une bouillotte : l\'immeuble était plein de choses que Clarté prenait pour des gens. Certaines traînaient là depuis des jours. Elle ne le savait pas. Elle n\'était jamais allée voir.' },
   colophon: {
     credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],

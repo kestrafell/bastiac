@@ -195,7 +195,7 @@ const PLACES: Lead[] = [
 const NAMES = [['odile', 'Odile Wavrin', 'batelière, mère de Théo'], ['theo', 'Théo Wavrin', 'livreur, fils d\'Odile'], ['raymond', 'Raymond Cazaud', 'patron du café'], ['helene', 'Hélène Sorbier', 'ingénieure du chantier'], ['denis', 'Denis Lavergne', 'vacancier, ex-mari d\'Hélène']] as const
 
 export const ecluse: Case = {
-  id: 'ecluse', version: 3, news: 'des pistes à choisir, et des textes plus clairs.', title: 'Le bief', liars: 2,
+  id: 'ecluse', version: 1, title: 'Le bief', liars: 2,
   colophon: {
     credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],
     making: 'Titres en Playfair Display, texte en Libre Baskerville, boutons en Atkinson Hyperlegible. La couverture et les portraits imitent l\'aérographe des poches policiers des années 90. Ils sont peints par du code.',

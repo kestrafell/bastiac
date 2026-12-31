@@ -9,7 +9,7 @@ const by = (speaker: string): Partial<Card> => ({ speaker })
 
 // Personne ne ment ici. Une carte « dit » peut être fausse parce que la personne se trompe.
 export const danse: Case = {
-  id: 'danse', version: 3, news: 'des cartes plus claires, et un carnet qui te laisse conclure.', title: 'Celle qui danse', liars: 3,
+  id: 'danse', version: 1, title: 'Celle qui danse', liars: 3,
   summary: 'Une boutique de photographe qui ferme, octobre 1973',
   mini: {
     minutes: 10, people: 'témoins', level: 'facile, sans menteur', calm: true,

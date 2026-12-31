@@ -489,7 +489,7 @@ const scenarios = (base) => ({
     await box.getByLabel('Un indice faux ou injuste').check()
     await box.locator('textarea').fill('Je ne comprends pas & c\'est dommage.')
     const text = await mail()
-    assert.match(text, /Un indice faux ou injuste\nAffaire : La faute, édition 3\nÉcran : Pendant la partie\nCarte : Déclaration, Armand Delmas\n/)
+    assert.match(text, /Un indice faux ou injuste\nAffaire : La faute, édition 1\nÉcran : Pendant la partie\nCarte : Déclaration, Armand Delmas\n/)
     assert.match(text, /Je ne comprends pas & c'est dommage\.$/)
     // Le code de la partie contient la solution : il ne part jamais.
     assert.ok(!text.includes((await g.state()).code))

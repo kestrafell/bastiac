@@ -259,7 +259,7 @@ const contradictions: Contradiction[] = [
 const NAMES = [['irma', 'Irma Vasko', 'ancienne cantatrice'], ['lucien', 'Lucien Cassard', 'croupier à Monte-Carlo'], ['nora', 'Nora Kessel', 'joueuse d\'échecs'], ['ada', 'Ada Marin', 'photographe de presse'], ['gaspard', 'Gaspard Thiry', 'cuisinier du train']] as const
 
 export const levant: Case = {
-  id: 'levant', version: 3, news: 'un nouveau décor, une gare suisse, et une autre heure du crime.', title: 'L\'heure de trop', liars: 2, draws: DRAWS.length,
+  id: 'levant', version: 1, title: 'L\'heure de trop', liars: 2, draws: DRAWS.length,
   colophon: {
     credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],
     making: 'Titres en Limelight, texte en Jost. La couverture et les portraits imitent les affiches de voyage des années 30, et sont tracés par du code. Vallorbe et l\'heure d\'écart sont vraies. Les deux horloges sont inventées, d\'après celles de la gare de Bâle. Le crime aussi.',
