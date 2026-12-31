@@ -16,6 +16,8 @@ import { h } from './dom'
 import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
+import { playOf } from '../rules/plays'
+import { count } from './kestrafell/count'
 import { edited, markEdition, outdated, started, markSeen, newCases, unread, lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
 import { backup, restore as useCode, shareShelf } from './backup'
 import { SERVICE } from './ballot'
@@ -359,6 +361,7 @@ function begin(p: Party): void {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   s = start(c, p, Math.random)
   rememberLast(c, p.intrigue)
+  count(c.id, 'debut')
   // Une partie en cours doit se retrouver sur l'étagère.
   if (!c.mini) { putOnShelf(CASES, c, true); void keepShelf() }
   picking = undefined
@@ -697,6 +700,7 @@ function end(answer: Answer): void {
   const nameOf = (axis: typeof axes[number], id: string): string => lists()[axis].find((x) => x.id === id)!.name
   const link = `${location.href.split('#')[0]}#partie=${s.code}`
   forget(c)
+  count(c.id, playOf(verdict))
   if (axes.every((axis) => answer[axis] === truth[axis])) addSolved(c, party.intrigue)
   // Les gestes sont appris : inutile de les refaire essayer.
   if (c.mini) markTrial()

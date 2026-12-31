@@ -498,6 +498,41 @@ const scenarios = (base) => ({
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
+  async 'sur le site du studio, une partie se compte, et rien d\'autre ne part'(browser) {
+    const home = 'https://kestrafell.github.io/bastiac/'
+    for (const quiet of [false, true]) {
+      const g = await open(browser, 'about:blank#', { id: 'danse', serviceWorkers: 'block' })
+      const calls = []
+      const others = []
+      await g.context.route('**/*', (route) => {
+        const q = route.request()
+        if (q.url().startsWith(home)) return route.fulfill({ path: `${root}/dist/${new URL(q.url()).pathname.slice('/bastiac/'.length) || 'index.html'}` })
+        if (q.url() !== 'https://kestrafell.com/parties/plus.php') { others.push(q.url()); return route.abort() }
+        calls.push(q.postData())
+        return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': 'https://kestrafell.github.io' } })
+      })
+      if (quiet) await g.page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }))
+      await g.prepare(home)
+      await g.press('À propos')
+      assert.equal(await g.page.getByText('Kestrafell compte les parties').count(), quiet ? 0 : 1)
+      await g.press('Fermer')
+      await openMini(g, 'danse')
+      await g.press('Commencer')
+      await playPairs(g, [['banderole', 'dit-yvette']])
+      // Reprendre une partie n'en commence pas une autre.
+      await g.page.reload()
+      await openMini(g, 'danse')
+      await g.press('Reprendre ma partie')
+      // Les bonnes réponses, sans les preuves : à moitié réussie.
+      await g.press('Conclure')
+      for (const [axis, id] of [['qui', 'colette'], ['comment', 'envers'], ['pourquoi', 'autre']]) await g.page.locator(`dialog input[name="${axis}"][value="${id}"]`).check()
+      await g.press('Je conclus')
+      await g.page.getByRole('heading', { name: 'Ce qui s\'est passé' }).waitFor()
+      assert.deepEqual([calls, others], [quiet ? [] : ['j=bastiac&q=debut&m=8', 'j=bastiac&q=moitie&m=8'], []])
+      await g.context.close()
+    }
+  },
+
   async 'un problème part droit vers le site quand il est ouvert'(browser) {
     const g = await open(browser, 'about:blank#', {})
     const calls = []

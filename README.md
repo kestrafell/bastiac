@@ -53,6 +53,10 @@ Les tests dans le navigateur demandent Playwright, installé à part : `npm inst
 
 « Rapporter un problème » est sur l'étagère, sous la présentation d'une affaire, dans le carnet et à la fin. Le message donne l'affaire, son édition et l'écran, et tu vois tout avant. Quand le site est ouvert (`votes` dans `index.html`), il part directement, sans nom ni adresse. Sinon, le jeu prépare un courriel. L'adresse est dans `engine/ui/kestrafell/contact.ts` : une version modifiée met la sienne.
 
+## Les parties comptées
+
+Sur le site de Kestrafell, et seulement là, le jeu envoie l'affaire et l'issue de la partie : commencée, réussie, à moitié, ratée. Rien sur le joueur. Le fichier unique et les copies hébergées ailleurs n'envoient rien, ni un navigateur qui demande à ne pas être suivi. Une nouvelle affaire s'ajoute à la fin de `COUNTED` (`engine/rules/plays.ts`) et au même rang sur le site.
+
 ## Où sont les choses
 
 - `engine/rules` : les règles, sans écran.
