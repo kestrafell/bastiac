@@ -45,7 +45,7 @@ Les tests dans le navigateur demandent Playwright, installé à part : `npm inst
 
 ## Un problème ?
 
-« Rapporter un problème » est sur l'étagère, sous la présentation d'une affaire, dans le carnet et à la fin. Le jeu prépare un courriel avec l'affaire, son édition et l'écran. C'est toi qui l'envoies, et tu vois tout avant. L'adresse est dans `engine/ui/kestrafell/contact.ts` : une version modifiée met la sienne.
+« Rapporter un problème » est sur l'étagère, sous la présentation d'une affaire, dans le carnet et à la fin. Le message donne l'affaire, son édition et l'écran, et tu vois tout avant. Quand le site est ouvert (`votes` dans `index.html`), il part directement, sans nom ni adresse. Sinon, le jeu prépare un courriel. L'adresse est dans `engine/ui/kestrafell/contact.ts` : une version modifiée met la sienne.
 
 ## Où sont les choses
 

@@ -485,6 +485,45 @@ const scenarios = (base) => ({
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
+  async 'un problème part droit vers le site quand il est ouvert'(browser) {
+    const g = await open(browser, 'about:blank#', {})
+    const calls = []
+    let status = 0
+    await g.context.route('https://votes.test/**', (route) => {
+      const q = route.request()
+      if (q.method() !== 'POST') return route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: {} })
+      calls.push([q.url(), Object.fromEntries(new URLSearchParams(q.postData()))])
+      return status ? route.fulfill({ status, headers: { 'Access-Control-Allow-Origin': '*' }, json: {} }) : route.abort()
+    })
+    await g.page.addInitScript(() => new MutationObserver((_, me) => {
+      const meta = document.querySelector('meta[name="votes"]')
+      if (meta) { meta.content = 'https://votes.test/'; me.disconnect() }
+    }).observe(document, { childList: true, subtree: true }))
+    await g.prepare(base)
+    await g.press('Rapporter un problème')
+    const box = g.page.locator('dialog')
+    await box.getByLabel('Autre chose').check()
+    await g.press('Envoyer')
+    await g.page.getByText('Dis-nous en quelques mots').waitFor()
+    assert.equal(calls.length, 0)
+    await box.locator('textarea').fill('Le bouton est caché.')
+    await g.press('Envoyer')
+    await g.page.getByText('n\'est pas parti').waitFor()
+    status = 429
+    await g.press('Envoyer')
+    await g.page.getByText('Cinq messages sont déjà partis').waitFor()
+    assert.equal(await box.locator('textarea').inputValue(), 'Le bouton est caché.')
+    status = 200
+    await g.press('Envoyer')
+    await g.page.getByRole('heading', { name: 'Message envoyé' }).waitFor()
+    // Le même message garde son numéro d'un essai à l'autre.
+    assert.deepEqual([calls.length, new Set(calls.map((x) => x[1].t)).size, calls[2][0]], [3, 1, 'https://votes.test/problemes.php'])
+    const { t, taille, navigateur, ...rest } = calls[2][1]
+    assert.match(t, /^[0-9a-f]{32}$/)
+    assert.deepEqual(rest, { genre: 'autre', affaire: '', edition: '', ecran: 'L\'étagère', carte: '', texte: 'Le bouton est caché.' })
+    await g.press('Fermer')
+  },
+
   async 'une seule petite affaire sur l\'accueil, et plus aucune quand on connaît le jeu'(browser) {
     const g = await open(browser, base, { id: 'galette', shelf: true, empty: true })
     const seen = () => g.page.locator('.taster').evaluateAll((all) => all.map((x) => x.dataset.key))
@@ -630,7 +669,7 @@ const scenarios = (base) => ({
       if (meta) { meta.content = 'https://votes.test/'; me.disconnect() }
     }).observe(document, { childList: true, subtree: true }))
     await g.prepare(base)
-    await g.page.getByText('Seules les étoiles et les idées que tu envoies sont partagées').waitFor()
+    await g.page.getByText('Rien n\'est envoyé sans que tu touches').waitFor()
     await g.page.locator('[data-key="enquete-manoir"]').click()
     await g.press('5 étoiles sur 5')
     assert.equal(calls.length, 0)

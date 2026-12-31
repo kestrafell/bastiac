@@ -144,7 +144,7 @@ function shelf(): void {
     mine.length > 0 && button(`Catalogue (${CASES.length + MINIS.length} affaires${news && `, ${news}`})`, () => { wear(); catalogue() }, { 'data-key': 'catalogue' }),
     mine.length > 0 && mini && miniButton(mini),
     button(`Voter pour la prochaine enquête (${ideaCount()} idées)`, () => { wear(); ideas() }, { 'data-key': 'idees' }),
-    h('p', { class: 'small free' }, `Gratuit et sans pub. Tu joues dans ton navigateur, sans rien installer.${SERVICE === '' ? '' : ' Seules les étoiles et les idées que tu envoies sont partagées.'}`),
+    h('p', { class: 'small free' }, `Gratuit et sans pub. Tu joues dans ton navigateur, sans rien installer.${SERVICE === '' ? '' : ' Rien n\'est envoyé sans que tu touches « Envoyer ».'}`),
     h('div', { class: 'maker' }, logo(),
       button('À propos', () => dialog('À propos', about(), button('Fermer', close, { class: 'main' })), { 'data-key': 'apropos' }),
       button('Changer d\'appareil ou partager', transfer, { 'data-key': 'transfert' }),

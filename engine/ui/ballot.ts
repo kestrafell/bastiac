@@ -100,6 +100,21 @@ export async function propose(idea: Idea, token: string, author: string, from = 
     return 'L\'idée n\'est pas partie. Vérifie ta connexion, puis réessaie.'
   }
 }
+const UNSENT: Record<number, string> = {
+  400: 'Le site n\'a pas pu lire ce message. Raccourcis-le, puis réessaie.',
+  422: 'Ce message contient un lien ou une adresse. Retire-les, puis réessaie.',
+  429: 'Cinq messages sont déjà partis aujourd\'hui depuis cette connexion. Merci ! Réessaie demain, ou écris-nous un courriel.',
+  503: 'La boîte est pleine pour le moment. Écris-nous plutôt un courriel.',
+}
+/** Rapporte un problème. Rend le motif du refus, ou rien s'il est parti. Le même numéro renvoyé ne compte qu'une fois. */
+export async function sendReport(token: string, fields: Record<string, string>): Promise<string | undefined> {
+  try {
+    const answer = await reach(new URL('problemes.php', SERVICE).href, new URLSearchParams({ t: token, ...fields }))
+    return answer.ok ? undefined : UNSENT[answer.status] ?? 'Le site ne peut pas le recevoir pour l\'instant. Réessaie plus tard, ou écris-nous un courriel.'
+  } catch {
+    return 'Le message n\'est pas parti. Vérifie ta connexion, puis réessaie.'
+  }
+}
 export { newToken }
 
 /** On ne redemande pas avant cinq minutes. */
