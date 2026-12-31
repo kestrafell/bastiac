@@ -1,5 +1,6 @@
 // Les gestes d'un joueur dans un vrai navigateur, et les règles pour savoir quoi jouer.
 const assert = require('node:assert/strict')
+const { availableParallelism } = require('node:os')
 const { resolve } = require('node:path')
 const { chromium } = require('playwright')
 
@@ -92,13 +93,15 @@ async function win(r, g, act) {
   assert.ok((await g.page.locator('main').innerText()).replace(/\u00a0/g, ' ').includes(intrigue.story))
 }
 
-/** Lance les scénarios à la fois, et dit lesquels ont échoué. */
+/** Lance quelques scénarios à la fois, et dit lesquels ont échoué. Tous ensemble, une petite machine étouffe et les délais débordent. */
 async function main(scenarios) {
   const [browser, r] = await Promise.all([chromium.launch(), rules()])
   let failed = 0
-  await Promise.all(Object.entries(scenarios).map(async ([name, run]) => {
+  const left = Object.entries(scenarios)
+  const one = async ([name, run]) => {
     try { await run(browser, r); console.log(`✓ ${name}`) } catch (e) { failed++; console.error(`✗ ${name}\n${e.stack}`); if (process.env.SHOW) for (const x of browser.contexts()) for (const p of x.pages()) console.error((await p.locator('body').innerText()).slice(0, 900)) }
-  }))
+  }
+  await Promise.all(Array.from({ length: Math.max(8, 4 * availableParallelism()) }, async () => { while (left.length > 0) await one(left.shift()) }))
   await browser.close()
   process.exit(failed ? 1 : 0)
 }
