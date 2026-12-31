@@ -7,7 +7,8 @@ export const PROBLEMS = {
   indice: 'Un indice faux ou injuste',
   ecran: 'Un défaut d\'affichage',
   blocage: 'Le jeu est bloqué',
-  contenu: 'Un contenu copié ou déplacé',
+  copie: 'Un contenu copié ailleurs',
+  contenu: 'Un contenu inapproprié',
   autre: 'Autre chose',
 } as const
 export type Problem = keyof typeof PROBLEMS

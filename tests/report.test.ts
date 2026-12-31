@@ -19,5 +19,5 @@ test('l’envoi direct tient dans les limites du site', () => {
   expect(all).toMatchObject({ genre: 'autre', affaire: 'faute', edition: '3', texte: 'x' })
   expect([all.carte.length, all.navigateur.length]).toEqual([120, 400])
   expect(reportFields('texte', '', place)).toMatchObject({ affaire: '', edition: '' })
-  expect(Object.keys(PROBLEMS)).toEqual(['texte', 'indice', 'ecran', 'blocage', 'contenu', 'autre'])
+  expect(Object.keys(PROBLEMS)).toEqual(['texte', 'indice', 'ecran', 'blocage', 'copie', 'contenu', 'autre'])
 })
