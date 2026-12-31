@@ -259,7 +259,7 @@ const contradictions: Contradiction[] = [
 const NAMES = [['irma', 'Irma Vasko', 'ancienne cantatrice'], ['lucien', 'Lucien Cassard', 'croupier à Monte-Carlo'], ['nora', 'Nora Kessel', 'joueuse d\'échecs'], ['ada', 'Ada Marin', 'photographe de presse'], ['gaspard', 'Gaspard Thiry', 'chef du wagon-restaurant']] as const
 
 export const levant: Case = {
-  id: 'levant', version: 2, title: 'L\'heure de trop', liars: 2, draws: DRAWS.length,
+  id: 'levant', version: 2, news: 'des lieux qui changent à chaque partie, et la montre sur chaque carte.', title: 'L\'heure de trop', liars: 2, draws: DRAWS.length,
   colophon: {
     credits: [{ role: 'Textes et dessins', names: [{ name: 'Kestrafell, avec l\'aide de Claude' }] }],
     making: 'Titres en Limelight, texte en Jost. La couverture et les portraits imitent les affiches de voyage des années 30 : des aplats, une règle, un compas. Ils sont tracés par du code. Le train « Levant » n\'a jamais existé.',

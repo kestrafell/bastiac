@@ -329,3 +329,4 @@ dialog > .stack:has(> :only-child) { position: sticky; bottom: -1rem; margin-bot
 [data-style=ecran] dialog[data-title=Carnet] > .stack { background: #ffe15a; }
 [data-style=ecran] dialog[data-title=Carnet] h2 { font: 1.5rem/1.1 Stylo, cursive; }
 [data-style=ecran] dialog[data-title=Carnet] .small { font-size: 1.05rem; color: var(--lead); }
+img.missing { visibility: hidden; }

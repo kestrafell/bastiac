@@ -30,7 +30,7 @@ async function open(browser, base, { shelf = false, fresh = false, empty = false
     await page.goto(url)
   }
   await prepare(base)
-  if (!shelf && !base.includes('#')) await page.locator(`[data-key="enquete-${id}"]`).click()
+  if (!shelf && !base.includes('#')) { await page.locator(`[data-key="enquete-${id}"]`).click(); await page.locator('.head').waitFor() }
   const cdp = await context.newCDPSession(page)
   const drag = async (dx, dy, target = 'article.card', steps = 6) => {
     const box = await page.locator(target).boundingBox()

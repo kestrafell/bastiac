@@ -55,6 +55,7 @@ main({
     await g.page.locator('[data-key="catalogue"]').click()
     await at('catalogue')
     await g.page.locator(`[data-key="mini-${name}"]`).click()
+    await g.page.locator('.head').waitFor()
     await at('présentation')
     await g.press('Commencer')
     for (let k = 0; k < count; k++) { await at(`carte ${k + 1}`); await g.page.keyboard.press(k < 6 ? 'ArrowRight' : 'ArrowLeft') }
@@ -144,6 +145,7 @@ main({
     await check(page, 'changer d\'appareil')
     await g.press('Fermer')
     await page.locator(`[data-key="enquete-${id}"]`).click()
+    await page.locator('.head').waitFor()
     await check(page, 'enquête')
     await g.press('Essayer les gestes')
     await check(page, 'essai, première carte')
@@ -192,7 +194,7 @@ main({
     await check(page, 'partager')
   }]))),
 
-  // Les parties sont tirées au sort : on regarde donc chaque version de chaque carte, tableau plein.
+  // Les parties sont tirées au sort : on regarde donc chaque version de chaque carte, une seule place au tableau : c'est la ligne la plus longue.
   ...Object.fromEntries(['manoir', 'ecluse', 'levant', 'clarte'].map((id) => [`chaque carte tient dans l'écran, ${id}`, async (browser) => {
     const r = await rules(id)
     const seen = new Map()
@@ -203,10 +205,11 @@ main({
     const tall = []
     for (const { party, x } of seen.values()) {
       const others = r.deal(r.c, party).map((y) => y.id).filter((y) => y !== x.id)
-      const board = others.filter((y) => /^(temoin|constat)/.test(y)).slice(0, 6)
+      const board = others.filter((y) => /^(temoin|constat)/.test(y)).slice(0, 5)
       const state = { ...start, code: r.partyCode(r.c, party), pile: [x.id, ...others.filter((y) => !board.includes(y))], second: [], board, ...r.c.leads && { leads: r.c.leads.list.map((y) => y.id) } }
       await g.page.evaluate(([key, value]) => { localStorage.setItem(key, value); dispatchEvent(new HashChangeEvent('hashchange')) }, [`bastiac.partie.${id}`, JSON.stringify(state)])
       await g.page.locator(`[data-key="enquete-${id}"]`).click()
+      await g.page.locator('.head').waitFor()
       await g.press('Reprendre ma partie')
       const over = await g.page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
       if (over > 0) tall.push(`${x.id} : ${over} pixels de trop`)

@@ -84,9 +84,17 @@ export interface Mini {
   epilogue?: string
 }
 
+/** La fiche d'une enquête, pour l'étagère et le catalogue. Une enquête entière en est une aussi. */
+export type Entry = Pick<Case, 'id' | 'version' | 'news' | 'title' | 'summary' | 'intro' | 'look'> & {
+  colophon: Pick<Colophon, 'credits'>; mini?: Pick<Mini, 'minutes' | 'level'>; intrigues: { id: string }[]; suspects: { name: string; who: string }[]
+}
+
 export interface Case {
   id: string
+  /** L'édition. Elle augmente quand une carte, un indice, une règle ou une solution change : les parties en cours s'arrêtent alors. Une faute corrigée ne la change pas. */
   version: number
+  /** Ce que cette édition change, en une ligne, sans rien dévoiler. Obligatoire dès la deuxième. */
+  news?: string
   title: string
   /** Où et quand, en une ligne. Écrit dans le catalogue. */
   summary: string

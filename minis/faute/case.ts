@@ -14,7 +14,7 @@ const PEOPLE = [
 ]
 
 export const faute: Case = {
-  id: 'faute', version: 3, title: 'La faute', liars: 2,
+  id: 'faute', version: 3, news: 'plus d\'aide sur les cartes : à toi de trouver.', title: 'La faute', liars: 2,
   summary: 'Une école de campagne, un matin d\'examen, juin 1962',
   mini: {
     minutes: 8, people: 'suspects', level: 'plus difficile',

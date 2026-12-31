@@ -1,9 +1,18 @@
 import { defineConfig } from 'vitest/config'
+import { catalogue } from './tools/catalogue.ts'
 
-export default defineConfig({
-  // Des liens relatifs, pour que dist/ marche depuis n'importe quel dossier.
-  base: './',
-  // Images et polices voyagent dans le code : le jeu en un seul fichier les a donc aussi.
-  build: { target: 'safari16.0', modulePreload: false, assetsInlineLimit: () => true },
-  test: { include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
+// « fichier » : tout le jeu en un seul fichier. Sinon, le site : chaque enquête et chaque couverture à part.
+export default defineConfig(({ mode }) => {
+  const alone = mode === 'fichier'
+  return {
+    plugins: [catalogue()],
+    // Des liens relatifs, pour que dist/ marche depuis n'importe quel dossier.
+    base: './',
+    build: {
+      target: 'safari16.0', modulePreload: false,
+      assetsInlineLimit: (path: string) => alone || !path.endsWith('couverture.webp'),
+      ...alone && { outDir: 'node_modules/.cache/bastiac-fichier', emptyOutDir: true, rolldownOptions: { output: { codeSplitting: false } } },
+    },
+    test: { include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
+  }
 })

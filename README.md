@@ -18,7 +18,15 @@ npm install
 npm run dev
 ```
 
-`npm run build` crée aussi `dist/bastiac-prototype.html` : tout le jeu dans un seul fichier, à envoyer ou à ouvrir directement.
+`npm run build` crée le site dans `dist/`, et `dist/bastiac-prototype.html` : tout le jeu dans un seul fichier, à envoyer ou à ouvrir directement.
+
+Sur le site, chaque enquête est un fichier à part. Celles de l'étagère sont gardées sur l'appareil et se jouent sans connexion. Les autres restent en ligne. En retirer une n'efface ni la partie, ni les solutions, ni la note.
+
+## Changer une enquête
+
+- `cases/catalogue.json` dit quelles enquêtes sont au catalogue, et dans quel ordre.
+- Une faute corrigée, une phrase plus claire : rien d'autre à faire. Les parties en cours continuent.
+- Une carte, un indice, une règle ou une solution qui change : c'est une nouvelle édition. Augmente `version`, écris dans `news` ce qui change sans rien dévoiler, puis lance `npm run editions`. Les parties en cours de l'ancienne édition s'arrêtent, et le jeu le dit. `npm test` refuse un changement sans nouvelle édition.
 
 ## Vérifier
 

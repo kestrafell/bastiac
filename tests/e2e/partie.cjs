@@ -731,14 +731,88 @@ const scenarios = (base) => ({
     await g.press('Jouer la partie reçue')
     assert.equal((await g.state()).code, code)
     const h = await open(browser, `${base}#partie=${code.slice(0, -2)}`)
-    await h.page.getByRole('alert').waitFor()
-    await h.press('Commencer')
-    assert.notEqual(await h.state(), null)
+    await h.page.getByRole('heading', { name: 'Ce lien est abîmé' }).waitFor()
+    await h.press('Fermer')
+    const old = await open(browser, `${base}#partie=${r.partyCode({ ...r.c, version: 99 }, r.allParties(r.c)[7])}`)
+    await old.page.getByRole('alert').getByText('autre édition').waitFor()
+    await old.press('Commencer')
+    assert.notEqual(await old.state(), null)
     assert.deepEqual([g.errors, h.errors], [[], []])
   },
 })
 
 const named = (suffix, list) => Object.fromEntries(Object.entries(list).map(([name, run]) => [`${name} (${suffix})`, run]))
+/** Ces scénarios n'ont de sens que sur le site : le jeu en un seul fichier a déjà tout. */
+const kept = (page) => page.evaluate(async () => (await (await caches.open('bastiac-enquetes')).keys()).map((x) => /\/([a-z]+)-[^/]*$/.exec(x.url)[1]).sort().join())
+const until = async (page, wanted) => {
+  for (let i = 0; i < 100 && await kept(page) !== wanted; i++) await page.waitForTimeout(100)
+  assert.equal(await kept(page), wanted)
+}
+const online = {
+  async 'hors connexion : l\'étagère se joue, le reste demande Internet, et rien n\'est perdu en retirant'(browser, r) {
+    const g = await open(browser, web, { empty: true, shelf: true })
+    const { page } = g
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    assert.equal(await kept(page), '')
+    await page.locator('[data-key="catalogue"]').click()
+    await g.press('Ajouter : Le manoir')
+    await page.getByText('Le manoir se joue maintenant sans connexion.').waitFor()
+    assert.equal(await kept(page), 'couverture,manoir')
+
+    // Un réseau lent : on voit ce qui se passe, et on peut renoncer.
+    let free
+    const wait = new Promise((resolve) => { free = resolve })
+    await page.route(/ecluse-.*js$/, async (x) => { await wait; await x.continue() })
+    await g.context.route(/ecluse-.*js$/, async (x) => { await wait; await x.continue() })
+    await page.locator('[data-key="catalogue-ecluse"]').click()
+    await page.getByText('« Le bief » se télécharge.').waitFor()
+    await g.press('Annuler')
+    free()
+    await page.waitForTimeout(300)
+    await page.getByRole('heading', { name: 'Catalogue' }).waitFor()
+
+    await g.context.setOffline(true)
+    await page.reload()
+    await page.locator('[data-key="enquete-manoir"]').click()
+    assert.ok(await page.locator('.head img').evaluate((x) => x.decode().then(() => x.naturalWidth > 0)))
+    await g.press('Commencer')
+    await g.drag(...SWIPES.droite)
+    const before = await g.state()
+    assert.equal(before.board.length, 1)
+    await page.reload()
+    await page.locator('[data-key="catalogue"]').click()
+    await page.locator('[data-key="catalogue-ecluse"]').click()
+    await page.getByRole('heading', { name: 'Pas de connexion' }).waitFor()
+    await g.press('Fermer')
+
+    await g.context.setOffline(false)
+    await g.press('Retirer : Le manoir')
+    await page.locator('dialog').getByRole('button', { name: /^Retirer sans/ }).click()
+    await until(page, '')
+    assert.deepEqual(await g.state(), before)
+    await g.press('Ajouter : Le manoir')
+    await until(page, 'couverture,manoir')
+
+    // La même édition : la partie reprend où elle en était.
+    await page.locator('[data-key="catalogue-manoir"]').click()
+    await g.press('Reprendre ma partie')
+    assert.deepEqual(await g.state(), before)
+
+    // Une autre édition : le jeu le dit, et garde les solutions trouvées.
+    await page.evaluate(([code]) => {
+      const game = JSON.parse(localStorage.getItem('bastiac.partie.manoir'))
+      localStorage.setItem('bastiac.partie.manoir', JSON.stringify({ ...game, code }))
+      localStorage.setItem('bastiac.editions', '{"manoir":0}')
+    }, [r.partyCode({ ...r.c, version: 0 }, r.parseCode(r.c, before.code))])
+    await page.reload()
+    await page.locator('[data-key="enquete-manoir"]').getByText('Nouvelle édition').waitFor()
+    await page.locator('[data-key="enquete-manoir"]').click()
+    await page.getByText('Cette enquête a changé depuis ta dernière partie').waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Reprendre ma partie' }).count(), 0)
+    assert.deepEqual([g.errors.filter((x) => !/ERR_FAILED|ERR_INTERNET_DISCONNECTED|Failed to fetch dynamically/.test(x)), g.outside], [[], []])
+  },
+}
+
 const alone = scenarios(file)
 // Ce Chromium perd parfois le stockage d'un fichier local au rechargement, même sur une page vide sans aucun code.
 const reload = alone['recharger en pleine partie']
@@ -746,4 +820,4 @@ alone['recharger en pleine partie'] = async (browser, r) => {
   for (let i = 0; i < 4; i++) try { return await reload(browser, r) } catch { /* On recommence. */ }
   return reload(browser, r)
 }
-main({ ...named('site', scenarios(web)), ...named('fichier seul', alone) })
+main({ ...online, ...named('site', scenarios(web)), ...named('fichier seul', alone) })

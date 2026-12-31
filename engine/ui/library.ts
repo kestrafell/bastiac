@@ -1,24 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { emptyIdea, FIELDS, ideaToText, longest, NAMES, notReady, textToIdea, type Idea } from '../rules/ideas'
 import { searchCases } from '../rules/search'
-import type { Case } from '../rules/types'
+import type { Listed } from 'virtual:catalogue'
 import { byScore, MOST_REASONS, reasonsFor, scoreOf, scoreText } from '../rules/votes'
 import { newToken, onlineIdeas, opinion, propose, send, sentNote, sentWhy, SERVICE, sync, votes, type Shared } from './ballot'
 import { h } from './dom'
 import type { Share } from './share'
-import { load, markSeen, unread, onShelf, putOnShelf, readIdeas, readStars, readWhy, writeIdeas, writeStars, writeWhy, type MyIdea } from './save'
+import { edited, started, markSeen, unread, onShelf, putOnShelf, readIdeas, readStars, readWhy, writeIdeas, writeStars, writeWhy, type MyIdea } from './save'
 
 /** Ce que l'écran principal prête au catalogue. */
 export interface Tools {
-  cases: Case[]
+  cases: Listed[]
   /** Les petites affaires, et le bouton qui en ouvre une. */
-  minis: Case[]
-  miniButton: (c: Case, listed: true) => HTMLElement
+  minis: Listed[]
+  miniButton: (c: Listed, listed: true) => HTMLElement
   show: (...children: Node[]) => void
   enter: () => void
   toShelf: () => void
-  openCase: (c: Case) => void
-  cover: (c: Case) => string
+  openCase: (c: Listed) => void
+  /** Garde l'étagère hors ligne. Faux si une enquête n'a pas pu être téléchargée. */
+  keepShelf: () => Promise<boolean>
+  /** Le jeu est sur le site : les enquêtes de l'étagère se téléchargent. */
+  online: boolean
   button: (text: string, act: () => void, props?: Record<string, string>) => HTMLButtonElement
   heading: (tag: 'h1' | 'h2', text: string) => HTMLElement
   dialog: (title: string, body: Node[], ...buttons: HTMLButtonElement[]) => HTMLElement
@@ -166,15 +169,17 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       list.replaceChildren(...found.map(row))
       const minis = searchCases(t.minis, query)
       small.replaceChildren(...minis.length === 0 ? [] : [t.heading('h2', 'Petites affaires'), h('p', { class: 'small' }, 'Quelques minutes, une seule solution.'),
-        ...minis.map((c) => { const x = t.miniButton(c, true); if (fresh.includes(c)) x.lastElementChild!.prepend(h('span', { class: 'tag new' }, 'Nouveau')); return x })])
+        ...minis.map((c) => { const x = t.miniButton(c, true); if (fresh.includes(c)) x.lastElementChild!.prepend(h('span', { class: 'tag new' }, 'Nouveau')); else if (edited(c)) x.lastElementChild!.prepend(h('span', { class: 'tag new' }, 'Nouvelle édition')); return x })])
     }
-    function row(c: Case): HTMLElement {
+    function row(c: Listed): HTMLElement {
       const here = onShelf(t.cases).includes(c)
       const toggle = t.button(here ? 'Retirer de l\'étagère' : 'Ajouter à l\'étagère', () => {
         const move = (): void => {
           putOnShelf(t.cases, c, !here)
           draw()
-          t.say(here ? `${c.title} n'est plus sur ton étagère. Tes parties sont gardées.` : `${c.title} est sur ton étagère.`)
+          t.say(here ? `${c.title} n'est plus sur ton étagère. Tes parties et tes solutions sont gardées.` : `${c.title} est sur ton étagère.`)
+          const kept = t.keepShelf()
+          if (!here && t.online) kept.then((ok) => { said.textContent = ok ? `${c.title} se joue maintenant sans connexion.` : `${c.title} n'est pas encore téléchargée : elle le sera à ta prochaine connexion.` })
           list.querySelector<HTMLElement>(`[data-key="ranger-${c.id}"]`)?.focus()
         }
         if (here) farewell(c, move)
@@ -182,15 +187,15 @@ export function library(t: Tools): { catalogue: () => void; ideas: () => void } 
       }, { 'data-key': `ranger-${c.id}`, 'aria-label': `${here ? 'Retirer' : 'Ajouter'} : ${c.title}` })
       return h('div', { class: 'book' },
         h('button', { type: 'button', class: 'open', 'data-key': `catalogue-${c.id}`, click: () => t.openCase(c) },
-          h('img', { src: t.cover(c), alt: '', width: '900', height: '1200' }),
-          h('span', {}, fresh.includes(c) && h('span', { class: 'tag new' }, 'Nouveau'), h('b', {}, c.title), h('span', {}, c.summary),
+          h('img', { src: c.cover, alt: '', width: '900', height: '1200' }),
+          h('span', {}, fresh.includes(c) && h('span', { class: 'tag new' }, 'Nouveau'), edited(c) && h('span', { class: 'tag new' }, 'Nouvelle édition'), h('b', {}, c.title), h('span', {}, c.summary), edited(c) && h('span', { class: 'small' }, `Ce qui change : ${c.news}`),
             score(`enquete:${c.id}`),
-            load(c) && h('span', { class: 'tag' }, 'Partie en cours'))),
+            started(c) && h('span', { class: 'tag' }, 'Partie en cours'))),
         toggle)
     }
 
     /** Avant de quitter l'étagère, on demande une note, ou on montre celle déjà donnée. On peut toujours refuser. */
-    function farewell(c: Case, move: () => void): void {
+    function farewell(c: Listed, move: () => void): void {
       const key = `enquete:${c.id}`
       const before = readStars(key)
       let note = before

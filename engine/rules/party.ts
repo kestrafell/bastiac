@@ -81,7 +81,8 @@ export function partyCode(c: Case, p: Party): string {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-export function parseCode(c: Case, code: string): Party | undefined {
+/** Le texte d'un code, s'il est entier. */
+function readText(code: string): string | undefined {
   let bytes: number[]
   try {
     bytes = [...atob(code.replace(/-/g, '+').replace(/_/g, '/'))].map((char) => char.charCodeAt(0))
@@ -91,6 +92,17 @@ export function parseCode(c: Case, code: string): Party | undefined {
   if (bytes.length < 3) return undefined
   const key = (bytes[0] << 8) | bytes[1]
   const text = String.fromCharCode(...scramble(bytes.slice(2), key))
+  return checksum(text) === key ? text : undefined
+}
+
+/** De quelle enquête vient ce code, et de quelle édition. */
+export function headOf(code: string): { id: string; version: number } | undefined {
+  const [id, version] = readText(code)?.split('|') ?? []
+  return version === undefined ? undefined : { id, version: Number(version) }
+}
+
+export function parseCode(c: Case, code: string): Party | undefined {
+  const text = readText(code)
   // On compare à ce qui existe, plutôt que de croire le code.
-  return checksum(text) === key ? allParties(c).find((p) => written(c, p) === text) : undefined
+  return text === undefined ? undefined : allParties(c).find((p) => written(c, p) === text && partyCode(c, p) === code)
 }

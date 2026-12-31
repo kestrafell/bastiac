@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { cleanReasons } from '../rules/votes'
 import { NAMES, type Idea } from '../rules/ideas'
-import { parseCode } from '../rules/party'
+import { headOf, parseCode } from '../rules/party'
 import { cardsOf, CREDIBILITY, LATER, leadsLeft, poem, type Session } from '../rules/session'
-import type { Case } from '../rules/types'
+import type { Case, Entry } from '../rules/types'
 
 /** Une partie en cours par enquête. */
-const keyOf = (c: Case): string => `bastiac.partie.${c.id}`
+const keyOf = (c: Entry): string => `bastiac.partie.${c.id}`
 /** L'ancienne clé, quand il n'y avait qu'une enquête. */
 const OLD = 'bastiac.partie'
 export const SOLVED = 'bastiac.resolues'
@@ -33,12 +33,12 @@ export function forget(c: Case): void {
 }
 
 /** Les intrigues résolues d'une enquête. Ce qui n'existe pas ou plus ne compte pas. */
-export function solved(c: Case): string[] {
+export function solved(c: Entry): string[] {
   const all = readSolved()[c.id]
   return Array.isArray(all) ? c.intrigues.map((i) => i.id).filter((id) => all.includes(id)) : []
 }
 
-export function addSolved(c: Case, intrigue: string): void {
+export function addSolved(c: Entry, intrigue: string): void {
   try { localStorage.setItem(SOLVED, JSON.stringify({ ...readSolved(), [c.id]: [...new Set([...solved(c), intrigue])] })) } catch { /* Navigation privée. */ }
 }
 
@@ -50,6 +50,29 @@ function readSolved(): Record<string, unknown> {
     return {}
   }
 }
+
+/** La partie gardée, telle quelle, et son édition. L'enquête n'a pas besoin d'être là. */
+export function savedGame(c: Entry): { game: Session; version: number } | undefined {
+  for (const key of [keyOf(c), OLD]) {
+    const game = readJson(key) as Session | null
+    const head = typeof game?.code === 'string' ? headOf(game.code) : undefined
+    if (game && head?.id === c.id) return { game, version: head.version }
+  }
+  return undefined
+}
+export const started = (c: Entry): boolean => savedGame(c)?.version === c.version
+/** Une partie d'une ancienne édition : elle ne peut plus continuer. */
+export const outdated = (c: Entry): boolean => { const x = savedGame(c); return x !== undefined && x.version !== c.version }
+export function saveGame(c: Entry, game: Session): void { writeJson(keyOf(c), game) }
+
+const EDITIONS = 'bastiac.editions'
+const editions = (): Record<string, unknown> => { const all = readJson(EDITIONS); return all && typeof all === 'object' ? all as Record<string, unknown> : {} }
+/** L'enquête a changé depuis que ce joueur l'a ouverte. */
+export function edited(c: Entry): boolean {
+  const known = editions()[c.id] ?? savedGame(c)?.version
+  return typeof known === 'number' && known < c.version
+}
+export const markEdition = (c: Entry): void => writeJson(EDITIONS, { ...editions(), [c.id]: c.version })
 
 /** Une sauvegarde abîmée, ou d'une autre version, ne vaut rien. */
 export function load(c: Case): Session | undefined {
@@ -106,27 +129,27 @@ export function writeJson(key: string, value: unknown): void {
 }
 
 /** Vide au premier lancement : chacun choisit. Avant tout choix, seules les enquêtes déjà jouées y sont. */
-export function onShelf(cases: Case[]): Case[] {
+export function onShelf<T extends Entry>(cases: T[]): T[] {
   const ids = readJson(SHELF)
-  return Array.isArray(ids) ? cases.filter((c) => ids.includes(c.id)) : cases.filter((c) => load(c) || solved(c).length > 0)
+  return Array.isArray(ids) ? cases.filter((c) => ids.includes(c.id)) : cases.filter((c) => started(c) || solved(c).length > 0)
 }
 
-export function putOnShelf(cases: Case[], c: Case, here: boolean): void {
+export function putOnShelf(cases: Entry[], c: Entry, here: boolean): void {
   const ids = onShelf(cases).map((x) => x.id).filter((id) => id !== c.id)
   writeJson(SHELF, here ? [...ids, c.id] : ids)
 }
 
 const SEEN = 'bastiac.vues'
 /** Les enquêtes arrivées depuis la dernière visite du catalogue. Au premier lancement, rien n'est « nouveau ». */
-export function newCases(cases: Case[]): Case[] {
+export function newCases<T extends Entry>(cases: T[]): T[] {
   const seen = readJson(SEEN)
   if (Array.isArray(seen)) return cases.filter((c) => !seen.includes(c.id))
   markSeen(cases)
   return []
 }
 /** Celles qu'on annonce : une affaire déjà jouée n'est pas nouvelle. */
-export const unread = (cases: Case[]): Case[] => newCases(cases).filter((c) => solved(c).length === 0 && !load(c))
-export function markSeen(cases: Case[]): void {
+export const unread = <T extends Entry>(cases: T[]): T[] => newCases(cases).filter((c) => solved(c).length === 0 && !started(c))
+export function markSeen(cases: Entry[]): void {
   const seen = readJson(SEEN)
   writeJson(SEEN, [...new Set([...(Array.isArray(seen) ? seen : []), ...cases.map((c) => c.id)])])
 }

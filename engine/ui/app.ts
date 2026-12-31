@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import './style.css'
-import { clarte } from '../../cases/clarte/case'
-import { ecluse } from '../../cases/ecluse/case'
-import { levant } from '../../cases/levant/case'
-import { manoir } from '../../cases/manoir/case'
-import { faute } from '../../minis/faute/case'
-import { sept } from '../../minis/sept/case'
-import { galette } from '../../minis/galette/case'
-import { drawParty, parseCode, roleOf } from '../rules/party'
+import { CASES, MINIS, type Listed } from 'virtual:catalogue'
+import { drawParty, headOf, parseCode, roleOf } from '../rules/party'
 import { follow, freeLeads, LEAD, leadsLeft,
   archive, canAccuse, cardsOf, confront, contradictionOf, CREDIBILITY, finished, LATER, later, pin, PLACES, restore, restoreCost, start, unpin, poem, helped, dropped, replyTo,
   type Outcome, type Session,
@@ -21,22 +15,22 @@ import { h } from './dom'
 import { about, link, logo } from './about'
 import calm from './images/bastiac.webp'
 import smiling from './images/bastiac-sourire.webp'
-import { markSeen, newCases, unread, lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
+import { edited, markEdition, outdated, started, markSeen, newCases, unread, lastOf, rememberLast, addSolved, forget, load, markTrial, onShelf, putOnShelf, readStars, save, solved, trialDone } from './save'
 import { backup, restore as useCode, shareShelf } from './backup'
 import { SERVICE } from './ballot'
 import { share, type Share } from './share'
 import { ideaCount, library, vote } from './library'
 import { followSwipe, type Direction } from './swipe'
+import { keep, online } from './offline'
 import { trial } from './trial'
 
-const CASES: Case[] = [manoir, ecluse, levant, clarte]
-/** Les mini-affaires. Elles ne sont ni sur l'étagère, ni au catalogue : ce n'est encore qu'un essai. */
-const MINIS: Case[] = [galette, faute, sept]
-/** L'enquête ouverte. */
-let c = manoir
+const ALL = [...CASES, ...MINIS]
+/** L'enquête ouverte, et ses portraits. */
+let c: Case
+let images: Record<string, string> = {}
+const listed = (id: string): Listed => ALL.find((x) => x.id === id)!
 /** Une enquête range ses images par nom : « couverture », puis l'identifiant de chaque suspect. */
-const IMAGES = import.meta.glob<string>(['../../cases/*/images/*.webp', '../../minis/*/images/*.webp'], { eager: true, import: 'default' })
-const image = (name: string, of = c): string | undefined => IMAGES[`../../${of.mini ? 'minis' : 'cases'}/${of.id}/images/${name}.webp`]
+const image = (name: string): string | undefined => name === 'couverture' ? listed(c.id).cover : images[name]
 const app = document.getElementById('app')!
 const live = document.getElementById('live')!
 
@@ -94,8 +88,10 @@ const sentCode = (): string | undefined => /^#partie=(.*)$/.exec(location.hash)?
 function home(): void {
   const code = sentCode()
   if (code === undefined) return shelf()
-  c = [...CASES, ...MINIS].find((x) => parseCode(x, code)) ?? c
-  casePage()
+  const from = ALL.find((x) => x.id === headOf(code)?.id)
+  if (from) return void openCase(from)
+  shelf()
+  dialog('Ce lien est abîmé', [h('p', {}, 'Demande à la personne de te le renvoyer en entier. Tu peux aussi choisir une enquête et commencer une nouvelle partie.')], button('Fermer', close, { class: 'main' }))
 }
 
 function shelf(): void {
@@ -103,11 +99,11 @@ function shelf(): void {
   trying = undefined
   picking = undefined
   const mine = onShelf(CASES)
-  const fresh = unread([...CASES, ...MINIS]).length
+  const fresh = unread(ALL).length
   const mini = nextMini()
   const news = fresh > 0 ? `${fresh} nouvelle${fresh > 1 ? 's' : ''}` : ''
   const rail = h('div', { class: 'shelf' }, ...mine.map(cover))
-  const glow = h('div', { class: 'glow', 'aria-hidden': 'true' }, ...mine.map((x) => h('img', { src: image('couverture', x), alt: '' })))
+  const glow = h('div', { class: 'glow', 'aria-hidden': 'true' }, ...mine.map((x) => h('img', { src: x.cover, alt: '' })))
   const place = h('p', { class: 'small' })
   let at = -1
 
@@ -152,21 +148,21 @@ function shelf(): void {
       button('Changer d\'appareil ou partager', transfer, { 'data-key': 'transfert' }))))
   if (mine.length > 0) {
     // On retrouve la dernière enquête ouverte.
-    go(Math.max(0, mine.indexOf(c)), 'instant')
+    go(Math.max(0, mine.findIndex((x) => x.id === c?.id)), 'instant')
     settle()
   }
 }
 
 /** Une seule petite affaire sur l'accueil, et seulement pour qui découvre le jeu. Une partie en cours y reste. Toutes sont au catalogue. */
-const nextMini = (): Case | undefined => MINIS.find((x) => load(x))
+const nextMini = (): Listed | undefined => MINIS.find(started)
   ?? (CASES.some((x) => solved(x).length > 0) ? undefined : MINIS.find((x) => solved(x).length === 0))
 
 /** `listed` : au catalogue, le titre d'abord, pour les distinguer d'un coup d'œil. */
-const miniButton = (x: Case, listed = false): HTMLElement => {
+const miniButton = (x: Listed, listed = false): HTMLElement => {
   const kind = `Une petite affaire${x.mini!.level ? ` ${x.mini!.level}` : ''}, en ${x.mini!.minutes} minutes`
-  const state = load(x) ? 'Partie en cours.' : solved(x).length > 0 ? 'Affaire résolue.' : ''
+  const state = started(x) ? 'Partie en cours.' : solved(x).length > 0 ? 'Affaire résolue.' : ''
   return h('button', { type: 'button', class: 'taster', 'data-key': `mini-${x.id}`, click: () => openCase(x) },
-    h('img', { src: image('couverture', x), alt: '', width: '900', height: '1200' }),
+    h('img', { src: x.cover, alt: '', width: '900', height: '1200' }),
     listed ? h('span', {}, h('b', {}, x.title), h('span', {}, x.summary), h('span', { class: 'small' }, `${x.mini!.minutes} minutes${x.mini!.level ? `, ${x.mini!.level}` : ', pour apprendre les gestes'}. ${state}`.trim()))
       : h('span', {}, h('b', {}, kind), h('span', { class: 'small' }, `${x.title}. ${state || (x.mini!.level ? `${x.summary}.` : 'Les gestes s\'apprennent en jouant.')}`)))
 }
@@ -180,7 +176,7 @@ function transfer(): void {
     copyButton('Copier mon code', () => backup(CASES)),
     h('p', {}, h('b', {}, 'Pour quelqu\'un d\'autre. '), 'Celui-ci ne contient que les titres de ton étagère, avec tes étoiles.'),
     onShelf(CASES).length === 0 ? h('p', { class: 'small' }, 'Ton étagère est vide : ajoute une enquête pour pouvoir la partager.') : button('Partager mon étagère', () => offer({
-      text: shareShelf(CASES), title: 'Mes enquêtes', covers: onShelf(CASES).map((x) => image('couverture', x)!),
+      text: shareShelf(CASES), title: 'Mes enquêtes', covers: onShelf(CASES).map((x) => x.cover),
       lines: onShelf(CASES).map((x) => `${x.title} ${'★'.repeat(readStars(`enquete:${x.id}`))}`.trim()),
     })),
     h('label', { class: 'ask' }, 'Colle ici un code reçu', field), said,
@@ -188,32 +184,61 @@ function transfer(): void {
   button('Utiliser ce code', () => {
     const got = useCode(CASES, field.value)
     if (!got) { said.textContent = 'Ce code est abîmé ou incomplet. Copie-le en entier, puis réessaie.'; return }
+    void keepShelf()
     shelf()
     dialog('C\'est fait', [h('p', {}, got === 'tout' ? 'Tes affaires sont là. Les parties, les solutions et les idées de cet appareil sont gardées.' : 'Les titres reçus sont sur ton étagère, avec les tiens.')], button('Continuer', close, { class: 'main' }))
   }, { class: 'main' }), button('Fermer', close))
 }
 
+const keepShelf = (): Promise<boolean> => keep(onShelf(CASES))
 const offer = (what: Share): void => share({ dialog, button, close, copyButton }, what)
 
-function openCase(x: Case): void {
+let opening = 0
+/** Ce que l'édition ouverte a changé, le temps de cette visite. */
+let news: string | undefined
+async function openCase(x: Listed): Promise<void> {
+  const turn = ++opening
+  // Sur un réseau lent, on dit ce qui se passe, et on peut renoncer.
+  const slow = setTimeout(() => {
+    const box = dialog('Un instant', [h('p', { role: 'status' }, `« ${x.title} » se télécharge.`)], button('Annuler', close))
+    box.addEventListener('close', () => { if (turn === opening) { opening++; if (!app.querySelector('main')) toShelf() } })
+  }, 600)
+  let got
+  try {
+    got = await x.open()
+    // Le fichier reçu doit être l'édition annoncée au catalogue.
+    if (got.enquete.version !== x.version) throw new Error('autre édition')
+  } catch {
+    clearTimeout(slow)
+    if (turn !== opening) return
+    if (!app.querySelector('main')) shelf()
+    return void dialog('Pas de connexion', [h('p', {}, `« ${x.title} » n'est pas sur cet appareil. Connecte-toi à Internet, puis recharge la page. Les enquêtes de ton étagère se jouent ensuite sans connexion.`)],
+      button('Recharger', () => location.reload(), { class: 'main' }), button('Fermer', close))
+  }
+  clearTimeout(slow)
+  // Une autre enquête a été touchée entre-temps.
+  if (turn !== opening) return
   // Ouverte depuis un lien reçu ou le catalogue, elle n'est plus nouvelle.
-  newCases([...CASES, ...MINIS])
+  newCases(ALL)
   markSeen([x])
-  c = x
+  c = got.enquete
+  images = got.images
+  news = edited(x) ? x.news : undefined
+  markEdition(x)
   casePage()
   enter()
 }
 
-function cover(x: Case): HTMLElement {
+function cover(x: Listed): HTMLElement {
   const count = solved(x).length
   const total = x.intrigues.length
   return h('button', { type: 'button', class: 'cover', 'data-key': `enquete-${x.id}`, click: () => openCase(x) },
-    h('img', { src: image('couverture', x), alt: x.title, width: '900', height: '1200', draggable: 'false' }),
+    h('img', { src: x.cover, alt: x.title, width: '900', height: '1200', draggable: 'false' }),
     h('span', { class: 'under' },
       h('span', { class: 'where' }, x.summary),
       h('span', {}, count === 0 ? `${total} solutions possibles, une par partie` : `${count} solution${count > 1 ? 's' : ''} trouvée${count > 1 ? 's' : ''} sur ${total}`),
       h('span', { class: 'marks', 'aria-hidden': 'true' }, ...Array.from({ length: total }, (_, i) => h('i', { class: i < count ? 'on' : '' })))),
-    load(x) && h('span', { class: 'tag' }, 'Partie en cours'))
+    started(x) ? h('span', { class: 'tag' }, 'Partie en cours') : edited(x) && h('span', { class: 'tag' }, 'Nouvelle édition'))
 }
 
 /** Met les couleurs de l'enquête ouverte. L'étagère garde celles du jeu. */
@@ -235,6 +260,7 @@ function enter(): void {
 
 function toShelf(): void {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  opening++
   shelf()
   enter()
 }
@@ -262,13 +288,15 @@ function casePage(): void {
       h('div', { class: 'head' },
         h('img', { src: image('couverture'), alt: '', width: '900', height: '1200' }),
         h('div', {}, heading('h1', c.title), h('p', { class: 'small' }, c.mini ? `${c.suspects.length} ${c.mini.people}, ${c.cards.filter((x) => x.pile === 1 || x.pile === 2).length} cartes, ${c.mini.minutes} minutes.` : `${c.suspects.length} suspects, ${c.intrigues.length} solutions possibles. La vérité change d'une partie à l'autre.`))),
-      code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien de partie est abîmé, ou vient d\'une autre version. Tu peux commencer une nouvelle partie.'),
+      code !== undefined && !sent && h('p', { class: 'alert', role: 'alert' }, 'Ce lien vient d\'une autre édition de cette enquête. Commence une nouvelle partie, puis renvoie ton lien.'),
+      outdated(c) ? h('p', { class: 'alert' }, `Cette enquête a changé depuis ta dernière partie, qui ne peut plus continuer. Tes solutions trouvées sont gardées.${c.news ? ` Ce qui change : ${c.news}` : ''}`)
+        : news !== undefined && h('p', { class: 'alert' }, `Nouvelle édition. Ce qui change : ${news}`),
       h('p', { class: 'intro' }, c.intro),
       bastiac(c.mini?.hello ?? HELLO, true),
       heading('h2', 'Ton rôle'),
       h('p', {}, c.mini?.role ?? 'Tu secondes Judith Bastiac. Elle interroge les suspects et fouille les lieux avec toi. À toi de trier ce qui en sort, et de trouver ce qui se contredit.'),
       h('p', {}, c.mini?.rule ?? `Sur les ${c.suspects.length} suspects, ${c.suspects.length - c.liars - 1} disent la vérité. Les ${c.liars + 1} autres mentent, et l'un d'eux a tué. Une personne prise en défaut change de version : vérifie aussi la nouvelle. À la fin, dis qui, comment et pourquoi.`),
-      !coached() && h('p', { class: 'rule' }, `Bord en pointillé : une déclaration ou un écrit, cela peut être faux. Bord plein : un constat${c.cards.some((x) => x.sure) ? ' ou un témoignage' : ''}, c'est toujours vrai.${!c.mini && c.cards.some((x) => x.sure) ? ' Un menteur ne ment que sur lui-même.' : ''}`),
+      !coached() && h('p', { class: 'rule' }, `Bord en pointillé : une déclaration ou un écrit, cela peut être faux. Bord plein : un constat${c.cards.some((x) => x.sure) ? ' ou un témoignage' : ''}, c'est toujours vrai.${!c.mini && c.cards.some((x) => x.sure) ? ' Même un menteur dit vrai quand il parle des autres.' : ''}`),
       c.advice !== undefined && h('p', { class: 'rule' }, c.advice),
       c.twist !== undefined && heading('h2', c.twist.title),
       c.twist !== undefined && h('p', {}, c.twist.text),
@@ -311,7 +339,7 @@ function begin(p: Party): void {
   s = start(c, p, Math.random)
   rememberLast(c, p.intrigue)
   // Une partie en cours doit se retrouver sur l'étagère.
-  if (!c.mini) putOnShelf(CASES, c, true)
+  if (!c.mini) { putOnShelf(CASES, c, true); void keepShelf() }
   picking = undefined
   save(c, s)
   say('')
@@ -359,7 +387,7 @@ function play(): void {
       s.over
         ? h('div', { class: 'card' }, heading('h2', 'Plus de crédibilité'), bastiac(OVER_LINE), h('p', {}, 'Relis ton carnet et tes cartes, puis accuse.'), top !== undefined && full(top))
         : view ?? (leads.length > 0 ? leadList(leads) : h('div', { class: 'card' }, heading('h2', 'Tout est trié'), h('p', {}, 'Pour confronter deux cartes du tableau, touche l\'une des deux. Tu peux aussi en reprendre aux archives. Sinon, accuse.'))),
-      h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier${s.board.length === PLACES - 1 ? '. Une seule place au tableau.' : ''}` : '')),
+      h('p', { class: 'note' }, note || (left > 0 ? `${left} carte${left > 1 ? 's' : ''} à trier${s.board.length === PLACES - 1 ? ', une place au tableau' : ''}` : '')),
       choosing
         ? h('div', { class: 'moves one' }, button('Annuler', cancel, { 'data-key': 'annuler' }))
         : leads.length === 0 && h('div', { class: 'moves' },
@@ -674,7 +702,7 @@ function end(answer: Answer): void {
     unseen.length > 0 && foundList(unseen.map((x) => x.cards.join('|'))),
     h('p', {}, `Crédibilité restante : ${s.credibility} sur ${CREDIBILITY}.`),
     h('div', { class: 'stack' },
-      ...MINIS.filter((x) => c.mini && x !== c && solved(x).length === 0).slice(0, 1).map((x) => button(`Jouer « ${x.title} »`, () => openCase(x))),
+      ...MINIS.filter((x) => c.mini && x.id !== c.id && solved(x).length === 0).slice(0, 1).map((x) => button(`Jouer « ${x.title} »`, () => openCase(x))),
       ...c.mini ? [button('Jouer une grande enquête', () => { wear(); catalogue(); enter() }, { class: 'main' }), button('Rejouer', () => begin(drawParty(c, Math.random, lastOf(c))))]
         : [button('Nouvelle partie', () => begin(drawParty(c, Math.random, lastOf(c))), { class: 'main' })],
       button('Étagère', toShelf)),
@@ -735,7 +763,11 @@ addEventListener('keydown', (e) => {
   if (trying) trying(d)
   else act(d)
 })
-const { catalogue, ideas } = library({ cases: CASES, minis: MINIS, miniButton, show, enter, toShelf, openCase, cover: (x) => image('couverture', x)!, button, heading, dialog, close, copyButton, say, offer })
+const { catalogue, ideas } = library({ cases: CASES, minis: MINIS, miniButton, show, enter, toShelf, openCase, keepShelf, online, button, heading, dialog, close, copyButton, say, offer })
 addEventListener('hashchange', home)
+// Sans connexion, une couverture jamais vue laisse sa place vide, plutôt qu'une image cassée.
+addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement) e.target.classList.add('missing') }, true)
 
 home()
+// Après un nouvel arrivage, les enquêtes de l'étagère se mettent à jour toutes seules.
+void keepShelf()
