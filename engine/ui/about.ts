@@ -17,7 +17,7 @@ export const about = (): HTMLElement[] => [
     : 'Tout est gratuit, sans publicité ni achat. Le jeu tourne dans ton navigateur, sans rien installer. Ta partie et tes solutions trouvées restent dans ce navigateur. Le jeu ne va en ligne, sur kestrafell.com, dans deux cas : pour lire les étoiles et les idées quand tu ouvres le catalogue ou les idées, et quand tu touches un bouton pour envoyer une note ou une idée. En lecture, il n\'envoie rien sur toi. Ta note part avec les raisons que tu as cochées et un numéro tiré au sort, sans ton nom. Ton idée part avec le nom à citer, si tu en donnes un. Pour freiner les abus, le site compte les envois du jour par adresse internet, sous une forme brouillée, effacée au premier envoi du lendemain.'),
   h('p', {}, 'C\'est un jeu libre, sans garantie : tu peux le copier, le modifier et le partager, dessins et textes compris. Seuls le nom et le logo Kestrafell n\'en font pas partie.'),
   h('p', {}, 'Licence : ', link('https://www.gnu.org/licenses/gpl-3.0.html', 'GPL 3 ou ultérieure'), h('br'),
-    'Polices Gloock, Atkinson Hyperlegible, Playfair Display, Libre Baskerville, Limelight, Jost, Caprasimo, Playwrite France, EB Garamond, JetBrains Mono et Patrick Hand : ', link('https://openfontlicense.org/', 'OFL 1.1')),
+    'Polices Gloock, Atkinson Hyperlegible, Playfair Display, Libre Baskerville, Limelight, Jost, Caprasimo, Playwrite France, EB Garamond, JetBrains Mono, Patrick Hand et Grand Hotel : ', link('https://openfontlicense.org/', 'OFL 1.1')),
   h('p', {}, 'Nous écrire, voir les autres jeux : ', link('https://kestrafell.com/', 'kestrafell.com')),
   h('p', { class: 'small' }, '© 2026 Kestrafell. Conçu avec l\'aide de Claude.'),
 ]

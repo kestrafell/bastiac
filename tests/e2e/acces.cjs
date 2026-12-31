@@ -48,7 +48,7 @@ main({
     assert.deepEqual(g.errors, [])
   },
 
-  ...Object.fromEntries(['100%', '200%'].flatMap((size) => [['galette', 11, ['qui', 'pourquoi']], ['faute', 14, ['qui', 'comment', 'pourquoi']], ['sept', 13, ['qui', 'comment', 'pourquoi']]].map(([name, count, axes]) => [`rien ne déborde, « ${name} », texte à ${size}`, async (browser) => {
+  ...Object.fromEntries(['100%', '200%'].flatMap((size) => [['galette', 11, ['qui', 'pourquoi']], ['faute', 14, ['qui', 'comment', 'pourquoi']], ['sept', 13, ['qui', 'comment', 'pourquoi']], ['danse', 14, ['qui', 'comment', 'pourquoi'], ['Conclure', 'Je conclus']]].map(([name, count, axes, [open_, submit] = ['Accuser', 'J\'accuse']]) => [`rien ne déborde, « ${name} », texte à ${size}`, async (browser) => {
     const g = await open(browser, base, { shelf: true, empty: true })
     const at = async (where) => { await g.page.evaluate((x) => { document.documentElement.style.fontSize = x }, size); await check(g.page, where) }
     await at('étagère')
@@ -59,10 +59,10 @@ main({
     await at('présentation')
     await g.press('Commencer')
     for (let k = 0; k < count; k++) { await at(`carte ${k + 1}`); await g.page.keyboard.press(k < 6 ? 'ArrowRight' : 'ArrowLeft') }
-    await g.press('Accuser')
+    await g.press(open_)
     await at('accusation')
     for (const axis of axes) await g.page.locator(`dialog input[name="${axis}"]`).first().check()
-    await g.press('J\'accuse')
+    await g.press(submit)
     await g.page.getByRole('heading', { level: 1, name: 'Mauvaise piste' }).waitFor()
     await at('fin')
     assert.deepEqual(g.errors, [])

@@ -2,8 +2,8 @@
 /** L'allure d'une enquête : papier, trait, texte discret, bords, cartes, couleur forte. */
 export interface Look {
   paper: string; lead: string; soft: string; edge: string; white: string; accent: string
-  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé ; « ecole », un cahier et un tableau noir ; « plaquette », un recueil de poésie ; « ecran », un écran blanc et froid. */
-  style?: 'roman' | 'affiche' | 'papier' | 'ecole' | 'plaquette' | 'ecran'
+  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé ; « ecole », un cahier et un tableau noir ; « plaquette », un recueil de poésie ; « ecran », un écran blanc et froid ; « tirage », une photo en noir et blanc et la lampe rouge. */
+  style?: 'roman' | 'affiche' | 'papier' | 'ecole' | 'plaquette' | 'ecran' | 'tirage'
 }
 
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
@@ -83,7 +83,7 @@ export interface Words {
 }
 
 /** Une mini-affaire : quelques cartes, toujours dans le même ordre, une seule solution. Les premières cartes apprennent les gestes. */
-export interface Mini extends Omit<Words, 'calm'> {
+export interface Mini extends Words {
   minutes: number
   people: string
   role: string

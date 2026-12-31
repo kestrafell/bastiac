@@ -8,7 +8,7 @@ const QUESTIONS: Record<Axis, string> = { qui: 'Qui ?', comment: 'Comment ?', po
 /** Ce que le jeu dit autour des cartes. Sans mots à elle, une enquête parle d'un meurtre et de menteurs. */
 export function wordsOf(c: Case) {
   const own = c.mini ?? c.words
-  const calm = c.words?.calm === true
+  const calm = own?.calm === true
   const total = c.suspects.length
   return {
     people: own?.people ?? 'suspects',

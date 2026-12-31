@@ -9,5 +9,6 @@ Dessins au crayon et essai d'étagère. Le jeu reprend la couverture du manoir e
 - `papier.mjs` : les images de la mini-affaire « La part du pauvre », en papier découpé.
 - `craie.mjs` : les images de la mini-affaire « La faute », à la craie sur un tableau noir.
 - `plume.mjs` : les images de la mini-affaire « L'exemplaire sept », à la plume bleue.
+- `tirage.mjs` : les images de la mini-affaire « Celle qui danse », comme un tirage photo dans le bac du révélateur.
 - `build.mjs` range tout dans `bibliotheque.html`.
 - Les polices sont dans `engine/ui/fonts/`.

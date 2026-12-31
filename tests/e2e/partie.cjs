@@ -445,6 +445,21 @@ const scenarios = (base) => ({
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
+  async 'une affaire où personne ne ment se conclut, sans accuser'(browser) {
+    const g = await open(browser, base, { id: 'danse', shelf: true, empty: true })
+    await openMini(g, 'danse')
+    await g.press('Commencer')
+    await playPairs(g, [['banderole', 'dit-yvette'], ['viseur', 'dit-edmond'], ['carte-dino', 'dit-rosa'], ['aveu-edmond', 'aveu-rosa'], ['banderole', 'aveu-edmond'], ['cahier', 'aveu-yvette'], ['talon', 'aveu-yvette'], ['talon', 'dit-colette'], ['aveu-colette', 'idee-edmond']])
+    assert.equal((await g.state()).credibility, 9)
+    await g.press('Conclure')
+    for (const [axis, id] of [['qui', 'colette'], ['comment', 'envers'], ['pourquoi', 'autre']]) await g.page.locator(`dialog input[name="${axis}"][value="${id}"]`).check()
+    assert.doesNotMatch(await g.page.locator('dialog').innerText(), /accus/i)
+    await g.press('Je conclus')
+    await g.page.getByRole('heading', { level: 1, name: 'Affaire résolue' }).waitFor()
+    assert.doesNotMatch(await g.page.locator('body').innerText(), /accus|coupable|menti,/i)
+    assert.deepEqual([g.errors, g.outside], [[], []])
+  },
+
   async 'une seule petite affaire sur l\'accueil, et plus aucune quand on connaît le jeu'(browser) {
     const g = await open(browser, base, { id: 'galette', shelf: true, empty: true })
     const seen = () => g.page.locator('.taster').evaluateAll((all) => all.map((x) => x.dataset.key))
@@ -455,7 +470,7 @@ const scenarios = (base) => ({
     await solve({ manoir: ['ordonnances'] })
     assert.deepEqual(await seen(), [])
     await g.page.locator('[data-key="catalogue"]').click()
-    assert.deepEqual(await seen(), ['mini-galette', 'mini-faute', 'mini-sept'])
+    assert.deepEqual(await seen(), ['mini-galette', 'mini-faute', 'mini-sept', 'mini-danse'])
   },
 
   async 'au premier lancement, l\'étagère est vide et mène au catalogue'(browser) {
@@ -476,14 +491,14 @@ const scenarios = (base) => ({
     const g = await open(browser, base, { shelf: true })
     const button = g.page.locator('[data-key="catalogue"]')
     // Premier lancement : rien n'est nouveau.
-    assert.equal(await button.innerText(), 'Catalogue (7 affaires)')
-    await g.page.evaluate(() => { localStorage['bastiac.vues'] = '["manoir","ecluse","clarte","galette","faute","sept"]'; dispatchEvent(new HashChangeEvent('hashchange')) })
-    assert.equal(await button.innerText(), 'Catalogue (7 affaires, 1 nouvelle)')
+    assert.equal(await button.innerText(), 'Catalogue (8 affaires)')
+    await g.page.evaluate(() => { localStorage['bastiac.vues'] = '["manoir","ecluse","clarte","galette","faute","sept","danse"]'; dispatchEvent(new HashChangeEvent('hashchange')) })
+    assert.equal(await button.innerText(), 'Catalogue (8 affaires, 1 nouvelle)')
     await button.click()
     assert.equal(await g.page.locator('.book .new').count(), 1)
     assert.match(await g.page.locator('.book').first().innerText(), /^Nouveau\s+L.heure de trop/)
     await g.press('Étagère')
-    assert.equal(await button.innerText(), 'Catalogue (7 affaires)')
+    assert.equal(await button.innerText(), 'Catalogue (8 affaires)')
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
@@ -543,7 +558,7 @@ const scenarios = (base) => ({
     const one = g.page.locator('[data-key="vote-annuaire-de-l-an-passe"]')
     assert.match(await one.innerText(), /annuaire des marées[^]*à inventer|à inventer[^]*annuaire des marées/)
     await one.getByRole('button', { name: '5 étoiles sur 5' }).click()
-    await g.press('Affaires (7)')
+    await g.press('Affaires (8)')
     await g.press('Idées (2)')
     assert.equal(await one.locator('[aria-pressed="true"]').getAttribute('aria-label'), '5 étoiles sur 5')
     await g.press('Écrire mon idée')

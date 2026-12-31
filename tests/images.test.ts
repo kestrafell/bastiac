@@ -5,11 +5,12 @@ import { clarte } from '../cases/clarte/case'
 import { ecluse } from '../cases/ecluse/case'
 import { levant } from '../cases/levant/case'
 import { manoir } from '../cases/manoir/case'
+import { danse } from '../minis/danse/case'
 import { faute } from '../minis/faute/case'
 import { sept } from '../minis/sept/case'
 import { galette } from '../minis/galette/case'
 
-describe.each([manoir, ecluse, levant, clarte, galette, faute, sept])('$id', (c) => {
+describe.each([manoir, ecluse, levant, clarte, galette, faute, sept, danse])('$id', (c) => {
 const folder = new URL(`../${c.mini ? 'minis' : 'cases'}/${c.id}/images/`, import.meta.url)
 
 test('une couverture et un portrait par suspect, rien de plus', () => {
@@ -39,7 +40,7 @@ function contrast(a: string, b: string): number {
 }
 
 test('les couleurs d’une enquête restent lisibles', () => {
-  for (const { look } of [manoir, ecluse, levant, clarte, galette, faute, sept]) {
+  for (const { look } of [manoir, ecluse, levant, clarte, galette, faute, sept, danse]) {
     if (!look) continue
     for (const ground of [look.paper, look.white]) {
       expect(contrast(look.lead, ground)).toBeGreaterThan(7)
@@ -51,5 +52,5 @@ test('les couleurs d’une enquête restent lisibles', () => {
 })
 
 test('l’introduction dit au joueur qu’il est là', () => {
-  for (const { id, intro } of [manoir, ecluse, levant, clarte, galette, faute, sept]) expect([id, /\b(tu|toi)\b/i.test(intro) && intro.includes('Bastiac')]).toEqual([id, true])
+  for (const { id, intro } of [manoir, ecluse, levant, clarte, galette, faute, sept, danse]) expect([id, /\b(tu|toi)\b/i.test(intro) && intro.includes('Bastiac')]).toEqual([id, true])
 })
