@@ -39,7 +39,7 @@ interface SuspectCards {
 const suspects: SuspectCards[] = [
   {
     id: 'franck', cloth: 'rouge', lamp: 'bleue',
-    says: '« Le dernier morceau dure huit minutes. Je l\'ai lancé, puis je suis descendu danser, tout seul sur la piste, du début à la fin. Jacky est monté après moi. »',
+    says: '« Le dernier morceau dure huit minutes. Je l\'ai lancé, puis je suis descendu danser, tout seul sur la piste, jusqu\'à ce qu\'il saute. Jacky est monté dans la cabine après moi. »',
     witness: { by: 'sylvain', saw: (color) => `« Pendant le dernier morceau, j'ai regardé la piste, sous les lampes bleues. Une seule personne dansait. Je l'ai vue ${color}. »`,
       explain: 'Franck est en rouge. Sous les lampes bleues de la piste, il paraît noir. La personne qui dansait paraissait bleue : ce n\'était pas lui.' },
     claims: [
@@ -66,8 +66,8 @@ const suspects: SuspectCards[] = [
     witness: { by: 'gisele', saw: (color) => `« Pendant le dernier morceau, j'ai regardé les banquettes, sous les lampes rouges. Une seule personne, affalée. Je l'ai vue ${color}. »`,
       explain: 'Magali est en bleu. Sous les lampes rouges des banquettes, elle paraît noire. La personne affalée paraissait rouge : ce n\'était pas elle.' },
     claims: [
-      { place: 'escalier', says: '« D\'accord, j\'ai bougé. Quand le disque a sauté, j\'étais dans l\'escalier de secours, une lampe de poche allumée. J\'attendais que la musique reprenne. »' },
-      { place: 'parking', says: '« D\'accord, j\'ai bougé. Quand le disque a sauté, j\'étais sur le parking, une lampe de poche allumée. J\'attendais que la musique reprenne. »' },
+      { place: 'escalier', says: '« D\'accord, j\'ai bougé. Quand le disque a sauté, j\'étais dans l\'escalier de secours, ma lampe de poche éteinte à la main. Je sors toujours avant la fin. Ne riez pas. »' },
+      { place: 'parking', says: '« D\'accord, j\'ai bougé. Quand le disque a sauté, j\'étais sur le parking, ma lampe de poche éteinte à la main. Je sors toujours avant la fin. Ne riez pas. »' },
     ],
     secret: 'Magali Ferrer a peur du noir, depuis toujours. C\'est pour ça qu\'elle a mis des lampes jusque dans la cour. À la fin du dernier morceau, la salle s\'éteint une seconde. Chaque nuit, elle sort juste avant.',
   },
@@ -110,15 +110,15 @@ interface Place { id: string; title: string; lamps: [Lamp, Lamp]; text: (lamp: s
 const BULB: Record<Lamp, string> = { rouge: 'une lampe rouge', bleue: 'une lampe bleue', noire: 'un tube de lumière noire' }
 const places: Place[] = [
   { id: 'reserve', title: 'Cassette 1 : la réserve', lamps: ['noire', 'rouge'],
-    text: (lamp, color) => `Des caisses jusqu'au plafond, et ${lamp}. Quand le disque saute, une seule personne est là, de dos. À l'image, elle est ${color}.` },
+    text: (lamp, color) => `Des caisses jusqu'au plafond, et ${lamp}. Quand le disque saute, une seule personne est là, de dos. À l'image, on la voit ${color}.` },
   { id: 'loge', title: 'Cassette 2 : la loge', lamps: ['rouge', 'bleue'],
-    text: (lamp, color) => `Un placard, un lavabo, et ${lamp}. Quand le disque saute, une seule personne est là, baissée. À l'image, elle est ${color}.` },
+    text: (lamp, color) => `Un placard, un lavabo, et ${lamp}. Quand le disque saute, une seule personne est là, baissée. À l'image, on la voit ${color}.` },
   { id: 'escalier', title: 'Cassette 3 : l\'escalier de secours', lamps: ['bleue', 'noire'],
-    text: (lamp, color) => `Des marches de béton, et ${lamp}. Quand le disque saute, une seule personne est là, dans un coin. À l'image, elle est ${color}.` },
+    text: (lamp, color) => `Des marches de béton, et ${lamp}. Quand le disque saute, une seule personne est là, dans un coin. À l'image, on la voit ${color}.` },
   { id: 'parking', title: 'Cassette 4 : le parking', lamps: ['rouge', 'bleue'],
-    text: (lamp, color) => `Trois voitures, la nationale au fond, et ${lamp}. Quand le disque saute, une seule personne est là, au loin. À l'image, elle est ${color}.` },
+    text: (lamp, color) => `Trois voitures, la nationale au fond, et ${lamp}. Quand le disque saute, une seule personne est là, au loin. À l'image, on la voit ${color}.` },
   { id: 'cour', title: 'Cassette 5 : la cour', lamps: ['bleue', 'rouge'],
-    text: (lamp, color) => `Des poubelles, un vieux canapé, et ${lamp}. Quand le disque saute, une seule personne est là, penchée. À l'image, elle est ${color}.` },
+    text: (lamp, color) => `Des poubelles, un vieux canapé, et ${lamp}. Quand le disque saute, une seule personne est là, penchée. À l'image, on la voit ${color}.` },
 ]
 /** Un tirage croise trois choix sans lien entre eux : qui parle de quel lieu, les lampes, et ce que montrent les cassettes dont personne ne parle. */
 const DRAWS = [0, 1].flatMap((flip) => [0, 1].flatMap((set) => WHERE.map((where) => ({ where, set, flip }))))
@@ -142,13 +142,13 @@ const options: OptionCards[] = [
   {
     axis: 'methode', id: 'cable', others: ['magnum', 'chute'], key: 'cables',
     paperTitle: 'La liste de la cabine', paper: 'Affichée près des platines, et cochée à l\'ouverture : « Six câbles, roulés et pendus à leurs crochets. Rien ne traîne par terre. »',
-    traceTitle: 'Les crochets', text: 'Six crochets au mur de la cabine, un câble par crochet. Tu les comptes à la lampe de poche.',
+    traceTitle: 'Les crochets', text: 'Six crochets au mur de la cabine, un pour chaque câble. Tu comptes les câbles à la lampe de poche.',
     fits: 'Six câbles, bien roulés. Une étiquette avec un numéro pend à chacun.', breaks: 'Cinq câbles. Le sixième est derrière un ampli, des fils de soie accrochés dessus.',
     type: 'spatiale', explain: 'À l\'ouverture, les six câbles étaient à leur place. Quelqu\'un en a pris un, et la soie vient de l\'écharpe de Jacky.',
   },
   {
     axis: 'methode', id: 'magnum', others: ['cable', 'chute'], key: 'magnum',
-    paperTitle: 'Le cahier du bar', paper: 'Écrit par le patron, à minuit : « Le grand magnum est dans sa vitrine. On n\'y touche pas, il porte bonheur à la maison. »',
+    paperTitle: 'Le cahier du bar', paper: 'Écrit par le patron, à minuit : « Le grand magnum de champagne est dans sa vitrine. On n\'y touche pas, il porte bonheur à la maison. »',
     traceTitle: 'La vitrine du bar', text: 'Une niche de verre, derrière le comptoir, avec une petite serrure. Tu ouvres, et tu passes le doigt.',
     fits: 'Le magnum est là, sous sa poussière. Ton doigt laisse une trace bien nette.', breaks: 'Un rond sans poussière. Le magnum est au fond du bac à glaçons, l\'étiquette tachée.',
     type: 'spatiale', explain: 'À minuit, le magnum était dans sa vitrine. Quelqu\'un s\'en est servi, puis l\'a caché sous les glaçons.',
@@ -169,7 +169,7 @@ const options: OptionCards[] = [
   },
   {
     axis: 'mobile', id: 'chanson', others: ['demolition', 'loto'], key: 'auteur',
-    paperTitle: 'Le disque d\'or', paper: 'Encadré dans l\'entrée : « Nuit de juin, 1971. Paroles et musique : Jacky Lorme, tout seul, en une nuit. » C\'est lui qui a fait graver la plaque.',
+    paperTitle: 'Le disque d\'or', paper: 'Encadré dans l\'entrée : « Nuit de juin, 1971. Paroles et musique : Jacky Vasseur, tout seul, en une nuit. » C\'est lui qui a fait graver la plaque.',
     traceTitle: 'La boîte à cigares', text: 'Pas de cigares. Une vieille bande magnétique, dans une enveloppe. Bastiac la fait passer dans la cabine.',
     fits: '« Nuit de juin, premier essai. » C\'est la voix de Jacky, qui cherche ses mots.', breaks: '« Nuit de juin », datée de 1970. Une autre voix la chante en entier.',
     type: 'motif', explain: 'Jacky n\'a pas écrit la chanson en une nuit. Quelqu\'un d\'autre la chantait déjà un an plus tôt.',
@@ -178,8 +178,8 @@ const options: OptionCards[] = [
     axis: 'mobile', id: 'loto', others: ['demolition', 'chanson'], key: 'grille',
     paperTitle: 'Le tableau du loto', paper: 'Jacky et les cinq jouent une grille ensemble, chaque semaine. Il a écrit : « Mercredi, pas un bon numéro. On n\'a pas de chance. On recommence. »',
     traceTitle: 'Le portefeuille de Jacky', text: 'Il était dans sa veste. Tu déplies le reçu du loto de mercredi, et Bastiac ouvre le journal.',
-    fits: 'Aucun numéro n\'est bon. Derrière le reçu, une photo du Tropique en construction.', breaks: 'Les six numéros sont bons. Derrière le reçu, un horaire d\'avion pour le soir même.',
-    type: 'motif', explain: 'La grille avait gagné, et Jacky ne l\'avait dit à personne. Il allait partir avec l\'argent de tous.',
+    fits: 'Aucun numéro n\'est bon. Derrière le reçu, une photo du Tropique en construction.', breaks: 'Les six numéros sont bons. Derrière le reçu, de la main de Jacky : « N\'en parler à personne. »',
+    type: 'motif', explain: 'La grille avait gagné, et Jacky ne l\'avait dit à personne. Il voulait garder l\'argent de tous.',
   },
 ]
 
@@ -221,8 +221,8 @@ const optionCards = options.flatMap(({ axis, id, others, key, paperTitle, paper,
 
 /** Elle ne contredit rien. Sans elle, on ne sait pas lire une couleur. */
 const lamps: Card = { id: 'lampes', kind: 'constat', title: 'L\'essai des lampes', pile: 1, first: true, versions: [{ id: 'seule', facts: [],
-  text: 'Lampe rouge : le blanc paraît rouge, et le bleu paraît noir. Lampe bleue : le blanc paraît bleu, et le rouge paraît noir. Lumière noire : seul le blanc brille.',
-  detail: 'Sous sa propre couleur, le rouge reste rouge, et le bleu reste bleu.' }] }
+  text: 'Lampe rouge : le blanc paraît rouge, le bleu paraît noir. Lampe bleue : le blanc paraît bleu, le rouge paraît noir. Lumière noire : le blanc brille, le reste paraît noir.',
+  detail: 'Sous sa propre couleur, une tenue ne change pas.' }] }
 
 const NAMES = [['franck', 'Franck Dellis', 'disc-jockey'], ['gisele', 'Gisèle Pradier', 'cliente de tous les samedis'], ['magali', 'Magali Ferrer', 'éclairagiste'], ['monique', 'Monique Arnal', 'tient le vestiaire'], ['sylvain', 'Sylvain Coste', 'barman']] as const
 
@@ -252,32 +252,32 @@ export const disque: Case = {
   look: { paper: '#f6effa', lead: '#1b1030', soft: '#58476f', edge: '#8a74a8', white: '#ffffff', accent: '#b3126b', style: 'pochette' },
   summary: 'Une boîte de nuit au bord d\'une nationale, mars 1988',
   sound: 'basse',
-  intro: 'Mars 1988. Le Tropique est une boîte de nuit, au bord d\'une nationale. Judith Bastiac et toi, qui la secondes, dormez à l\'hôtel d\'en face. Enfin, vous essayez. À cinq heures moins dix, pendant le dernier morceau, le disque saute. Il ne repart pas. Jacky Lorme, le patron, est au pied du petit escalier de sa cabine, son écharpe de soie au cou. Il est mort. La cabine ferme par un code, et cinq personnes le connaissent. Dans la salle, il y a trop de fumée pour voir un visage. Derrière, Jacky faisait tourner des caméras, mais l\'image est floue. Il reste les couleurs, et Magali a mis des lampes de couleur partout, jusque dans la cour. Le médecin n\'arrivera pas avant huit heures. Bastiac défend qu\'on touche au corps, fait rallumer la salle, et réunit les cinq sur la piste.',
+  intro: 'Mars 1988. Le Tropique est une boîte de nuit, au bord d\'une nationale. Judith Bastiac et toi, qui la secondes, dormez à l\'hôtel d\'en face. Enfin, vous essayez. À cinq heures moins dix, pendant le dernier morceau, le disque saute. Il ne repart pas. Jacky Vasseur, le patron, est au pied du petit escalier de sa cabine, son écharpe de soie au cou. Il est mort. On court vous chercher. Il reste une dizaine de clients, mais la cabine ferme avec un code, et cinq personnes seulement le connaissent. Dans la salle, il y a trop de fumée pour voir un visage. Derrière, Jacky faisait tourner des caméras, mais l\'image est floue. Il reste les couleurs, et Magali, l\'éclairagiste, a mis des lampes de couleur partout, jusque dans la cour. Les gendarmes et le médecin n\'arriveront pas avant huit heures. Bastiac défend qu\'on touche au corps, fait rallumer la salle, et réunit les cinq sur la piste. Aucun ne s\'est changé, ni couvert, de toute la nuit.',
   advice: 'Une lampe change les couleurs. Avant de comparer deux cartes, regarde la tenue de la personne, puis la lampe. Ta première carte te dit ce que chaque lampe fait.',
   suspects: NAMES.map(([id, name, who]) => {
     const { cloth, secret } = suspects.find((x) => x.id === id)!
     return { id, name, who, mark: { text: `tenue : ${cloth === 'bleu' ? 'bleue' : cloth === 'blanc' ? 'blanche' : cloth}`, short: cloth, own: true }, secret }
   }),
-  methods: [{ id: 'cable', name: 'Étranglé avec un câble' }, { id: 'magnum', name: 'Assommé avec un magnum' }, { id: 'chute', name: 'Poussé du haut des marches' }],
+  methods: [{ id: 'cable', name: 'Étranglé avec un câble' }, { id: 'magnum', name: 'Frappé avec un magnum' }, { id: 'chute', name: 'Poussé du haut des marches' }],
   motives: [{ id: 'demolition', name: 'Pour empêcher une démolition' }, { id: 'chanson', name: 'Pour une chanson volée' }, { id: 'loto', name: 'Pour un billet de loto gagnant' }],
   cards: [...suspectCards, ...placeCards, ...optionCards, lamps],
   contradictions,
-  replies: suspects.flatMap(({ id, claims }) => [
-    { cards: [`dit-${id}`, `temoin-${id}`] as [string, string], text: 'Regarde la lampe avant la couleur. Sous celle-là, sa tenue paraît bien comme ça.' },
-    ...claims.map(({ place }) => ({ cards: [`aveu-${id}`, `trace-${place}`] as [string, string], text: 'Sous cette lampe, sa tenue donne bien cette couleur. La cassette ne dit pas le contraire.' })),
-  ]),
+  replies: suspects.flatMap(({ id, claims }): NonNullable<Case['replies']> => [
+    { cards: [`dit-${id}`, `temoin-${id}`], text: 'Regarde la lampe avant la couleur. Sous celle-là, sa tenue paraît bien comme ça.' },
+    ...claims.map(({ place }) => ({ cards: [`aveu-${id}`, `trace-${place}`] as [string, string], text: 'Regarde d\'abord le lieu, puis la lampe. Cette cassette ne prouve rien contre cette version.' })),
+  ]).concat([{ cards: ['dit-sylvain', 'constat-magnum'], text: 'Être derrière le comptoir, ce n\'est pas surveiller la vitrine. Il ne dit rien du magnum.', free: true }]),
   intrigues: [
     { id: 'bande', culprit: 'franck', method: 'cable', motive: 'chanson',
-      story: 'À dix-huit ans, Franck Dellis avait envoyé une bande à un chanteur connu. Il n\'avait jamais eu de réponse. Cette nuit, il cherchait un micro dans le bureau, et il a retrouvé sa propre voix dans une boîte à cigares. Chaque samedi depuis six ans, il passait « Nuit de juin » pour Jacky Lorme. Il est remonté dans la cabine, et il a décroché un câble. Jacky fredonnait. En tombant, il a heurté la platine.' },
+      story: 'À dix-huit ans, Franck Dellis avait envoyé une bande à Jacky Vasseur. Un an plus tard, sa chanson passait à la radio, signée Jacky. Personne ne l\'a cru. Cette nuit, il a retrouvé la bande dans une boîte à cigares. Il est remonté dans la cabine, et il a décroché un câble. Jacky fredonnait le refrain. Il est tombé contre la platine, puis au bas des marches.' },
     { id: 'grille', culprit: 'franck', method: 'chute', motive: 'loto',
-      story: 'C\'est Franck Dellis qui choisissait les numéros : les années de ses six disques préférés. Jeudi, il les a lus dans le journal. Il a attendu deux jours que Jacky Lorme annonce la nouvelle. Cette nuit, il lui a posé la question en haut des marches. Jacky a dit qu\'on n\'avait pas de chance, et il a souri. Franck l\'a poussé. La rampe a cédé, et le disque a sauté.' },
+      story: 'C\'est Franck Dellis qui choisissait les numéros : les places au Top 50 de ses six disques préférés. Jeudi, il les a lus dans le journal. Il a attendu deux jours que Jacky Vasseur annonce la nouvelle. Cette nuit, il lui a posé la question en haut des marches. Jacky a dit qu\'on n\'avait pas de chance, et il a souri. Franck l\'a poussé. Jacky s\'est retenu à la platine, puis à la rampe. Aucune des deux n\'a tenu.' },
     { id: 'manteaux', culprit: 'monique', method: 'chute', motive: 'demolition',
-      story: 'Monique Arnal tenait le vestiaire depuis vingt ans. Elle a trouvé le permis de démolir dans la poche d\'un manteau : celui de Jacky Lorme, qu\'elle allait recoudre. Elle l\'a remis en place, et elle est montée lui parler. Il lui a dit qu\'à son âge, elle serait mieux chez elle. Il tournait le dos aux marches. Elle n\'a poussé qu\'une fois. La rampe aurait dû tenir.' },
+      story: 'Monique Arnal tenait le vestiaire depuis vingt ans. Dans la poche d\'un manteau à recoudre, elle a trouvé une copie du permis de démolir. C\'était le manteau de Jacky Vasseur. Elle est montée lui parler. Il lui a dit qu\'à son âge, elle serait mieux chez elle. Il tournait le dos aux marches. Elle n\'a poussé qu\'une fois. En tombant, il s\'est accroché à la platine, et la rampe a cédé.' },
     { id: 'tournee', culprit: 'sylvain', method: 'magnum', motive: 'loto',
-      story: 'Sylvain Coste ne sait pas bien lire, mais les numéros, il les connaît par cœur. Jeudi, à la radio, il les a entendus, tous les six. Samedi, Jacky Lorme a juré que la grille avait perdu. Il pensait que Sylvain n\'irait pas vérifier. Sylvain a pris le magnum qui portait bonheur, et il est monté trinquer. Jacky n\'a pas vu qu\'il n\'apportait pas de verres.' },
+      story: 'Sylvain Coste ne lit pas bien, mais les numéros, il les connaît par cœur. Mercredi, à la radio, il les a entendus, tous les six. Jacky Vasseur a juré que la grille avait perdu. Il pensait que Sylvain n\'irait pas vérifier. Sylvain a pris le magnum qui portait bonheur, et il est monté trinquer. Jacky n\'a pas vu qu\'il n\'apportait pas de verres. Il est tombé contre la platine, puis au bas des marches.' },
     { id: 'projecteurs', culprit: 'magali', method: 'cable', motive: 'demolition',
-      story: 'Magali Ferrer avait accroché chaque lampe du Tropique, une par une, pendant neuf ans. Un homme est venu mesurer la salle, et il lui a parlé du supermarché. Elle a demandé à Jacky Lorme de sauver au moins les lampes. Il a répondu qu\'elles partaient avec les murs. Il s\'est retourné vers la piste pour la regarder une dernière fois. Le câble était à portée de main.' },
+      story: 'Magali Ferrer avait accroché chaque lampe du Tropique, une par une, pendant neuf ans. Un homme est venu mesurer la salle, et il lui a parlé du supermarché. Elle a demandé à Jacky Vasseur de sauver au moins les lampes. Il a répondu qu\'elles partaient avec les murs, et il s\'est tourné vers la piste. Un câble était à portée de main. Il est tombé contre la platine, puis au bas des marches.' },
     { id: 'refrain', culprit: 'gisele', method: 'magnum', motive: 'chanson',
-      story: 'En 1970, Gisèle Pradier chantait dans les bals. « Nuit de juin » était à elle. Jacky Lorme lui avait emprunté la bande pour une semaine. Elle est venue chaque samedi lui demander son nom sur la plaque. Cette nuit, il a encore promis pour samedi prochain. Elle avait pris le magnum pour fêter ça. Le disque a sauté au milieu du refrain.' },
+      story: 'En 1970, Gisèle Pradier chantait dans les bals. « Nuit de juin » était à elle. Jacky Vasseur lui avait emprunté la bande pour une semaine. Elle venait chaque samedi lui demander son nom sur la plaque. Cette nuit, elle est montée avec le magnum, pour fêter enfin ce nom. Il a encore promis pour samedi prochain, et il s\'est remis à fredonner. Il est tombé contre la platine, puis au bas des marches. Le disque a sauté au milieu du refrain.' },
   ],
 }
