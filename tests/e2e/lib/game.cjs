@@ -32,7 +32,7 @@ async function open(browser, base, { shelf = false, fresh = false, empty = false
   const prepare = async (url) => {
     await page.goto(url)
     if ((fresh && empty) || url.startsWith('about:')) return
-    await page.evaluate(([trial, shelf]) => { try { if (trial) localStorage.setItem('bastiac.essai', 'fait'); if (shelf) localStorage.setItem('bastiac.etagere', shelf) } catch { /* Pas de mémoire. */ } }, [!fresh, !empty && JSON.stringify([...new Set(['manoir', 'ecluse', 'levant', ...id === 'clarte' ? [id] : []])])])
+    await page.evaluate(([trial, shelf]) => { try { if (trial) localStorage.setItem('bastiac.essai', 'fait'); if (shelf) localStorage.setItem('bastiac.etagere', shelf) } catch { /* Pas de mémoire. */ } }, [!fresh, !empty && JSON.stringify([...new Set(['manoir', 'ecluse', 'levant', ...['clarte', 'disque'].includes(id) ? [id] : []])])])
     await page.goto('about:blank')
     await page.goto(url)
   }

@@ -2,7 +2,7 @@
 
 Un jeu d'enquête pour téléphone, libre, gratuit et sans publicité. Il se joue dans le navigateur, sans rien installer, même sans connexion. Tu tries des cartes, tu confrontes celles qui se contredisent, puis tu dis ce qui s'est passé.
 
-Quatre grandes enquêtes : « Le manoir », « Le bief », « L'heure de trop » et « Indice de confiance ». Quatre petites affaires, de cinq à dix minutes : « La part du pauvre », « La faute », « L'exemplaire sept » et « Celle qui danse ».
+Cinq grandes enquêtes : « Le manoir », « Le bief », « L'heure de trop », « Indice de confiance » et « Le disque a sauté ». Quatre petites affaires, de cinq à dix minutes : « La part du pauvre », « La faute », « L'exemplaire sept » et « Celle qui danse ».
 
 **Attention : `cases/`, `minis/` et `tests/` dévoilent des solutions.** Joue avant de les ouvrir.
 

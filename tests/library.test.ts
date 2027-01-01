@@ -2,20 +2,22 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { clarte } from '../cases/clarte/case'
+import { disque } from '../cases/disque/case'
 import { ecluse } from '../cases/ecluse/case'
 import { levant } from '../cases/levant/case'
 import { manoir } from '../cases/manoir/case'
 import { emptyIdea, ideaToText, LONGEST, NAMES, notReady, textToIdea } from '../engine/rules/ideas'
 import { searchCases } from '../engine/rules/search'
 
-const ALL = [manoir, ecluse, levant, clarte]
+const ALL = [manoir, ecluse, levant, clarte, disque]
 const find = (query: string) => searchCases(ALL, query).map((c) => c.id)
 
 test('la recherche ignore les accents, les majuscules et l’ordre des mots', () => {
-  expect(find('')).toEqual(['manoir', 'ecluse', 'levant', 'clarte'])
+  expect(find('')).toEqual(['manoir', 'ecluse', 'levant', 'clarte', 'disque'])
   expect(find('  NUIT train')).toEqual(['levant'])
   expect(find('ecluse')).toEqual(['ecluse'])
   expect(find('1937')).toEqual(['levant'])
+  expect(find('boite nuit 1988')).toEqual(['disque'])
   expect(find('zeppelin')).toEqual([])
 })
 test('la recherche ne lit ni les secrets ni les récits', () => {

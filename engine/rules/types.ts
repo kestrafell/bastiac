@@ -2,12 +2,12 @@
 /** L'allure d'une enquête : papier, trait, texte discret, bords, cartes, couleur forte. */
 export interface Look {
   paper: string; lead: string; soft: string; edge: string; white: string; accent: string
-  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé ; « ecole », un cahier et un tableau noir ; « plaquette », un recueil de poésie ; « ecran », un écran blanc et froid ; « tirage », une photo en noir et blanc et la lampe rouge. */
-  style?: 'roman' | 'affiche' | 'papier' | 'ecole' | 'plaquette' | 'ecran' | 'tirage'
+  /** Une mise en page prévue par le moteur : « roman », un poche des années 90 ; « affiche », le voyage des années 30 ; « papier », du papier découpé ; « ecole », un cahier et un tableau noir ; « plaquette », un recueil de poésie ; « ecran », un écran blanc et froid ; « tirage », une photo en noir et blanc et la lampe rouge ; « pochette », un disque des années 80. */
+  style?: 'roman' | 'affiche' | 'papier' | 'ecole' | 'plaquette' | 'ecran' | 'tirage' | 'pochette'
 }
 
-/** La matière des bruits, dans engine/ui/noises.ts : photo, mine de plomb, canal, train, écran, papier découpé, craie, plume. */
-export type Sound = 'tirage' | 'crayon' | 'eau' | 'rail' | 'ecran' | 'papier' | 'craie' | 'plume'
+/** La matière des bruits, dans engine/ui/noises.ts : photo, mine de plomb, canal, train, écran, papier découpé, craie, plume, basses. */
+export type Sound = 'tirage' | 'crayon' | 'eau' | 'rail' | 'ecran' | 'papier' | 'craie' | 'plume' | 'basse'
 
 /** Ce dont une enquête est faite. Le moteur et l'écran n'en savent pas plus. */
 /** « double » : un innocent qui ment deux fois avant de dire vrai, dans les enquêtes `twice`. */
@@ -135,7 +135,7 @@ export interface Case {
   /** Combien de tirages différents pour une même solution : des cartes qui changent sans que la vérité change. Sans valeur : un seul. */
   draws?: number
   /** `who` : qui il est, en quelques mots. Écrit sous son nom, sur chaque carte. `secret` : pourquoi il ment quand il est innocent, et où il était. Raconté à la fin. */
-  suspects: (Named & { who: string; /** Un rappel montré à côté du nom sur ses cartes, et en un mot sur le tableau. */ mark?: { text: string; short: string }; secret?: string; /** Une phrase de plus, s'il a menti deux fois. */ again?: string })[]
+  suspects: (Named & { who: string; /** Un rappel montré à côté du nom sur ses cartes, et en un mot sur le tableau. */ mark?: { text: string; short: string; /** Seulement quand il parle de lui, pas quand il témoigne sur un autre. */ own?: true }; secret?: string; /** Une phrase de plus, s'il a menti deux fois. */ again?: string })[]
   /** Une liste vide : on ne demande pas « Comment ? ». */
   methods: Named[]
   /** Une liste vide : on ne demande pas « Pourquoi ? ». */

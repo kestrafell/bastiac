@@ -52,6 +52,8 @@ Une petite affaire est le meilleur premier essai : quatre personnes, une quinzai
 - **Les fausses réponses doivent tenter.** Chacune mérite au moins une carte qui la rend possible, et une autre qui l'écarte.
 - **La liste des réponses ne souffle rien.** Même longueur, même ton, et aucune qui ressemble plus que les autres aux cartes.
 - **Pas deux fois le même tour.** Regarde ce que font les autres affaires avant de choisir ton mécanisme.
+- **Une règle de physique se calcule.** Une heure décalée, une couleur sous une lampe : écris la règle une fois dans le code, et laisse-la choisir les mots des cartes. Un essai relit ensuite les cartes comme un joueur.
+- **Une couleur s'écrit toujours en toutes lettres.** Personne ne doit avoir besoin de la voir.
 - **Six places au tableau.** On doit pouvoir tout trouver sans payer.
 
 ## Quand personne ne ment

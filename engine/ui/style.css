@@ -16,6 +16,7 @@
 @font-face { font-family: Machine; src: url(./fonts/jetbrains-mono-latin-400-normal.woff2); }
 @font-face { font-family: Machine; font-weight: 600 700; src: url(./fonts/jetbrains-mono-latin-700-normal.woff2); }
 @font-face { font-family: GrandHotel; src: url(./fonts/grand-hotel-latin-400-normal.woff2); }
+@font-face { font-family: Righteous; src: url(./fonts/righteous-latin-400-normal.woff2); }
 @font-face { font-family: Stylo; src: url(./fonts/patrick-hand-latin-400-normal.woff2); }
 /* Une mine de plomb sur du papier : les mêmes teintes que les dessins. */
 :root { --paper: #f4f0e7; --lead: #37363a; --soft: #5a5756; --edge: #837d72; --white: #fbf9f4; --accent: #37363a; }
@@ -322,6 +323,23 @@ dialog > .stack:has(> :only-child) { position: sticky; bottom: -1rem; margin-bot
 [data-style=tirage] button.slot::before { top: -.45rem; left: calc(50% - .3rem); width: .6rem; height: 1.1rem; border-radius: .1rem; background: linear-gradient(90deg, #d9b98a 45%, #8f6b3c 45% 55%, #d9b98a 55%); box-shadow: 0 1px 2px #0008; }
 [data-style=tirage] span.slot { border: 1px solid #ffd9cc80; color: #ffe3da; }
 [data-style=tirage] .colophon::before { background: var(--accent); }
+
+/* « pochette » : un disque des années 80. Deux néons sur du violet, et une piste de danse en carreaux de lumière. */
+[data-style=pochette] body { font: 1.05rem/1.45 Jost, Futura, system-ui, sans-serif; }
+[data-style=pochette] :is(h1, h2) { font-family: Righteous, Jost, sans-serif; font-weight: 400; line-height: 1.1; }
+[data-style=pochette] h1 { font-size: 2.2rem; }
+[data-style=pochette] h2 { font-size: 1.45rem; color: var(--accent); }
+[data-style=pochette] .head { padding: .9rem .9rem 1.3rem; border-radius: .3rem; background: linear-gradient(#19c6e6 0 0) bottom .5rem left 0 / 100% 2px no-repeat, linear-gradient(#ff2e88 0 0) bottom 0 left 0 / 100% 5px no-repeat, #1b0d33; color: #fff; }
+[data-style=pochette] .head :is(h1, .small) { color: inherit; }
+[data-style=pochette] .head img { width: 8rem; border: 0; border-radius: .2rem; }
+[data-style=pochette] .card { border-left: 7px solid var(--accent); box-shadow: -4px 0 0 #19c6e6, 0 2px 8px #1b103033; }
+[data-style=pochette] .card > p:not(.kind) { font-size: 1.2rem; }
+[data-style=pochette] .cred { color: var(--accent); }
+[data-style=pochette] .board { background: repeating-linear-gradient(#0000 0 1.4rem, #1b0d33a0 1.4rem 1.55rem), repeating-linear-gradient(90deg, #0000 0 1.4rem, #1b0d33a0 1.4rem 1.55rem), linear-gradient(115deg, #7a1552, #3a1c78 48%, #0d5570); box-shadow: inset 0 0 0 3px #1b0d33, 0 0 0 2px #ff2e88; }
+[data-style=pochette] button.slot { rotate: none; border-color: #0000; }
+[data-style=pochette] button.slot::before { top: -.3rem; left: calc(50% - .35rem); width: .7rem; height: .7rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ff7ab4 45%, #b3126b); box-shadow: 0 1px 3px #000a; }
+[data-style=pochette] span.slot { border: 1px solid #ffffff80; color: #fff; }
+[data-style=pochette] .colophon::before { background: linear-gradient(90deg, #ff2e88 50%, #19c6e6 50%); }
 
 /* « ecran » : un écran blanc et froid, sans une ombre. Seul Bastiac y met du jaune et de l'encre. */
 [data-style=ecran] :is(h1, h2, .oracle, .kind, .cred, .mark) { font-family: Machine, ui-monospace, monospace; }

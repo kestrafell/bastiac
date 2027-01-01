@@ -116,7 +116,7 @@ main({
     assert.equal(await g.page.evaluate(() => document.activeElement.dataset.key), 'carnet')
   },
 
-  ...Object.fromEntries(['100%', '200%'].flatMap((size) => ['manoir', 'ecluse', 'levant', 'clarte'].map((id) => [`rien ne déborde, ${id}, texte à ${size}`, async (browser) => {
+  ...Object.fromEntries(['100%', '200%'].flatMap((size) => ['manoir', 'ecluse', 'levant', 'clarte', 'disque'].map((id) => [`rien ne déborde, ${id}, texte à ${size}`, async (browser) => {
     const g = await open(browser, base, { shelf: true, id })
     const { page } = g
     if (id === 'manoir') {
@@ -201,7 +201,7 @@ main({
   }]))),
 
   // Les parties sont tirées au sort : on regarde donc chaque version de chaque carte, avec une seule place au tableau et les noms les plus longs dessus.
-  ...Object.fromEntries(['manoir', 'ecluse', 'levant', 'clarte'].map((id) => [`chaque carte tient dans l'écran, ${id}`, async (browser) => {
+  ...Object.fromEntries(['manoir', 'ecluse', 'levant', 'clarte', 'disque'].map((id) => [`chaque carte tient dans l'écran, ${id}`, async (browser) => {
     const r = await rules(id)
     const seen = new Map()
     for (const party of r.allParties(r.c)) for (const x of r.deal(r.c, party)) seen.set(`${x.id} ${x.text} ${x.detail}`, { party, x })

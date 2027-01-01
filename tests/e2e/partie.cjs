@@ -656,14 +656,14 @@ const scenarios = (base) => ({
     const g = await open(browser, base, { shelf: true })
     const button = g.page.locator('[data-key="catalogue"]')
     // Premier lancement : rien n'est nouveau.
-    assert.equal(await button.innerText(), 'Catalogue (8 affaires)')
-    await g.page.evaluate(() => { localStorage['bastiac.vues'] = '["manoir","ecluse","clarte","galette","faute","sept","danse"]'; dispatchEvent(new HashChangeEvent('hashchange')) })
-    assert.equal(await button.innerText(), 'Catalogue (8 affaires, 1 nouvelle)')
+    assert.equal(await button.innerText(), 'Catalogue (9 affaires)')
+    await g.page.evaluate(() => { localStorage['bastiac.vues'] = '["manoir","ecluse","clarte","disque","galette","faute","sept","danse"]'; dispatchEvent(new HashChangeEvent('hashchange')) })
+    assert.equal(await button.innerText(), 'Catalogue (9 affaires, 1 nouvelle)')
     await button.click()
     assert.equal(await g.page.locator('.book .new').count(), 1)
     assert.match(await g.page.locator('.book').first().innerText(), /^Nouveau\s+L.heure de trop/)
     await g.press('Étagère')
-    assert.equal(await button.innerText(), 'Catalogue (8 affaires)')
+    assert.equal(await button.innerText(), 'Catalogue (9 affaires)')
     assert.deepEqual([g.errors, g.outside], [[], []])
   },
 
@@ -672,7 +672,7 @@ const scenarios = (base) => ({
     await g.press('Commencer')
     await g.press('Étagère')
     await g.press('Catalogue')
-    assert.equal(await g.page.getByText('Essaie cette enquête et note-la').count(), 4)
+    assert.equal(await g.page.getByText('Essaie cette enquête et note-la').count(), 5)
     // Les votes sont fermés dans cette version : rien à classer.
     assert.equal(await g.page.getByLabel('Les mieux notées').count(), 0)
     await g.press('Retirer : Le manoir')
@@ -723,7 +723,7 @@ const scenarios = (base) => ({
     const one = g.page.locator('[data-key="vote-annuaire-de-l-an-passe"]')
     assert.match(await one.innerText(), /annuaire des marées[^]*à inventer|à inventer[^]*annuaire des marées/)
     await one.getByRole('button', { name: '5 étoiles sur 5' }).click()
-    await g.press('Affaires (8)')
+    await g.press('Affaires (9)')
     await g.press('Idées (2)')
     assert.equal(await one.locator('[aria-pressed="true"]').getAttribute('aria-label'), '5 étoiles sur 5')
     await g.press('Écrire mon idée')

@@ -55,8 +55,8 @@ const card = (id: string): ShownCard => cardsOf(c, s).get(id)!
 const speakerOf = (x: ShownCard): string | undefined => c.suspects.find((p) => p.id === x.speaker)?.name
 /** Ce qu'il faut garder en tête sur cette personne : l'heure de sa montre, par exemple. */
 const mark = (x: ShownCard, size: 'text' | 'short' = 'text'): HTMLElement | undefined => {
-  const text = c.suspects.find((p) => p.id === x.speaker)?.mark?.[size]
-  return text === undefined ? undefined : h('span', { class: 'mark' }, text)
+  const found = c.suspects.find((p) => p.id === x.speaker)?.mark
+  return found === undefined || (found.own && x.sure) ? undefined : h('span', { class: 'mark' }, found[size])
 }
 const whoIs = (x: ShownCard): string => c.suspects.find((p) => p.id === x.speaker)!.who
 const label = (x: ShownCard): string => x.speaker ? `${x.title}, ${speakerOf(x)}` : x.title
