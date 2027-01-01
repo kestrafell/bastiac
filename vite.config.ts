@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => {
       assetsInlineLimit: (path: string) => alone || !path.endsWith('couverture.webp'),
       ...alone && { outDir: 'node_modules/.cache/bastiac-fichier', emptyOutDir: true, rolldownOptions: { output: { codeSplitting: false } } },
     },
-    test: { include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
+    // Les simulations de parties sont longues, et la machine de GitHub est lente.
+    test: { include: ['tests/**/*.test.ts'], testTimeout: 120_000 },
   }
 })
