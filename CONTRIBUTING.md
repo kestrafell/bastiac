@@ -54,7 +54,11 @@ Une petite affaire est le meilleur premier essai : quatre personnes, une quinzai
 - **Pas deux fois le même tour.** Regarde ce que font les autres affaires avant de choisir ton mécanisme.
 - **Une règle de physique se calcule.** Une heure décalée, une couleur sous une lampe : écris la règle une fois dans le code, et laisse-la choisir les mots des cartes. Un essai relit ensuite les cartes comme un joueur.
 - **Une couleur s'écrit toujours en toutes lettres.** Personne ne doit avoir besoin de la voir.
-- **Dis qui d'autre est là.** Si une carte montre un inconnu, l'introduction explique d'où il vient. Sinon, le joueur cherche lequel des suspects c'est.
+- **Dis qui d'autre est là.** Si une carte montre un inconnu, l'introduction explique d'où il vient. Sinon, le joueur cherche lequel des suspects c'est. Rappelle-le sur la carte elle-même : tout le monde ne relit pas l'introduction.
+- **Chaque carte doit pouvoir servir jusqu'au bout.** Si les dernières cartes ne font que confirmer, retire-en, ou garde un vrai doute. Un même papier peut servir à deux questions.
+- **Le mobile se prépare.** Dès la première déclaration, chacun laisse voir ce qui compte pour lui, coupable ou non.
+- **Ferme ce que tu ouvres.** Un objet remarquable sur une carte a une explication à la fin, même petite.
+- **Un moment précis par carte.** « Au milieu du morceau » et « quand le disque a sauté » sont deux instants : écris-le, sinon un témoin semble être à deux endroits.
 - **Six places au tableau.** On doit pouvoir tout trouver sans payer.
 
 ## Quand personne ne ment

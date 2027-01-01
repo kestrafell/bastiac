@@ -2,7 +2,7 @@
 import { expect, test } from 'vitest'
 import { disque as c } from '../cases/disque/case'
 import { clash } from '../engine/rules/clash'
-import { allParties, deal, intrigueOf } from '../engine/rules/party'
+import { allParties, deal, intrigueOf, roleOf } from '../engine/rules/party'
 import { start } from '../engine/rules/session'
 import type { ShownCard } from '../engine/rules/types'
 import { checkCase } from '../tools/case-linter/check'
@@ -11,18 +11,28 @@ import { PLAYERS } from './players'
 import { seeded } from './small-case'
 
 test('« Le disque a sauté » passe le contrôle', () => expect(checkCase(c)).toEqual([]))
-test('28 cartes à trier dans chaque partie, 15 puis 13', () => {
-  for (const p of allParties(c)) expect([1, 2].map((n) => deal(c, p).filter((x) => x.pile === n).length)).toEqual([15, 13])
+test('26 cartes à trier dans chaque partie, 14 puis 12', () => {
+  for (const p of allParties(c)) expect([1, 2].map((n) => deal(c, p).filter((x) => x.pile === n).length)).toEqual([14, 12])
 })
 test('l\'essai des lampes arrive en tête, quel que soit le tirage', () => {
   for (const [i, p] of allParties(c).entries()) expect(start(c, p, seeded(i)).pile[0]).toBe('lampes')
 })
-test('la deuxième version ne tombe que pour le coupable', () => {
+test('deux suspects se font prendre deux fois, et la dernière version ne tombe que pour le coupable', () => {
   for (const p of allParties(c)) {
-    const cards = deal(c, p)
-    const broken = cards.filter((x) => x.id.startsWith('aveu-') && cards.some((b) => b.kind === 'constat' && clash(x, b) === 'oui')).map((x) => x.speaker)
-    expect(broken).toEqual([intrigueOf(c, p).culprit])
+    const cards = deal(c, p), { culprit } = intrigueOf(c, p)
+    const falls = (name: string) => cards.filter((x) => x.id.startsWith(name) && cards.some((b) => b.kind === 'constat' && clash(x, b) === 'oui')).map((x) => x.speaker)
+    expect(falls('aveu-').sort()).toEqual([culprit, ...p.liars.filter((id) => roleOf(c, p, id) === 'double')].sort())
+    expect(falls('dernier-')).toEqual([culprit])
   }
+})
+test('chaque cassette sert une fois, et une seule', () => {
+  for (const p of allParties(c)) expect(deal(c, p).filter((x) => /^(aveu|dernier)-/.test(x.id)).map((x) => x.facts[0].key).sort()).toEqual(['lieu-cour', 'lieu-escalier', 'lieu-loge', 'lieu-parking', 'lieu-reserve'])
+})
+test('une nouvelle version ne dit jamais, par ses mots, si elle est vraie', () => {
+  const said = new Map<string, Set<string>>()
+  for (const p of allParties(c)) for (const x of deal(c, p).filter((y) => /^(aveu|dernier)-/.test(y.id))) said.set(x.text, (said.get(x.text) ?? new Set()).add(roleOf(c, p, x.speaker!)))
+  expect(said.size).toBe(50)
+  for (const [text, roles] of said) expect([text, roles.has('coupable') && roles.size > 1]).toEqual([text, true])
 })
 
 // Un joueur lit les cartes : la tenue à côté du nom, la lampe et la couleur vue dans le texte. Il doit arriver au même résultat que le jeu.
@@ -43,8 +53,11 @@ test('les cartes écrites suffisent pour savoir qui ment', () => {
     const { culprit } = intrigueOf(c, p)
     for (const { id } of c.suspects) {
       expect([id, possible(id, cards.find((x) => x.id === `temoin-${id}`)!)]).toEqual([id, id !== culprit && !p.liars.includes(id)])
-      const claim = cards.find((x) => x.id === `aveu-${id}`)
-      if (claim) expect([id, possible(id, cards.find((x) => x.id === claim.facts[0].key.replace('lieu', 'trace'))!)]).toEqual([id, id !== culprit])
+      for (const name of ['aveu', 'dernier']) {
+        const claim = cards.find((x) => x.id === `${name}-${id}`)
+        const holds = roleOf(c, p, id) === 'menteur' || (name === 'dernier' && id !== culprit)
+        if (claim) expect([claim.id, possible(id, cards.find((x) => x.id === claim.facts[0].key.replace('lieu', 'trace'))!)]).toEqual([claim.id, holds])
+      }
     }
   }
 })

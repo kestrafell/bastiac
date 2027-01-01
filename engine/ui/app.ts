@@ -647,17 +647,22 @@ function takeBack(id: string): void {
   play()
 }
 
-/** `over` : l'affaire est finie, on peut dire quelle paire prouve quelle réponse. Avant, ce serait désigner quelqu'un. */
+/** Pendant une grande enquête, le carnet dit ce qui prouve la méthode et le mobile. Pour « Qui ? », ce serait désigner quelqu'un. */
+const tells = (axis: Axis): boolean => !c.mini && axis !== 'qui'
+
+/** `over` : l'affaire est finie, on peut dire quelle paire prouve quelle réponse. */
 const foundList = (keys: string[], over = false): HTMLElement => h('ul', {}, ...keys.map((key) => {
   const [a, b] = key.split('|')
   const x = contradictionOf(c, a, b)!
   return h('li', {}, h('b', {}, wordsOf(c).type(x.type)), h('br'), x.cards.map((id) => card(id).pile === 'poeme' ? `« ${card(id).text} »` : label(card(id))).join(' ≠ '), h('br'), x.explain,
-    over && x.proves !== undefined && h('span', { class: 'small proves' }, `Une preuve pour « ${question(x.proves)} »`))
+    x.proves !== undefined && (over || tells(x.proves)) && h('span', { class: 'small proves' }, `Une preuve pour « ${question(x.proves)} »`))
 }))
+
+const whoLine = (): string => `La preuve pour « ${question('qui')} », le jeu ne la montre qu'à la fin : à toi de la reconnaître.`
 
 function notebook(): void {
   const sound = soundButton()
-  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found), ...c.oracle ? trust() : []],
+  dialog('Carnet', [s.found.length === 0 ? h('p', {}, 'Aucune contradiction trouvée pour l\'instant.') : foundList(s.found), !c.mini && s.found.length > 0 && h('p', { class: 'small' }, whoLine()), ...c.oracle ? trust() : []],
     ...sound ? [sound] : [], problem('Pendant la partie', c, s.pile[0] === undefined ? undefined : label(card(s.pile[0]))), button('Fermer', close))
 }
 
@@ -686,7 +691,7 @@ function accuse(): void {
     ...lists()[axis].map(({ id, name }) => h('label', {}, h('input', { type: 'radio', name: axis, value: id, required: true }), axis === 'qui' && face(image(id)!), h('span', {}, name, axis === 'qui' && h('span', { class: 'small job' }, c.suspects.find((x) => x.id === id)!.who)))))),
   h('button', { type: 'submit', class: 'main' }, wordsOf(c).submit))
   dialog(wordsOf(c).heading, [
-    h('p', { class: 'small' }, `Pour que l'affaire soit résolue, il faut une preuve à chaque réponse. Ce sont des contradictions de ton carnet, mais toutes ne prouvent pas une réponse.${left > 0 ? ` Il te reste ${left} carte${left > 1 ? 's' : ''} à trier.` : ''}`),
+    h('p', { class: 'small' }, `Pour que l'affaire soit résolue, il faut une preuve à chaque réponse. ${c.mini ? 'Ce sont des contradictions de ton carnet, mais toutes ne prouvent pas une réponse.' : `Ton carnet marque celles des autres questions. ${whoLine()}`}${left > 0 ? ` Il te reste ${left} carte${left > 1 ? 's' : ''} à trier.` : ''}`),
     form], button('Pas encore', close))
 }
 
