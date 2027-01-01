@@ -52,7 +52,7 @@ const suspects: SuspectCards[] = [
   },
   {
     id: 'gisele', cloth: 'rouge', lamp: 'noire',
-    says: '« Je viens chaque samedi depuis l\'ouverture. Avant, je chantais dans les bals. J\'ai passé tout le dernier morceau devant la glace du couloir, à refaire mes lèvres. Je connais ma bouche. »',
+    says: '« Je viens chaque samedi depuis l\'ouverture. Avant, je chantais dans les bals. J\'ai passé tout le dernier morceau devant la glace du couloir, à refaire mes lèvres. »',
     witness: { by: 'monique', saw: (color) => `« Au milieu du dernier morceau, j'ai regardé le couloir, sous sa lumière noire. Une seule personne, devant la glace. Je l'ai vue ${color}. »`,
       explain: 'Gisèle est en rouge. Sous la lumière noire, seul le blanc brille. Devant la glace, il y avait quelqu\'un en blanc.' },
     second: (where) => `« Je n'étais pas devant la glace. Quand le disque a sauté, j'étais ${where}, mes chaussures à la main. Ne me demandez pas pourquoi. »`,
@@ -72,7 +72,7 @@ const suspects: SuspectCards[] = [
   },
   {
     id: 'monique', cloth: 'bleu', lamp: 'bleue',
-    says: '« Vingt ans que je garde et recouds vos manteaux. Les derniers pouvaient attendre. J\'ai écouté tout le dernier morceau sur le balcon, accoudée à la balustrade. Mes pieds me faisaient mal. »',
+    says: '« Vingt ans que je garde et recouds vos manteaux. Les derniers pouvaient attendre. J\'ai écouté tout le dernier morceau sur le balcon, accoudée à la balustrade. »',
     witness: { by: 'franck', saw: (color) => `« Au milieu du dernier morceau, j'ai levé les yeux vers le balcon, sous ses lampes bleues. Une seule personne, accoudée. Je l'ai vue ${color}. »`,
       explain: 'Monique est en bleu. Sous les lampes bleues du balcon, elle reste bleue. La personne accoudée paraissait noire : ce n\'était pas elle.' },
     second: (where) => `« J'ai dit le balcon pour avoir la paix. Quand le disque a sauté, j'étais ${where}, avec une soucoupe. Cela ne regarde que moi. »`,
